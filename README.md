@@ -38,7 +38,7 @@ O mascote ajuda a perceber a atividade. Os números ajudam a decidir quando cont
 
 | Recurso | Comportamento na 0.4.1 |
 |:--|:--|
-| Aba da conversa | Recurso MCP embutido no painel lateral; o nome mostrado atualmente é **Uso restante**. |
+| Aba da conversa | Recurso MCP embutido no painel lateral; o título nas fontes locais é **Codex Pulse**. |
 | Janela de cinco horas | Consulta real da conta autenticada pelo Codex app-server. |
 | Contexto | Leitura dos registros locais da conversa identificada explicitamente pelo host. Integração experimental. |
 | Limite do modelo | Usa a janela informada na leitura; não depende de uma tabela fixa de modelos. |
@@ -230,7 +230,7 @@ Procure `usage-panel@codex-pulse`, versão `0.4.1`, instalado e habilitado. O re
 
 1. **Encerre completamente o Codex Desktop e abra de novo.**
 2. Volte à conversa que deseja acompanhar.
-3. Abra o seletor de abas/conteúdo lateral da conversa e escolha **Uso restante**. O local exato desse seletor depende da versão do aplicativo.
+3. Abra o seletor de abas/conteúdo lateral da conversa e escolha **Codex Pulse**. Uma instalação anterior pode continuar exibindo **Uso restante** até receber a atualização. O local exato desse seletor depende da versão do aplicativo.
 4. Aguarde a primeira leitura. O contexto pode permanecer indisponível até haver uma resposta própria da conversa com telemetria correlacionada.
 
 O servidor MCP será iniciado pelo host. Não execute `server/index.mjs` manualmente para usar o painel.
@@ -287,7 +287,7 @@ flowchart LR
     B -->|consulta autenticada| C[Codex app-server temporário]
     C --> D[Limites da conta]
     B -->|leitura incremental| E[Registros locais da conversa e filhos]
-    D --> F[Aba Uso restante]
+    D --> F[Aba Codex Pulse]
     E --> F
 ```
 

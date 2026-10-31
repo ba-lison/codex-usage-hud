@@ -66,7 +66,7 @@
     initializePromise=(async()=>{
       globalKeys=Object.keys(window.openai??{}).slice(0,80).map(key=>key.slice(0,100));
       if(typeof window.openai?.callTool==='function'){bridge='openai';updateDiagnostics();return;}
-      if(window.parent===window)throw new Error('Abra a aba Uso restante pelo plugin no Codex.');
+      if(window.parent===window)throw new Error('Abra a aba Codex Pulse pelo plugin no Codex.');
       bridge='mcp-apps';updateDiagnostics();
       const result=await rpc('ui/initialize',{appInfo:{name:'usage-panel',version:VERSION},appCapabilities:{},protocolVersion:'2026-01-26'});
       syncHostContext(result?.hostContext);notify('ui/notifications/initialized',{});
