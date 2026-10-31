@@ -1,0 +1,209 @@
+{
+  "source": "plugins/usage-panel/ui/codex.webp",
+  "sha256": "ac2990f24d55372411cebdc66a726e1fcbf5e80ec95378e2d25a6241abbedf88",
+  "columns": 8,
+  "rows": 11,
+  "cellWidth": 192,
+  "cellHeight": 208,
+  "method": "Per-frame nearest-neighbor resampling; no redrawing, palette changes, added poses or extra motion.",
+  "variants": [
+    {
+      "id": "48",
+      "width": 48,
+      "height": 52
+    },
+    {
+      "id": "64",
+      "width": 64,
+      "height": 69
+    },
+    {
+      "id": "128",
+      "width": 128,
+      "height": 139
+    },
+    {
+      "id": "original",
+      "width": 192,
+      "height": 208
+    }
+  ],
+  "sequences": [
+    {
+      "row": 0,
+      "label": "Repouso",
+      "count": 7,
+      "playCount": 6,
+      "speed": 1000,
+      "animated": true
+    },
+    {
+      "row": 1,
+      "label": "Caminhando à direita",
+      "count": 8,
+      "playCount": null,
+      "speed": null,
+      "animated": false
+    },
+    {
+      "row": 2,
+      "label": "Caminhando à esquerda",
+      "count": 8,
+      "playCount": null,
+      "speed": null,
+      "animated": false
+    },
+    {
+      "row": 3,
+      "label": "Aceno",
+      "count": 4,
+      "playCount": 4,
+      "speed": 550,
+      "animated": true
+    },
+    {
+      "row": 4,
+      "label": "Salto",
+      "count": 5,
+      "playCount": 5,
+      "speed": 160,
+      "animated": true
+    },
+    {
+      "row": 5,
+      "label": "Reações",
+      "count": 8,
+      "playCount": 8,
+      "speed": 200,
+      "animated": true
+    },
+    {
+      "row": 6,
+      "label": "Pensando",
+      "count": 6,
+      "playCount": 6,
+      "speed": 220,
+      "animated": true
+    },
+    {
+      "row": 7,
+      "label": "Com notebook",
+      "count": 6,
+      "playCount": 6,
+      "speed": 300,
+      "animated": true
+    },
+    {
+      "row": 8,
+      "label": "Celebração",
+      "count": 6,
+      "playCount": 6,
+      "speed": 200,
+      "animated": true
+    },
+    {
+      "row": 9,
+      "label": "Olhares · faixa 10",
+      "count": 8,
+      "playCount": null,
+      "speed": null,
+      "animated": false
+    },
+    {
+      "row": 10,
+      "label": "Olhares · faixa 11",
+      "count": 8,
+      "playCount": null,
+      "speed": null,
+      "animated": false
+    }
+  ],
+  "panelStateMap": {
+    "idle": {
+      "title": "Em repouso",
+      "detail": "Nenhuma tarefa em andamento",
+      "row": 0,
+      "count": 6,
+      "start": 0,
+      "speed": 1000
+    },
+    "thinking": {
+      "title": "Pensando",
+      "detail": "Preparando a próxima etapa",
+      "row": 6,
+      "count": 6,
+      "speed": 220
+    },
+    "reading": {
+      "title": "Lendo arquivos",
+      "detail": "Consultando o projeto",
+      "row": 7,
+      "count": 6,
+      "speed": 300
+    },
+    "editing": {
+      "title": "Editando arquivos",
+      "detail": "Refinando a interface",
+      "row": 7,
+      "count": 6,
+      "speed": 180
+    },
+    "terminal": {
+      "title": "Executando no terminal",
+      "detail": "Verificando as alterações",
+      "row": 7,
+      "count": 6,
+      "speed": 150
+    },
+    "web": {
+      "title": "Pesquisando na web",
+      "detail": "Consultando referências",
+      "row": 7,
+      "count": 6,
+      "speed": 220
+    },
+    "agents": {
+      "title": "Coordenando agentes",
+      "detail": "Acompanhando tarefas em paralelo",
+      "row": 7,
+      "count": 6,
+      "speed": 240
+    },
+    "waiting": {
+      "title": "Esperando você",
+      "detail": "Sua resposta é o próximo passo",
+      "row": 3,
+      "count": 4,
+      "speed": 550
+    },
+    "compacting": {
+      "title": "Compactando contexto",
+      "detail": "Resumindo a conversa",
+      "row": 8,
+      "count": 6,
+      "speed": 200
+    },
+    "done": {
+      "title": "Concluído",
+      "detail": "A etapa foi finalizada",
+      "row": 4,
+      "count": 5,
+      "speed": 160
+    },
+    "interrupted": {
+      "title": "Interrompido",
+      "detail": "A execução foi interrompida",
+      "row": 5,
+      "count": 1,
+      "start": 2,
+      "speed": 1000
+    },
+    "error": {
+      "title": "Leitura indisponível",
+      "detail": "Últimos valores preservados",
+      "row": 5,
+      "count": 8,
+      "speed": 200
+    }
+  }
+}
