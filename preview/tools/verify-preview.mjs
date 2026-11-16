@@ -136,18 +136,42 @@ try {
   ok(k.acc.compact === 'false' && k.ctx.compact === 'false' && /Renova/.test(k.acc.text) && /livres/.test(k.ctx.text) && Math.abs(k.acc.h - openH.acc) <= 1, 'expandir volta ao detalhe completo');
   // Subagentes compactos: uma linha por subagente, detalhes sob demanda.
   await p.selectOption('#scenario', '8');
-  const ag = () => p.evaluate(() => { const R = (el) => el.getBoundingClientRect(); return [...document.querySelectorAll('.agent')].map((a) => { const b = a.querySelector('[data-agent-toggle]'), d = document.getElementById(b.getAttribute('aria-controls')); return { id: a.dataset.agent, exp: b.getAttribute('aria-expanded'), title: b.title, vis: !d.hidden && R(d).height > 0, detail: d.innerText, row: Math.round(R(a.querySelector('.agent-row')).height), idH: Math.round(R(a.querySelector('.agent-id')).height), av: R(a.querySelector('.agent-av')).left, name: R(a.querySelector('.agent-name')).left, ctx: R(a.querySelector('.agent-ctx')).right, time: R(a.querySelector('.agent-time')).right, tog: R(b).left, ctxT: a.querySelector('.agent-ctx').textContent, timeT: a.querySelector('.agent-time').textContent, canvases: a.querySelectorAll('canvas').length }; }); });
+  const ag = () => p.evaluate(() => {
+    const R = (el) => el.getBoundingClientRect();
+    const layersD = document.querySelector('[data-card="ctx"] .card-h .ic')?.innerHTML;
+    const clockD = document.querySelector('[data-card="acc"] .card-h .ic')?.innerHTML;
+    return [...document.querySelectorAll('.agent')].map((a) => {
+      const b = a.querySelector('[data-agent-toggle]'), d = document.getElementById(b.getAttribute('aria-controls'));
+      const av = a.querySelector('.agent-av'), cv = av.querySelector('canvas');
+      const avR = R(av), cvR = R(cv);
+      const ctxEl = a.querySelector('.agent-ctx'), timeEl = a.querySelector('.agent-time');
+      const ctxIc = ctxEl.querySelector('svg'), timeIc = timeEl.querySelector('svg');
+      const avStyle = getComputedStyle(av), cvStyle = getComputedStyle(cv);
+      return {
+        id: a.dataset.agent, exp: b.getAttribute('aria-expanded'), title: b.title, vis: !d.hidden && R(d).height > 0, detail: d.innerText,
+        barLbl: d.querySelector('.agent-bar-lbl')?.textContent?.trim() || '',
+        row: Math.round(R(a.querySelector('.agent-row')).height), idH: Math.round(R(a.querySelector('.agent-id')).height),
+        av: avR.left, name: R(a.querySelector('.agent-name')).left, ctx: R(ctxEl).right, time: R(timeEl).right, tog: R(b).left,
+        ctxT: ctxEl.textContent, timeT: timeEl.textContent, canvases: a.querySelectorAll('canvas').length,
+        fullBody: avStyle.overflow !== 'hidden' && Math.abs(cvR.width - avR.width) <= 0.5 && Math.abs(cvR.height - avR.height) <= 0.5 && Math.abs(cvR.width / cvR.height - 64 / 56) <= 0.02 && cvR.left >= avR.left - 0.5 && cvR.top >= avR.top - 0.5 && cvStyle.imageRendering === 'pixelated' && cv.width === 64 && cv.height === 56,
+        ctxMeta: !!ctxIc && ctxIc.innerHTML === layersD && ctxEl.title === 'Contexto do subagente' && /^Contexto do subagente/.test(ctxEl.getAttribute('aria-label') || '') && getComputedStyle(ctxEl).fontVariantNumeric.includes('tabular-nums') && ctxEl.scrollWidth <= ctxEl.clientWidth + 0.5 && R(ctxIc).width >= 10,
+        timeMeta: !!timeIc && timeIc.innerHTML === clockD && timeEl.title === 'Tempo desde o início' && /^Tempo desde o início/.test(timeEl.getAttribute('aria-label') || '') && getComputedStyle(timeEl).fontVariantNumeric.includes('tabular-nums') && timeEl.scrollWidth <= timeEl.clientWidth + 0.5 && R(timeIc).width >= 10,
+      };
+    });
+  });
   let A = await ag();
   ok(A.length === 4 && A.every((x) => x.exp === 'false' && !x.vis && /^Mostrar detalhes de /.test(x.title)), 'subagentes começam compactos, detalhes fechados');
-  ok(A.every((x) => x.row <= 50 && x.idH <= 36), `linha compacta baixa (até ${Math.max(...A.map((x) => x.row))} px, no máximo duas linhas de texto)`);
+  ok(A.every((x) => x.row <= 56 && x.idH <= 36), `linha compacta baixa (até ${Math.max(...A.map((x) => x.row))} px, ≤ 56 px, no máximo duas linhas de texto)`);
+  ok(A.every((x) => x.fullBody), 'avatar do subagente exibe o sprite completo 64×56 proporcional e pixelated, sem recorte');
+  ok(A.every((x) => x.ctxMeta && x.timeMeta), 'métricas com ícones de camadas/relógio, title, aria-label e tabular-nums, sem corte');
   const alignAg = Object.fromEntries(['av', 'name', 'ctx', 'time', 'tog'].map((k) => [k, Math.max(...A.map((x) => x[k])) - Math.min(...A.map((x) => x[k]))]));
   ok(Object.values(alignAg).every((d) => d <= 1), 'subagentes alinhados entre as linhas (Δ ≤ 1 px) — ' + Object.entries(alignAg).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
   ok(A.every((x) => /^\d+%$/.test(x.ctxT) && /^\d+:\d\d$/.test(x.timeT) && x.canvases === 1), 'linha mostra contexto %, tempo e o sprite');
   await p.click('[data-agent-toggle="a2"]'); A = await ag();
   const a2 = A.find((x) => x.id === 'a2');
-  ok(a2.exp === 'true' && a2.vis && /Rodar a suíte do painel/.test(a2.detail) && /tokens/.test(a2.detail) && /gpt-5\.5-codex-mini/.test(a2.detail) && a2.title.startsWith('Ocultar'), 'chevron abre os detalhes do subagente (tarefa, tokens, modelo)');
+  ok(a2.exp === 'true' && a2.vis && /Rodar a suíte do painel/.test(a2.detail) && /tokens · contexto /.test(a2.detail) && /gpt-5\.5-codex-mini/.test(a2.detail) && a2.title.startsWith('Ocultar'), 'chevron abre os detalhes do subagente (tarefa, tokens, contexto, modelo)');
   ok(A.filter((x) => x.id !== 'a2').every((x) => x.exp === 'false' && !x.vis), 'os outros continuam compactos');
-  ok((await p.locator('#ad-a2 .track').count()) === 1, 'detalhes com a barra de contexto');
+  ok((await p.locator('#ad-a2 .track').count()) === 1 && a2.barLbl === 'Tarefa', 'detalhes com a barra rotulada como Tarefa');
   await p.evaluate(() => window.__previewRefresh()); A = await ag();
   ok(A.find((x) => x.id === 'a2').vis && A.filter((x) => x.vis).length === 1 && (await p.locator('.agent canvas').count()) === 4, 'detalhes abertos sobrevivem à atualização (e os sprites são remontados sem duplicar)');
   const u0 = await p.evaluate(() => Number(document.documentElement.dataset.updates || 0));
