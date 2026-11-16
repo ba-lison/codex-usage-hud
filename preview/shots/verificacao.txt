@@ -1,0 +1,86 @@
+ok   cenário 1 · 319px · dark: sem overflow
+ok   cenário 2 · 319px · dark: sem overflow
+ok   cenário 3 · 319px · dark: sem overflow
+ok   cenário 4 · 319px · dark: sem overflow
+ok   cenário 5 · 319px · dark: sem overflow
+ok   cenário 6 · 319px · dark: sem overflow
+ok   cenário 7 · 319px · dark: sem overflow
+ok   cenário 8 · 319px · dark: sem overflow
+ok   cenário 9 · 319px · dark: sem overflow
+ok   cenário 1 · 360px · dark: sem overflow
+ok   cenário 2 · 360px · dark: sem overflow
+ok   cenário 3 · 360px · dark: sem overflow
+ok   cenário 4 · 360px · dark: sem overflow
+ok   cenário 5 · 360px · dark: sem overflow
+ok   cenário 6 · 360px · dark: sem overflow
+ok   cenário 7 · 360px · dark: sem overflow
+ok   cenário 8 · 360px · dark: sem overflow
+ok   cenário 9 · 360px · dark: sem overflow
+ok   cenário 1 · 420px · dark: sem overflow
+ok   cenário 2 · 420px · dark: sem overflow
+ok   cenário 3 · 420px · dark: sem overflow
+ok   cenário 4 · 420px · dark: sem overflow
+ok   cenário 5 · 420px · dark: sem overflow
+ok   cenário 6 · 420px · dark: sem overflow
+ok   cenário 7 · 420px · dark: sem overflow
+ok   cenário 8 · 420px · dark: sem overflow
+ok   cenário 9 · 420px · dark: sem overflow
+ok   cenário 1 · 319px · light: sem overflow
+ok   cenário 2 · 319px · light: sem overflow
+ok   cenário 3 · 319px · light: sem overflow
+ok   cenário 4 · 319px · light: sem overflow
+ok   cenário 5 · 319px · light: sem overflow
+ok   cenário 6 · 319px · light: sem overflow
+ok   cenário 7 · 319px · light: sem overflow
+ok   cenário 8 · 319px · light: sem overflow
+ok   cenário 9 · 319px · light: sem overflow
+ok   cenário 1 · 360px · light: sem overflow
+ok   cenário 2 · 360px · light: sem overflow
+ok   cenário 3 · 360px · light: sem overflow
+ok   cenário 4 · 360px · light: sem overflow
+ok   cenário 5 · 360px · light: sem overflow
+ok   cenário 6 · 360px · light: sem overflow
+ok   cenário 7 · 360px · light: sem overflow
+ok   cenário 8 · 360px · light: sem overflow
+ok   cenário 9 · 360px · light: sem overflow
+ok   cenário 1 · 420px · light: sem overflow
+ok   cenário 2 · 420px · light: sem overflow
+ok   cenário 3 · 420px · light: sem overflow
+ok   cenário 4 · 420px · light: sem overflow
+ok   cenário 5 · 420px · light: sem overflow
+ok   cenário 6 · 420px · light: sem overflow
+ok   cenário 7 · 420px · light: sem overflow
+ok   cenário 8 · 420px · light: sem overflow
+ok   cenário 9 · 420px · light: sem overflow
+ok   cenário 2 mostra "Janela de 30 dias"
+ok   cenário 2 sem janela semanal
+ok   troca de cenário sem recarregar
+ok   cenário 3 com aviso de contexto alto
+ok   cenário 3 com 3 subagentes
+ok   cenário 4 contexto — / —
+ok   controle de parada escondido por padrão
+ok   controle de parada só desabilitado, na opção de prévia
+ok   recolher pelo botão
+ok   expandir pelo botão
+ok   sem o azul #90b7f5
+ok   nome Codex Usage HUD no título, cabeçalho e aba
+ok   nenhum "Codex Pulse" na prévia
+ok   rodapé: atualiza a cada 5 s
+ok   schema MCP marcado como estimativa
+ok   valores por servidor com ≈
+ok   viewport 360 · painel 319 · dark: cabeçalho e página sem overflow
+ok   viewport 360 · painel 319 · light: cabeçalho e página sem overflow
+ok   galeria: sprites 3× dentro dos cartões (1180 px)
+ok   galeria com 19 poses
+ok   poses animam com movimento normal
+ok   movimento reduzido congela as poses
+ok   movimento reduzido remove a flutuação CSS
+ok   contorno no escuro: padrão original
+ok   comparativo lado a lado com 4 poses × 2 contornos
+ok   comparativo: coluna clara com halo
+ok   contorno claro aplicado no escuro
+ok   contorno claro não afeta o tema claro
+ok   galeria sem overflow em 360 px
+ok   galeria: sprites dentro dos cartões (360 px)
+ok   console sem erros/avisos
+ok   nenhuma requisição de rede

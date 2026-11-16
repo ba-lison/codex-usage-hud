@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex Usage HUD — prévia</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:13px/1.45 var(--cp-font);color:var(--cp-text);background:light-dark(#f3f3f3,#131313);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}
+
+/* ── Barra de controle da prévia (fora do painel) ── */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--cp-bg);border-bottom:1px solid var(--cp-border)}
+.bar h1{margin:0;font-size:13px;font-weight:600;white-space:nowrap}
+.bar h1 span{color:var(--cp-text-3);font-weight:400}
+.fake{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--cp-radius-full);background:var(--cp-warning-bg);color:var(--cp-warning);font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--cp-text-2)}
+.ctl select{height:28px;border:1px solid var(--cp-border);border-radius:var(--cp-radius-md);background:var(--cp-bg);padding:0 8px;max-width:260px}
+.seg{display:inline-flex;padding:2px;border-radius:var(--cp-radius-md);background:var(--cp-track)}
+.seg button{border:0;background:none;height:24px;padding:0 9px;border-radius:calc(var(--cp-radius-md) - 2px);cursor:pointer;color:var(--cp-text-2);font-size:12px}
+.seg button[aria-pressed=true]{background:var(--cp-bg);color:var(--cp-text);box-shadow:var(--cp-shadow-sm),var(--cp-shadow-hairline)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--cp-text-2);cursor:pointer;white-space:nowrap}
+.bar a{color:var(--cp-text-2);font-size:12px}
+.readout{font-size:11px;color:var(--cp-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.readout[data-bad=true]{color:var(--cp-danger);font-weight:600}
+
+/* ── Simulação da janela do Codex ── */
+.stage{padding:20px 16px 40px;display:flex;justify-content:center}
+.app{display:flex;width:100%;max-width:1100px;min-height:760px;background:var(--cp-bg);border:1px solid var(--cp-border);border-radius:var(--cp-radius-xl);overflow:hidden;box-shadow:var(--cp-shadow-sm)}
+.conv{flex:1;min-width:0;display:flex;flex-direction:column;padding:24px 28px;gap:14px}
+.conv .msg{max-width:520px;height:10px;border-radius:5px;background:var(--cp-track)}
+.conv .msg.me{align-self:flex-end;width:40%;height:34px;border-radius:var(--cp-radius-xl)}
+.conv .composer{margin-top:auto;height:92px;border:1px solid var(--cp-border);border-radius:var(--cp-radius-2xl, 16px);background:var(--cp-card)}
+.side{flex:0 0 auto;width:var(--side-w,360px);border-left:1px solid var(--cp-border);display:flex;flex-direction:column;min-width:0;background:var(--cp-bg)}
+.tabs{display:flex;align-items:center;gap:4px;height:40px;padding:0 8px 0 10px;border-bottom:1px solid var(--cp-border-light)}
+.tab{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--cp-radius-md);font-size:12px;color:var(--cp-text-2);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--cp-hover);color:var(--cp-text);font-weight:500}
+.tab svg{width:14px;height:14px}
+.tabs .sp{flex:1}
+.icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-2);cursor:pointer}
+.icon-btn:hover{background:var(--cp-hover);color:var(--cp-text)}
+.icon-btn svg{width:16px;height:16px;transition:transform .16s ease}
+.icon-btn[aria-expanded=false] svg{transform:rotate(180deg)}
+.side-body{flex:1;overflow-y:auto;overflow-x:hidden;min-width:0}
+@media (max-width:760px){.conv{display:none}.app{min-height:0;max-width:var(--side-w)}.side{border-left:0;width:100%}}
+
+/* ── Painel ── */
+.panel{padding:14px 14px 18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.sec-h h3{margin:0;font-size:var(--cp-fs-caps);line-height:15px;letter-spacing:var(--codex-caps-md-tracking);text-transform:uppercase;font-weight:600;color:var(--cp-text-3);white-space:nowrap}
+.sec-meta{font-size:11px;color:var(--cp-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card{background:var(--cp-card);border:1px solid var(--cp-border-light);border-radius:var(--cp-radius-lg);padding:12px;min-width:0}
+.card > * + *{margin-top:10px}
+.divider{height:1px;background:var(--cp-border-light);border:0;margin:12px 0}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--cp-text-2)}
+.faint{color:var(--cp-text-3)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:var(--cp-radius-full);background:var(--cp-track);font-size:11px;font-weight:500;color:var(--cp-text-2);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cp-text-3);flex:0 0 auto}
+.dot.live{background:var(--cp-success)}
+.dot.warn{background:var(--cp-warning)}
+.dot.bad{background:var(--cp-danger)}
+
+/* trilha de progresso */
+.track{position:relative;height:6px;border-radius:var(--cp-radius-full);background:var(--cp-track);overflow:hidden}
+.track > i{position:absolute;inset:0;transform-origin:left;transform:scaleX(calc(var(--v,0)/100));background:var(--cp-fill);border-radius:inherit;transition:transform .3s ease}
+.track[data-sev=warning] > i{background:var(--cp-warning)}
+.track[data-sev=danger] > i{background:var(--cp-danger)}
+.track[data-empty=true]{background:repeating-linear-gradient(90deg,var(--cp-track) 0 4px,transparent 4px 7px)}
+.track .tick{position:absolute;top:0;bottom:0;width:1px;background:var(--cp-bg);opacity:.9}
+.track.thin{height:4px}
+
+/* atividade */
+.activity{display:flex;align-items:center;gap:12px;min-width:0}
+.m-stage{position:relative;flex:0 0 auto;width:calc(32px * var(--scale));height:calc(32px * var(--scale) + 4px)}
+.m-stage .px-mascot{position:absolute;left:0;top:0}
+.m-stage::after{content:"";position:absolute;left:calc(4px * var(--scale));bottom:0;width:calc(15px * var(--scale));height:4px;border-radius:50%;background:var(--cp-text);opacity:.12}
+.m-stage[data-state=unavailable] .px-mascot{filter:grayscale(1);opacity:.45}
+.act-text{min-width:0;flex:1}
+.eyebrow{margin:0 0 2px;font-size:11px;color:var(--cp-text-3)}
+.act-title{margin:0;font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.1px;overflow-wrap:anywhere}
+.act-detail{margin:2px 0 0;font-size:12px;color:var(--cp-text-2);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-detail.prose{font-family:inherit;white-space:normal}
+.act-meta{margin:4px 0 0;font-size:11px;color:var(--cp-text-3)}
+
+/* pixel art */
+.px-mascot{display:block;width:calc(32px * var(--scale,2));height:calc(32px * var(--scale,2));image-rendering:pixelated;image-rendering:crisp-edges}
+[data-float=true] > .px-mascot{animation:px-float 2.4s steps(1,end) infinite}
+@keyframes px-float{0%{transform:none}50%{transform:translateY(calc(-1px * var(--scale,2)))}}
+.px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1}
+[data-float=true].px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1,px-float 2.4s steps(1,end) .18s infinite}
+@keyframes px-enter{from{opacity:.25;transform:translateY(calc(2px * var(--scale,2)))}to{opacity:1;transform:none}}
+
+/* janelas da conta */
+.win-top,.win-foot,.ctx-top,.ctx-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.win-label{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.win-val{white-space:nowrap;color:var(--cp-text-2);font-size:12px}
+.win-val b{color:var(--cp-text);font-size:13px;font-weight:600}
+.win-foot{font-size:12px;color:var(--cp-text-2)}
+.win-foot .cd{color:var(--cp-text-3);white-space:nowrap}
+.win > * + *{margin-top:6px}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--cp-radius-lg);font-size:12px;line-height:17px}
+.alert svg{flex:0 0 auto;width:14px;height:14px;margin-top:1.5px}
+.alert p{margin:0}
+.alert b{display:block;font-weight:600;margin-bottom:1px}
+.alert.danger{background:var(--cp-danger-bg);color:var(--cp-danger)}
+.alert.danger p{color:var(--cp-text-2)}
+.alert.warning{background:var(--cp-warning-bg);color:var(--cp-warning)}
+.alert.warning p{color:var(--cp-text-2)}
+.alert.note{padding:0;color:var(--cp-text-3)}
+.alert.info{border:1px dashed var(--cp-border);color:var(--cp-text-2)}
+
+/* contexto */
+.big{font-size:22px;line-height:26px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.ctx-tokens{font-size:12px;color:var(--cp-text-2);white-space:nowrap}
+.ctx-tokens b{color:var(--cp-text);font-weight:600}
+.ctx-foot{font-size:12px;color:var(--cp-text-3)}
+
+/* último turno */
+.turn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.turn-cell{min-width:0}
+.turn-cell .k{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cp-text-3);white-space:nowrap}
+.turn-cell .k i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.turn-cell .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:6px;border-radius:var(--cp-radius-full);overflow:hidden;background:var(--cp-track);gap:1px}
+.stack i{display:block;height:100%}
+.c-in{background:var(--cp-accent)}
+.c-cache{background:color-mix(in srgb,var(--cp-accent) 40%,transparent)}
+.c-out{background:var(--cp-text-2)}
+.c-rsn{background:color-mix(in srgb,var(--cp-text) 30%,transparent)}
+.foot-note{font-size:11px;color:var(--cp-text-3);margin:0}
+
+/* MCP */
+.mcp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;font-size:12px;padding:5px 0;border-top:1px solid var(--cp-border-light)}
+.mcp-row:first-child{border-top:0;padding-top:0}
+.mcp-row .name{font-family:var(--cp-mono);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcp-row .n,.mcp-row .sz{color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.mcp-row.head{font-size:11px;color:var(--cp-text-3)}
+.mcp-row.head .n,.mcp-row.head .sz{color:var(--cp-text-3)}
+
+/* subagentes */
+.crew{display:flex;flex-direction:column;gap:8px}
+.agent{background:var(--cp-card);border:1px solid var(--cp-border-light);border-radius:var(--cp-radius-lg);padding:10px 12px;min-width:0}
+.agent[data-ended=true]{opacity:.78}
+.agent-h{display:flex;align-items:center;gap:10px;min-width:0}
+.agent-h .m-stage{--scale:1}
+.agent-h .m-stage::after{left:4px;width:15px;height:2px}
+.agent-id{flex:1;min-width:0}
+.agent-name{margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-name .role{font-weight:400;color:var(--cp-text-3)}
+.agent-model{margin:0;font-size:11px;color:var(--cp-text-3);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent time{font-size:12px;color:var(--cp-text-2);font-variant-numeric:tabular-nums}
+.agent-act{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;font-weight:500}
+.agent-task{margin:0;font-size:12px;color:var(--cp-text-2);overflow-wrap:anywhere}
+.agent-metrics{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--cp-text-3);align-items:center}
+.agent-metrics .r{text-align:right;color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.agent-metrics .track{grid-column:1 / -1}
+.stop-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--cp-border)}
+.stop-preview button{height:24px;padding:0 10px;border:1px dashed var(--cp-border-heavy, var(--cp-border));border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:not-allowed;font-size:12px}
+.stop-preview span{font-size:11px;color:var(--cp-text-3)}
+.link-btn{border:0;background:none;padding:0;color:var(--cp-text-2);font-size:11px;cursor:pointer}
+.link-btn:hover{color:var(--cp-text)}
+
+/* outras sessões */
+.sess{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px solid var(--cp-border-light);min-width:0}
+.sess:first-child{border-top:0;padding-top:0}
+.sess:last-child{padding-bottom:0}
+.sess .dot{margin-top:6px}
+.sess-main{flex:1;min-width:0}
+.sess-title{margin:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-meta{margin:0;font-size:11px;color:var(--cp-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess time{font-size:11px;color:var(--cp-text-3);white-space:nowrap}
+
+.panel-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--cp-text-3);padding-top:4px;border-top:1px solid var(--cp-border-light)}
+
+/* recolhido */
+.compact{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;min-width:0}
+.compact .m-stage{--scale:1}
+.compact .m-stage::after{display:none}
+.compact .lbl{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;flex-direction:column;gap:3px;min-width:52px;font-size:11px;color:var(--cp-text-2);white-space:nowrap}
+.chip b{color:var(--cp-text);font-weight:600;font-variant-numeric:tabular-nums}
+.chip .track{height:3px}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+[data-motion=reduced] *,[data-motion=reduced] *::before,[data-motion=reduced] *::after{animation:none !important;transition:none !important}
+</style>
+</head>
+<body>
+<div class="bar" role="region" aria-label="Controles da prévia">
+  <h1>Codex Usage HUD <span>· prévia visual</span></h1>
+  <span class="fake">DADOS FICTÍCIOS</span>
+  <label class="ctl">Cenário
+    <select id="scenario"></select>
+  </label>
+  <div class="ctl" role="group" aria-label="Largura do painel">Largura
+    <div class="seg" id="widths"><button type="button" data-w="319">319</button><button type="button" data-w="360">360</button><button type="button" data-w="420">420</button></div>
+  </div>
+  <div class="ctl" role="group" aria-label="Tema">Tema
+    <div class="seg" id="themes"><button type="button" data-t="light">Claro</button><button type="button" data-t="dark">Escuro</button></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="stop"> Controle de parada (indisponível)</label>
+  <label class="chk"><input type="checkbox" id="motion"> Movimento reduzido</label>
+  <a href="gallery.html">Galeria das 19 poses →</a>
+  <span class="readout" id="readout" aria-live="polite"></span>
+</div>
+
+<div class="stage">
+  <div class="app" id="app">
+    <div class="conv" aria-hidden="true">
+      <div class="msg me"></div>
+      <div class="msg" style="width:82%"></div><div class="msg" style="width:64%"></div><div class="msg" style="width:74%"></div>
+      <div class="msg me" style="width:30%"></div>
+      <div class="msg" style="width:58%"></div><div class="msg" style="width:80%"></div>
+      <div class="composer"></div>
+    </div>
+    <aside class="side" id="side" aria-label="Painel lateral do Codex (simulado)">
+      <div class="tabs">
+        <span class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="2"/><path d="m5 6 2 1.5L5 9M8.5 9H11"/></svg>Codex Usage HUD</span>
+        <span class="tab" role="tab" aria-selected="false">Arquivos</span>
+        <span class="sp"></span>
+        <button class="icon-btn" id="collapse" type="button" aria-expanded="true" aria-controls="panel" title="Recolher painel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 10 4-4 4 4"/></svg></button>
+      </div>
+      <div class="side-body" id="side-body"><div id="panel"></div></div>
+    </aside>
+  </div>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const M = window.CodexPulseMascot;
+
+// ── Relógio fictício: quarta, 18/11/2026, 11:55 (avança em tempo real) ──
+const FAKE_NOW = new Date(2026, 10, 18, 11, 55, 0).getTime();
+const loadedAt = Date.now();
+const now = () => FAKE_NOW + (Date.now() - loadedAt);
+const at = (d, h, m) => new Date(2026, 10, d, h, m).getTime();
+const atDec = (d, h, m) => new Date(2026, 11, d, h, m).getTime();
+
+// ── Formatação ──
+const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const ok = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const tk = (v) => !ok(v) ? '—' : v >= 1000 ? nf.format(v / 1000) + 'k' : String(v);
+const pct = (v) => !ok(v) ? '—' : Math.round(v) + '%';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WEEK = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const hm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function windowLabel(min) {
+  if (min === 300) return 'Janela de 5 horas';
+  if (min === 10080) return 'Janela semanal';
+  if (min === 43200) return 'Janela de 30 dias';
+  if (!ok(min)) return 'Janela de uso';
+  return min % 1440 === 0 ? `Janela de ${min / 1440} dias` : `Janela de ${nf.format(min / 60)} h`;
+}
+function resetText(t) {
+  if (!ok(t)) return 'Renovação não informada';
+  const d = new Date(t), n = new Date(now());
+  const days = Math.round((new Date(d.toDateString()) - new Date(n.toDateString())) / 864e5);
+  if (days === 0) return 'Renova às ' + hm(t);
+  if (days < 7) return 'Renova ' + WEEK[d.getDay()] + ', ' + hm(t);
+  return 'Renova ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm(t);
+}
+function countdown(t) {
+  if (!ok(t)) return '';
+  const min = Math.ceil((t - now()) / 60000);
+  if (min <= 0) return 'aguardando renovação';
+  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  return 'em ' + (d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`);
+}
+const sev = (v) => !ok(v) ? 'none' : v >= 90 ? 'danger' : v >= 75 ? 'warning' : 'normal';
+// Mesmas faixas do plugin 0.4.3 (noticeLevel).
+const notice = (p) => p === null || p < 25 ? 'none' : p > 51 ? 'constant' : p >= 50 ? 'suggest' : 'early';
+const elapsed = (s) => !ok(s) ? '—' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// ── Dados fictícios ──
+const MCP = [
+  { name: 'filesystem', tools: 11, schema: 6800 },
+  { name: 'navegador', tools: 18, schema: 9400 },
+  { name: 'github', tools: 9, schema: 4300 },
+  { name: 'usage-panel', tools: 2, schema: 1100 },
+];
+const W5 = { minutes: 300, used: 38, resetsAt: at(18, 14, 8) };
+const WK = { minutes: 10080, used: 62, resetsAt: at(23, 9, 0) };
+const LIMIT = 475000;
+const DETAIL = {
+  editing: 'panel/meter.css', file: 'docs/architecture.md', terminal: 'npm test', page: 'developer.mozilla.org/…/light-dark',
+  web: '“mcp apps host theme variables”', search: 'rg "resetsAt" server/', browser: 'localhost:5173', thinking: 'Planejando a próxima etapa',
+  done: 'A etapa foi finalizada', interrupted: 'Você interrompeu o turno', unavailable: 'O Codex não enviou eventos desta conversa.',
+};
+const agentsBase = [
+  { id: 'a1', name: 'revisor-ui', role: 'Revisor', model: 'gpt-5.5-codex', state: 'file', task: 'Conferir contraste do tema claro', ctx: [61000, 272000], used: 48200, t: 192 },
+  { id: 'a2', name: 'testes', role: 'Testes', model: 'gpt-5.5-codex-mini', state: 'terminal', task: 'Rodar a suíte do painel', ctx: [23000, 272000], used: 17900, t: 74 },
+  { id: 'a3', name: 'docs', role: 'Documentação', model: 'gpt-5.5-codex-mini', state: 'editing', task: 'Atualizar a tabela de tokens', ctx: [118000, 272000], used: 64300, t: 311 },
+];
+const sessions = [
+  { title: 'Ajuste do instalador', ws: 'codex-pulse', state: 'Comando no terminal', ago: 'agora', live: true },
+  { title: 'Revisão do README', ws: 'site-docs', state: 'Turno encerrado', ago: 'há 18 min' },
+  { title: 'Migração do banco', ws: 'api-interna', state: 'Concluído', ago: 'há 52 min' },
+  { title: 'Rascunho de roadmap', ws: 'notas', state: 'Turno encerrado', ago: 'há 2 h' },
+];
+const turn = (a, b, c, d) => ({ input: a, cached: b, output: c, reasoning: d });
+
+const SCENARIOS = [
+  { id: 1, name: '5 horas + semanal (padrão)', windows: [W5, WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, last: turn(12400, 71200, 2100, 1300), agents: [0, 1], sess: [0, 1] },
+  { id: 2, name: 'Janela de 30 dias', windows: [{ minutes: 43200, used: 5, resetsAt: atDec(3, 0, 0) }], ctx: [199500, LIMIT], act: 'terminal', turnN: 31, last: turn(3800, 191000, 900, 600), agents: [], sess: [1] },
+  { id: 3, name: 'Contexto alto', windows: [{ ...W5, used: 71 }, { ...WK, used: 66 }], ctx: [370000, LIMIT], act: 'file', turnN: 58, last: turn(9600, 352000, 1800, 2400), agents: [0, 1, 2], sess: [0] },
+  { id: 4, name: 'Sem telemetria da conversa', windows: [W5, WK], ctx: null, act: 'unavailable', turnN: null, last: null, mcp: null, agents: [], sess: [1] },
+  { id: 5, name: 'Erro de conta', accountError: 'O app-server não respondeu à leitura de limites. Nova tentativa em 15 s.', windows: [], ctx: [147250, LIMIT], act: 'file', turnN: 22, last: turn(6100, 138000, 1200, 900), agents: [], sess: [] },
+  { id: 6, name: 'Concluído', windows: [{ ...W5, used: 41 }, { ...WK, used: 63 }], ctx: [147250, LIMIT], act: 'done', turnN: 23, last: turn(2400, 142000, 3100, 700), agents: [], sess: [1] },
+  { id: 7, name: 'Interrompido', windows: [W5, WK], ctx: [209000, LIMIT], act: 'interrupted', turnN: 27, last: turn(5200, 197000, 400, 300), agents: [{ ...agentsBase[0], state: 'interrupted', t: 233, ended: true }], sess: [] },
+  { id: 8, name: 'Sessões paralelas', windows: [W5, WK], ctx: [118000, LIMIT], act: 'search', turnN: 9, last: turn(8800, 104000, 1500, 1100), agents: [1], sess: [0, 1, 2, 3] },
+  { id: 9, name: 'Recolhido', windows: [W5, WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, last: turn(12400, 71200, 2100, 1300), agents: [0, 1], sess: [0, 1], collapsed: true },
+];
+
+// ── Estado da prévia ──
+const params = new URLSearchParams(location.search);
+const ui = {
+  s: Math.min(9, Math.max(1, Number(params.get('s')) || 1)),
+  w: [319, 360, 420].includes(Number(params.get('w'))) ? Number(params.get('w')) : 360,
+  t: params.get('t') === 'light' ? 'light' : 'dark',
+  stop: params.get('stop') === '1',
+  collapsed: null,
+  crewOpen: true,
+};
+const mascots = [];
+const icon = {
+  alert: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.6M8 10.9v.3"/></svg>',
+  info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v3.9M8 4.9v.3"/></svg>',
+};
+
+function scenario() {
+  const s = SCENARIOS[ui.s - 1];
+  const ctxP = s.ctx ? s.ctx[0] / s.ctx[1] * 100 : null;
+  return { ...s, ctxP, mcp: s.mcp === null ? null : MCP, agentList: s.agents.map((a) => typeof a === 'number' ? agentsBase[a] : a), sessList: s.sess.map((i) => sessions[i]) };
+}
+
+function trackHTML(v, { label, sevKey, thin, ticks } = {}) {
+  const has = ok(v);
+  return `<div class="track${thin ? ' thin' : ''}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" ${has ? `aria-valuenow="${Math.round(v)}"` : 'aria-valuetext="Não informado"'} data-sev="${sevKey || sev(v)}" data-empty="${!has}" style="--v:${has ? Math.min(100, v) : 0}">${has ? '<i></i>' : ''}${(ticks || []).map((t) => `<span class="tick" style="left:${t}%"></span>`).join('')}</div>`;
+}
+
+function accountHTML(s) {
+  if (s.accountError) return `<div class="alert danger" role="status">${icon.alert}<p><b>Conta indisponível</b>${esc(s.accountError)} Os demais blocos seguem válidos.</p></div>`;
+  const rows = s.windows.map((w) => `
+    <div class="win">
+      <div class="win-top"><span class="win-label">${windowLabel(w.minutes)}</span><span class="win-val"><b class="num">${pct(w.used)}</b> usado</span></div>
+      ${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase() })}
+      <div class="win-foot"><span>${resetText(w.resetsAt)}</span><span class="cd num" data-cd="${w.resetsAt}">${countdown(w.resetsAt)}</span></div>
+    </div>`);
+  return `<div class="card">${rows.join('<hr class="divider">')}</div>`;
+}
+
+function contextHTML(s) {
+  const p = s.ctxP, used = s.ctx?.[0], lim = s.ctx?.[1];
+  const lvl = notice(p);
+  const msg = { constant: ['warning', 'Contexto alto', 'Vale continuar em uma nova sessão para não perder detalhes.'], suggest: ['warning', 'Metade do contexto ocupada', 'Vale preparar uma nova sessão.'], early: ['note', '', 'O contexto está crescendo.'] }[lvl];
+  const warn = msg ? (msg[0] === 'note' ? `<div class="alert note">${icon.info}<p>${msg[2]}</p></div>` : `<div class="alert warning" role="note">${icon.alert}<p><b>${msg[1]}</b>${msg[2]}</p></div>`) : '';
+  const missing = p === null ? `<div class="alert note">${icon.info}<p>O Codex não enviou telemetria desta conversa. A conta continua sendo lida.</p></div>` : '';
+  return `<div class="card">
+    <div class="ctx-top"><span class="big">${pct(p)}</span><span class="ctx-tokens"><b class="num">${tk(used)}</b> / <span class="num">${tk(lim)}</span> tokens</span></div>
+    ${trackHTML(p, { label: 'Ocupação do contexto', ticks: [50, 75] })}
+    <div class="ctx-foot"><span>${ok(used) && ok(lim) ? tk(lim - used) + ' livres' : 'Livre: não informado'}</span><span class="num">${p === null ? '—' : Math.round(100 - p) + '% livre'}</span></div>
+    ${warn}${missing}
+  </div>`;
+}
+
+function turnHTML(s) {
+  const t = s.last;
+  const parts = [['Entrada nova', 'input', 'c-in'], ['Cache', 'cached', 'c-cache'], ['Saída', 'output', 'c-out'], ['Raciocínio', 'reasoning', 'c-rsn']];
+  const total = t ? parts.reduce((a, [, k]) => a + t[k], 0) : 0;
+  return `<div class="card">
+    ${t ? `<div class="stack" role="img" aria-label="Composição do último turno">${parts.map(([, k, c]) => `<i class="${c}" style="flex:${Math.max(t[k] / total, .012)}"></i>`).join('')}</div>` : trackHTML(null, { label: 'Último turno' })}
+    <div class="turn-grid">${parts.map(([l, k, c]) => `<div class="turn-cell"><div class="k"><i class="${c}"></i>${l}</div><div class="v">${t ? tk(t[k]) : '—'}</div></div>`).join('')}</div>
+    <p class="foot-note">${t ? 'Tokens do turno ' + s.turnN + '. Cache é entrada reaproveitada.' : 'Turno não informado.'}</p>
+  </div>`;
+}
+
+function mcpHTML(s) {
+  if (!s.mcp) return `<div class="card"><div class="alert note">${icon.info}<p>Ferramentas MCP não informadas nesta sessão.</p></div></div>`;
+  const tools = s.mcp.reduce((a, m) => a + m.tools, 0), schema = s.mcp.reduce((a, m) => a + m.schema, 0);
+  return `<div class="card">
+    <div>
+      <div class="mcp-row head"><span>Servidor</span><span class="n">Ferram.</span><span class="sz" title="Estimativa de tokens do schema">Schema (est.)</span></div>
+      ${s.mcp.map((m) => `<div class="mcp-row"><span class="name" title="${esc(m.name)}">${esc(m.name)}</span><span class="n">${m.tools}</span><span class="sz" title="Estimativa">≈${tk(m.schema)}</span></div>`).join('')}
+    </div>
+    <p class="foot-note">${tools} ferramentas · ≈${tk(schema)} tokens de schema (estimativa). O host não informa a contagem exata.</p>
+  </div>`;
+}
+
+function agentHTML(a) {
+  const p = a.ctx ? a.ctx[0] / a.ctx[1] * 100 : null;
+  const st = M.byKey[a.state] || M.byKey.idle;
+  const dot = a.state === 'interrupted' || a.state === 'error' ? 'bad' : a.ended ? '' : 'live';
+  return `<article class="agent" data-ended="${!!a.ended}">
+    <div class="agent-h">
+      <div class="m-stage" data-mount="${a.state}" data-crown="false"></div>
+      <div class="agent-id"><p class="agent-name" title="${esc(a.name)}">${esc(a.name)} <span class="role">· ${esc(a.role)}</span></p><p class="agent-model">${esc(a.model || 'Modelo não informado')}</p></div>
+      <time class="num" title="Tempo de execução">${elapsed(a.t)}</time>
+    </div>
+    <p class="agent-act"><span class="dot ${dot}"></span>${st.label}</p>
+    <p class="agent-task">${esc(a.task || 'Tarefa não informada')}</p>
+    <div class="agent-metrics">
+      <span>Contexto ${pct(p)}</span><span class="r">${tk(a.ctx?.[0])} / ${tk(a.ctx?.[1])}</span>
+      ${trackHTML(p, { label: 'Contexto do subagente', thin: true })}
+      <span>Consumo</span><span class="r">${tk(a.used)} tokens</span>
+    </div>
+    ${ui.stop ? `<div class="stop-preview"><span>Prévia · indisponível no plugin</span><button type="button" disabled aria-disabled="true" title="O plugin não terá controle de parada">Parar</button></div>` : ''}
+  </article>`;
+}
+
+function crewHTML(s) {
+  const list = s.agentList;
+  if (!list.length && !ui.stop) return '';
+  const active = list.filter((a) => !a.ended).length;
+  const total = list.reduce((a, x) => a + (x.used || 0), 0);
+  const stopNote = ui.stop ? `<div class="alert info">${icon.info}<p><b>Só prévia</b>O plugin não terá controle de parada: o app do Codex não expõe esse canal. O botão aparece desabilitado apenas aqui.</p></div>` : '';
+  return `<section class="sec" aria-labelledby="h-crew">
+    <header class="sec-h"><h3 id="h-crew">Subagentes</h3>${list.length ? `<span class="sec-meta"><span class="pill"><span class="dot ${active ? 'live' : ''}"></span>${active} ${active === 1 ? 'ativo' : 'ativos'}</span> · ${tk(total)} tokens · <button type="button" class="link-btn" id="crew-toggle" aria-expanded="${ui.crewOpen}">${ui.crewOpen ? 'Ocultar' : 'Mostrar'}</button></span>` : '<span class="sec-meta">Nenhum nesta conversa</span>'}</header>
+    ${stopNote}
+    ${ui.crewOpen && list.length ? `<div class="crew">${list.map(agentHTML).join('')}</div>` : ''}
+  </section>`;
+}
+
+function sessionsHTML(s) {
+  if (!s.sessList.length) return '';
+  return `<section class="sec" aria-labelledby="h-sess">
+    <header class="sec-h"><h3 id="h-sess">Outras sessões</h3><span class="sec-meta">Atividade recente · somente leitura</span></header>
+    <div class="card">${s.sessList.map((x) => `<div class="sess"><span class="dot ${x.live ? 'live' : ''}"></span><div class="sess-main"><p class="sess-title" title="${esc(x.title)}">${esc(x.title)}</p><p class="sess-meta">${esc(x.ws)} · ${esc(x.state)}</p></div><time>${esc(x.ago)}</time></div>`).join('')}</div>
+  </section>`;
+}
+
+function activityHTML(s) {
+  const st = M.byKey[s.act];
+  const prose = ['thinking', 'done', 'interrupted', 'unavailable'].includes(s.act);
+  return `<section class="activity" aria-label="Atividade da conversa">
+    <div class="m-stage" style="--scale:3" data-mount="${s.act}" data-crown="true" role="img" aria-label="Codex: ${esc(st.label)}"></div>
+    <div class="act-text">
+      <p class="eyebrow">Esta conversa</p>
+      <h2 class="act-title" role="status">${esc(st.label)}</h2>
+      <p class="act-detail${prose ? ' prose' : ''}" title="${esc(DETAIL[s.act] || '')}">${esc(DETAIL[s.act] || st.note || '')}</p>
+      <p class="act-meta">${s.turnN ? 'Turno ' + s.turnN + ' · atualizado há 3 s' : 'Sem eventos recebidos'}</p>
+    </div>
+  </section>`;
+}
+
+function compactHTML(s) {
+  const w = s.windows[0];
+  const st = M.byKey[s.act];
+  return `<div class="compact" aria-label="Resumo recolhido">
+    <div class="m-stage" data-mount="${s.act}" data-crown="true" role="img" aria-label="Codex: ${esc(st.label)}"></div>
+    <span class="lbl" title="${esc(st.label)}">${esc(st.label)}</span>
+    ${w ? `<span class="chip" title="${windowLabel(w.minutes)}"><span>${w.minutes === 300 ? '5 h' : w.minutes === 10080 ? 'Semana' : w.minutes === 43200 ? '30 dias' : 'Janela'} <b>${pct(w.used)}</b></span>${trackHTML(w.used, { label: windowLabel(w.minutes), thin: true })}</span>` : `<span class="chip"><span>Conta <b>—</b></span>${trackHTML(null, { label: 'Conta', thin: true })}</span>`}
+    <span class="chip"><span>Contexto <b>${pct(s.ctxP)}</b></span>${trackHTML(s.ctxP, { label: 'Contexto', thin: true })}</span>
+  </div>`;
+}
+
+function render() {
+  const s = scenario();
+  const collapsed = ui.collapsed ?? !!s.collapsed;
+  mascots.splice(0).forEach((m) => m.destroy());
+  const panel = $('panel');
+  panel.innerHTML = collapsed ? compactHTML(s) : `<main class="panel" aria-label="Codex Usage HUD">
+    ${activityHTML(s)}
+    <section class="sec" aria-labelledby="h-acc"><header class="sec-h"><h3 id="h-acc">Conta</h3><span class="sec-meta">Limites de uso</span></header>${accountHTML(s)}</section>
+    <section class="sec" aria-labelledby="h-ctx"><header class="sec-h"><h3 id="h-ctx">Contexto</h3><span class="sec-meta">Esta conversa</span></header>${contextHTML(s)}</section>
+    <section class="sec" aria-labelledby="h-turn"><header class="sec-h"><h3 id="h-turn">Último turno</h3><span class="sec-meta">Consumo em tokens</span></header>${turnHTML(s)}</section>
+    <section class="sec" aria-labelledby="h-mcp"><header class="sec-h"><h3 id="h-mcp">Ferramentas MCP</h3><span class="sec-meta">Carregadas na sessão</span></header>${mcpHTML(s)}</section>
+    ${crewHTML(s)}
+    ${sessionsHTML(s)}
+    <footer class="panel-foot"><span>Somente leitura · atualiza a cada 5 s</span><span>Dados fictícios</span></footer>
+  </main>`;
+  panel.querySelectorAll('[data-mount]').forEach((el) => mascots.push(M.mount(el, { state: el.dataset.mount, crown: el.dataset.crown !== 'false' })));
+  $('crew-toggle')?.addEventListener('click', () => { ui.crewOpen = !ui.crewOpen; render(); });
+  $('collapse').setAttribute('aria-expanded', String(!collapsed));
+  $('collapse').title = collapsed ? 'Expandir painel' : 'Recolher painel';
+  syncControls();
+  requestAnimationFrame(measure);
+}
+
+function measure() {
+  const body = $('side-body'), side = $('side');
+  const r = side.getBoundingClientRect();
+  let worst = body.scrollWidth - body.clientWidth;
+  side.querySelectorAll('*').forEach((el) => { const b = el.getBoundingClientRect(); if (b.width) worst = Math.max(worst, Math.ceil(b.right - r.right)); });
+  const bad = worst > 0;
+  $('readout').dataset.bad = String(bad);
+  $('readout').textContent = `painel ${Math.round(r.width)} px · ` + (bad ? `overflow ${worst} px` : 'sem overflow horizontal');
+  document.documentElement.dataset.overflow = String(bad);
+}
+
+function syncControls() {
+  document.documentElement.dataset.theme = ui.t;
+  document.documentElement.style.setProperty('--side-w', ui.w + 'px');
+  $('scenario').value = String(ui.s);
+  $('widths').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === ui.w)));
+  $('themes').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === ui.t)));
+  $('stop').checked = ui.stop;
+  $('motion').checked = M.isReduced();
+  const q = new URLSearchParams({ s: ui.s, w: ui.w, t: ui.t });
+  if (ui.stop) q.set('stop', '1');
+  if (document.documentElement.dataset.motion === 'reduced') q.set('motion', 'reduced');
+  history.replaceState(null, '', '?' + q);
+}
+
+$('scenario').innerHTML = SCENARIOS.map((s) => `<option value="${s.id}">${s.id}. ${s.name}</option>`).join('');
+$('scenario').addEventListener('change', (e) => { ui.s = Number(e.target.value); ui.collapsed = null; render(); });
+$('widths').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.w = Number(b.dataset.w); syncControls(); requestAnimationFrame(measure); } });
+$('themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.t = b.dataset.t; syncControls(); } });
+$('stop').addEventListener('change', (e) => { ui.stop = e.target.checked; render(); });
+$('motion').addEventListener('change', (e) => { M.setReducedMotion(e.target.checked); syncControls(); });
+$('collapse').addEventListener('click', () => { const s = scenario(); ui.collapsed = !(ui.collapsed ?? !!s.collapsed); render(); });
+addEventListener('resize', () => requestAnimationFrame(measure));
+setInterval(() => document.querySelectorAll('[data-cd]').forEach((el) => { el.textContent = countdown(Number(el.dataset.cd)); }), 1000);
+
+M.setReducedMotion(params.get('motion') === 'reduced');
+render();
+</script>
+</body>
+</html>
