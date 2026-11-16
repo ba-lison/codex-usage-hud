@@ -1,11 +1,32 @@
 {
-  "size": 32,
+  "width": 64,
+  "height": 56,
+  "source": "plugins/usage-panel/ui/codex.webp",
+  "sourceCells": {
+    "stand": [
+      0,
+      0
+    ],
+    "think": [
+      6,
+      0
+    ],
+    "cheer": [
+      4,
+      2
+    ],
+    "hands": [
+      5,
+      1
+    ]
+  },
   "palette": {
-    "k": "#1b2470",
-    "b": "#3d5ce0",
-    "s": "#86a6ff",
-    "c": "#62f0e6",
-    "n": "#0c1022",
+    "k": "#101c3a",
+    "n": "#203060",
+    "d": "#3e5ece",
+    "b": "#527cf0",
+    "s": "#72a0ff",
+    "c": "#6ee6f5",
     "w": "#ffffff",
     "g": "#f0be4a"
   },
@@ -15,6 +36,7 @@
       "row": 0,
       "key": "idle",
       "label": "À disposição",
+      "body": "stand",
       "frames": 6,
       "frameMs": 480,
       "float": true
@@ -23,6 +45,7 @@
       "row": 1,
       "key": "thinking",
       "label": "Pensando",
+      "body": "think",
       "frames": 3,
       "frameMs": 320,
       "float": true
@@ -31,6 +54,7 @@
       "row": 2,
       "key": "web",
       "label": "Pesquisa na web",
+      "body": "stand",
       "frames": 4,
       "frameMs": 240,
       "float": true
@@ -39,6 +63,7 @@
       "row": 3,
       "key": "browser",
       "label": "Usando o navegador",
+      "body": "stand",
       "frames": 3,
       "frameMs": 420,
       "float": true
@@ -47,6 +72,7 @@
       "row": 4,
       "key": "page",
       "label": "Lendo uma página",
+      "body": "stand",
       "frames": 3,
       "frameMs": 420,
       "float": true
@@ -55,6 +81,7 @@
       "row": 5,
       "key": "file",
       "label": "Lendo um arquivo",
+      "body": "stand",
       "frames": 4,
       "frameMs": 360,
       "float": true
@@ -63,6 +90,7 @@
       "row": 6,
       "key": "search",
       "label": "Buscando no projeto",
+      "body": "stand",
       "frames": 4,
       "frameMs": 260,
       "float": true
@@ -71,6 +99,7 @@
       "row": 7,
       "key": "editing",
       "label": "Editando arquivo",
+      "body": "stand",
       "frames": 4,
       "frameMs": 220,
       "float": true
@@ -79,6 +108,7 @@
       "row": 8,
       "key": "terminal",
       "label": "Comando no terminal",
+      "body": "stand",
       "frames": 5,
       "frameMs": 280,
       "float": true
@@ -87,6 +117,7 @@
       "row": 9,
       "key": "agents",
       "label": "Coordenando subagentes",
+      "body": "stand",
       "frames": 2,
       "frameMs": 380,
       "float": true
@@ -95,6 +126,7 @@
       "row": 10,
       "key": "question",
       "label": "Pergunta para você",
+      "body": "stand",
       "frames": 2,
       "frameMs": 460,
       "float": true
@@ -103,6 +135,7 @@
       "row": 11,
       "key": "image",
       "label": "Gerando imagem",
+      "body": "stand",
       "frames": 5,
       "frameMs": 260,
       "float": true
@@ -111,6 +144,7 @@
       "row": 12,
       "key": "tool",
       "label": "Usando ferramenta",
+      "body": "stand",
       "frames": 2,
       "frameMs": 240,
       "float": true
@@ -119,6 +153,7 @@
       "row": 13,
       "key": "timer",
       "label": "Timer em segundo plano",
+      "body": "stand",
       "frames": 4,
       "frameMs": 520,
       "float": true
@@ -127,6 +162,7 @@
       "row": 14,
       "key": "waiting",
       "label": "Aguardando próxima ação",
+      "body": "stand",
       "frames": 4,
       "frameMs": 480,
       "float": true
@@ -135,6 +171,7 @@
       "row": 15,
       "key": "turnEnded",
       "label": "Turno encerrado",
+      "body": "stand",
       "frames": 2,
       "frameMs": 800,
       "float": true
@@ -143,6 +180,7 @@
       "row": 16,
       "key": "done",
       "label": "Concluído",
+      "body": "cheer",
       "frames": 4,
       "frameMs": 220,
       "float": true
@@ -151,6 +189,7 @@
       "row": 17,
       "key": "interrupted",
       "label": "Interrompido",
+      "body": "stand",
       "frames": 2,
       "frameMs": 700,
       "float": false
@@ -159,6 +198,7 @@
       "row": 18,
       "key": "error",
       "label": "Erro",
+      "body": "hands",
       "frames": 4,
       "frameMs": 260,
       "float": false
