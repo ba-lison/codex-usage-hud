@@ -98,11 +98,9 @@ button.card-h:hover{background:var(--cp-hover)}
 
 /* pixel art */
 .px-mascot{display:block;width:calc(64px * var(--scale,2));height:calc(56px * var(--scale,2));image-rendering:pixelated;image-rendering:crisp-edges}
-[data-float=true] > .px-mascot{animation:px-float 2.4s steps(1,end) infinite}
-@keyframes px-float{0%{transform:none}50%{transform:translateY(calc(-1px * var(--scale,2)))}}
-.px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1}
-[data-float=true].px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1,px-float 2.4s steps(1,end) .18s infinite}
-@keyframes px-enter{from{opacity:.25;transform:translateY(calc(2px * var(--scale,2)))}to{opacity:1;transform:none}}
+/* troca de estado: 160 ms, pequeno squash e deslize */
+.px-enter > .px-mascot{transform-origin:50% 100%;animation:px-enter .16s steps(4,end) 1}
+@keyframes px-enter{from{opacity:.4;transform:translateY(calc(3px * var(--scale,2))) scaleY(.88)}to{opacity:1;transform:none}}
 
 /* conta */
 .win-top,.win-foot,.ctx-top,.ctx-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
@@ -129,28 +127,6 @@ button.card-h:hover{background:var(--cp-hover)}
 .ctx-tokens b{color:var(--cp-text);font-weight:600}
 .ctx-foot{font-size:12px;color:var(--cp-text-3)}
 
-/* último turno */
-.turn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.turn-cell{min-width:0}
-.turn-cell .k{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cp-text-3);white-space:nowrap}
-.turn-cell .k i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
-.turn-cell .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.stack{display:flex;height:6px;border-radius:var(--cp-radius-full);overflow:hidden;background:var(--cp-track);gap:1px}
-.stack i{display:block;height:100%}
-.c-in{background:var(--cp-accent)}
-.c-cache{background:color-mix(in srgb,var(--cp-accent) 40%,transparent)}
-.c-out{background:var(--cp-text-2)}
-.c-rsn{background:color-mix(in srgb,var(--cp-text) 30%,transparent)}
-.foot-note{font-size:11px;color:var(--cp-text-3);margin:0}
-
-/* MCP */
-.mcp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;font-size:12px;padding:5px 0;border-top:1px solid var(--cp-border-light)}
-.mcp-row:first-child{border-top:0;padding-top:0}
-.mcp-row .name{font-family:var(--cp-mono);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mcp-row .n,.mcp-row .sz{color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-.mcp-row.head{font-size:11px;color:var(--cp-text-3)}
-.mcp-row.head .n,.mcp-row.head .sz{color:var(--cp-text-3)}
-
 /* subagentes (linhas, como no AGY) */
 .crew-b{padding:0 0 4px}
 .agent{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--cp-border-light);min-width:0}
@@ -172,16 +148,6 @@ button.card-h:hover{background:var(--cp-hover)}
 .stop-preview span{font-size:11px;color:var(--cp-text-3)}
 .crew-note{margin:0 12px 10px}
 .card-b.crew-b > * + *{margin-top:0}
-
-/* outras sessões */
-.sess{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px solid var(--cp-border-light);min-width:0}
-.sess:first-child{border-top:0;padding-top:0}
-.sess:last-child{padding-bottom:0}
-.sess .dot{margin-top:6px}
-.sess-main{flex:1;min-width:0}
-.sess-title{margin:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sess-meta{margin:0;font-size:11px;color:var(--cp-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sess time{font-size:11px;color:var(--cp-text-3);white-space:nowrap}
 
 .panel-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--cp-text-3);padding:6px 4px 0}
 
@@ -279,43 +245,31 @@ const notice = (p) => p === null || p < 25 ? 'none' : p > 51 ? 'constant' : p >=
 const elapsed = (s) => !ok(s) ? '—' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 // ── Dados fictícios ──
-const MCP = [
-  { name: 'filesystem', tools: 11, schema: 6800 },
-  { name: 'navegador', tools: 18, schema: 9400 },
-  { name: 'github', tools: 9, schema: 4300 },
-  { name: 'usage-panel', tools: 2, schema: 1100 },
-];
 const W5 = { minutes: 300, used: 38, resetsAt: at(18, 14, 8) };
 const WK = { minutes: 10080, used: 62, resetsAt: at(23, 9, 0) };
 const LIMIT = 475000;
 const DETAIL = {
-  editing: 'panel/meter.css', file: 'docs/architecture.md', terminal: 'npm test', page: 'developer.mozilla.org/…/light-dark',
-  web: '“mcp apps host theme variables”', search: 'rg "resetsAt" server/', browser: 'localhost:5173', thinking: 'Planejando a próxima etapa',
+  editing: 'panel/meter.css', file: 'docs/architecture.md', terminal: 'npm test', agents: 'wait_agent · 4 subagentes', page: 'developer.mozilla.org/…/light-dark',
+  web: 'web__run · “mcp apps host theme variables”', search: 'rg "resetsAt" server/', timer: 'sleep 30 s', compacting: 'context_compacted', browser: 'localhost:5173', thinking: 'Planejando a próxima etapa',
   done: 'A etapa foi finalizada', interrupted: 'Você interrompeu o turno', unavailable: 'O Codex não enviou eventos desta conversa.',
 };
 const agentsBase = [
   { id: 'a1', name: 'revisor-ui', role: 'Revisor', model: 'gpt-5.5-codex · médio', state: 'file', task: 'Conferir contraste do tema claro', ctx: [61000, 272000], used: 48200, t: 192 },
   { id: 'a2', name: 'testes', role: 'Testes', model: 'gpt-5.5-codex-mini · baixo', state: 'terminal', task: 'Rodar a suíte do painel', ctx: [23000, 272000], used: 17900, t: 74 },
   { id: 'a3', name: 'docs', role: 'Documentação', model: 'gpt-5.5-codex-mini · baixo', state: 'editing', task: 'Atualizar a tabela de tokens', ctx: [118000, 272000], used: 64300, t: 311 },
+  { id: 'a4', name: 'pesquisa', role: 'Pesquisa', model: 'gpt-5.5-codex · médio', state: 'search', task: 'Localizar onde o limite é lido', ctx: [34000, 272000], used: 12800, t: 58 },
 ];
-const sessions = [
-  { title: 'Ajuste do instalador', ws: 'codex-pulse', state: 'Comando no terminal', ago: 'agora', live: true },
-  { title: 'Revisão do README', ws: 'site-docs', state: 'Turno encerrado', ago: 'há 18 min' },
-  { title: 'Migração do banco', ws: 'api-interna', state: 'Concluído', ago: 'há 52 min' },
-  { title: 'Rascunho de roadmap', ws: 'notas', state: 'Turno encerrado', ago: 'há 2 h' },
-];
-const turn = (a, b, c, d) => ({ input: a, cached: b, output: c, reasoning: d });
 const CONV = { title: 'Ajuste do painel de uso', model: 'gpt-5.5-codex', effort: 'Alto', project: 'codex-usage-hud' };
 
 const SCENARIOS = [
-  { id: 1, name: '5 horas + semanal (padrão)', windows: [W5, WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, last: turn(12400, 71200, 2100, 1300), agents: [0, 1], sess: [0, 1] },
-  { id: 2, name: 'Janela de 30 dias', conv: { title: 'Script de migração', effort: 'Médio', project: 'api-interna' }, windows: [{ minutes: 43200, used: 5, resetsAt: atDec(3, 0, 0) }], ctx: [199500, LIMIT], act: 'terminal', turnN: 31, last: turn(3800, 191000, 900, 600), agents: [], sess: [1] },
-  { id: 3, name: 'Contexto alto', windows: [{ ...W5, used: 71 }, { ...WK, used: 66 }], ctx: [370000, LIMIT], act: 'file', turnN: 58, last: turn(9600, 352000, 1800, 2400), agents: [0, 1, 2], sess: [0] },
-  { id: 4, name: 'Sem telemetria da conversa', conv: { title: 'Conversa atual', model: null, effort: null, project: null }, windows: [W5, WK], ctx: null, act: 'unavailable', turnN: null, last: null, mcp: null, agents: [], sess: [1] },
-  { id: 5, name: 'Erro de conta', accountError: 'O app-server não respondeu à leitura de limites. Nova tentativa em 15 s.', windows: [], ctx: [147250, LIMIT], act: 'file', turnN: 22, last: turn(6100, 138000, 1200, 900), agents: [], sess: [] },
-  { id: 6, name: 'Concluído', windows: [{ ...W5, used: 41 }, { ...WK, used: 63 }], ctx: [147250, LIMIT], act: 'done', turnN: 23, last: turn(2400, 142000, 3100, 700), agents: [], sess: [1] },
-  { id: 7, name: 'Interrompido', windows: [W5, WK], ctx: [209000, LIMIT], act: 'interrupted', turnN: 27, last: turn(5200, 197000, 400, 300), agents: [{ ...agentsBase[0], state: 'interrupted', t: 233, ended: true }], sess: [] },
-  { id: 8, name: 'Sessões paralelas', windows: [W5, WK], ctx: [118000, LIMIT], act: 'search', turnN: 9, last: turn(8800, 104000, 1500, 1100), agents: [1], sess: [0, 1, 2, 3] },
+  { id: 1, name: '5 horas + semanal (padrão)', windows: [W5, WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, agents: [0, 1] },
+  { id: 2, name: 'Janela de 30 dias', conv: { title: 'Script de migração', effort: 'Médio', project: 'api-interna' }, windows: [{ minutes: 43200, used: 5, resetsAt: atDec(3, 0, 0) }], ctx: [199500, LIMIT], act: 'terminal', turnN: 31, agents: [] },
+  { id: 3, name: 'Contexto alto', windows: [{ ...W5, used: 71 }, { ...WK, used: 66 }], ctx: [370000, LIMIT], act: 'file', turnN: 58, agents: [0, 1, 2] },
+  { id: 4, name: 'Sem telemetria da conversa', conv: { title: 'Conversa atual', model: null, effort: null, project: null }, windows: [W5, WK], ctx: null, act: 'unavailable', turnN: null, agents: [] },
+  { id: 5, name: 'Erro de conta', accountError: 'O app-server não respondeu à leitura de limites. Nova tentativa em 15 s.', windows: [], ctx: [147250, LIMIT], act: 'file', turnN: 22, agents: [] },
+  { id: 6, name: 'Concluído', windows: [{ ...W5, used: 41 }, { ...WK, used: 63 }], ctx: [147250, LIMIT], act: 'done', turnN: 23, agents: [] },
+  { id: 7, name: 'Interrompido', windows: [W5, WK], ctx: [209000, LIMIT], act: 'interrupted', turnN: 27, agents: [{ ...agentsBase[0], state: 'interrupted', t: 233, ended: true }] },
+  { id: 8, name: 'Subagentes', conv: { title: 'Revisão em paralelo' }, windows: [W5, WK], ctx: [118000, LIMIT], act: 'agents', turnN: 9, agents: [0, 1, 2, 3] },
 ];
 
 // ── Estado da prévia ──
@@ -327,18 +281,16 @@ const ui = {
   t: params.get('t') === 'light' ? 'light' : 'dark',
   order: params.get('order') === 'agy' ? 'agy' : 'conta',
   stop: params.get('stop') === '1',
-  // Cartões colapsáveis: Último turno e MCP fechados por padrão.
-  open: openParam === null ? { crew: true, turn: false, mcp: false, sess: true } : Object.fromEntries(['crew', 'turn', 'mcp', 'sess'].map((k) => [k, openParam.split(',').includes(k)])),
+  // Único cartão colapsável: Subagentes (aberto por padrão). Conta e Contexto ficam sempre visíveis.
+  open: { crew: openParam === null ? true : openParam.split(',').includes('crew') },
 };
 const mascots = [];
+let lastAct = null;
 const svg = (d) => `<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   clock: svg('<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/>'),
   layers: svg('<path d="m8 2.5 5.5 3L8 8.5l-5.5-3z"/><path d="m2.5 8.2 5.5 3 5.5-3M2.5 10.9l5.5 3 5.5-3"/>'),
   users: svg('<circle cx="6" cy="5.5" r="2.3"/><path d="M2 13c.4-2.3 2-3.6 4-3.6s3.6 1.3 4 3.6"/><path d="M10.6 3.4a2.2 2.2 0 0 1 0 4.2M11.8 9.6c1.2.4 2 1.6 2.2 3.4"/>'),
-  receipt: svg('<path d="M4 2.5h8v11l-2-1.2-2 1.2-2-1.2-2 1.2z"/><path d="M6 6h4M6 8.5h4"/>'),
-  plug: svg('<path d="M6 2.5v3M10 2.5v3M4.5 5.5h7v2.2a3.5 3.5 0 0 1-7 0z"/><path d="M8 11.2v2.3"/>'),
-  windows: svg('<rect x="2.5" y="4" width="8.5" height="7" rx="1.2"/><path d="M5 2.5h7.3a1.2 1.2 0 0 1 1.2 1.2V9"/>'),
   alert: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.6M8 10.9v.3"/></svg>',
   info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v3.9M8 4.9v.3"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>',
@@ -347,7 +299,7 @@ const ICON = {
 function scenario() {
   const s = SCENARIOS[ui.s - 1];
   const ctxP = s.ctx ? s.ctx[0] / s.ctx[1] * 100 : null;
-  return { ...s, conv: { ...CONV, ...(s.conv || {}) }, ctxP, mcp: s.mcp === null ? null : MCP, agentList: s.agents.map((a) => typeof a === 'number' ? agentsBase[a] : a), sessList: s.sess.map((i) => sessions[i]) };
+  return { ...s, conv: { ...CONV, ...(s.conv || {}) }, ctxP, agentList: s.agents.map((a) => typeof a === 'number' ? agentsBase[a] : a) };
 }
 
 function trackHTML(v, { label, sevKey, thin, ticks } = {}) {
@@ -377,9 +329,9 @@ function headerHTML(s) {
 function activityHTML(s) {
   const st = M.byKey[s.act];
   const prose = ['thinking', 'done', 'interrupted', 'unavailable'].includes(s.act);
-  const detail = s.act === 'agents' ? '' : (DETAIL[s.act] || st.note || '');
+  const detail = DETAIL[s.act] || st.note || '';
   return `<section class="card activity" aria-label="Atividade da conversa">
-    <div class="m-stage" style="--scale:2" data-mount="${s.act}" data-crown="true" role="img" aria-label="Codex: ${esc(st.label)}"></div>
+    <div class="m-stage" style="--scale:2" data-mount="${s.act}" data-main="true" data-crown="true" role="img" aria-label="Codex: ${esc(st.label)}"></div>
     <div class="act-text">
       <p class="eyebrow">Atividade da conversa</p>
       <h2 class="act-title" role="status">${esc(st.label)}</h2>
@@ -413,28 +365,6 @@ function contextHTML(s) {
     ${warn}${missing}`);
 }
 
-function turnHTML(s) {
-  const t = s.last;
-  const parts = [['Entrada nova', 'input', 'c-in'], ['Cache', 'cached', 'c-cache'], ['Saída', 'output', 'c-out'], ['Raciocínio', 'reasoning', 'c-rsn']];
-  const total = t ? parts.reduce((a, [, k]) => a + t[k], 0) : 0;
-  const meta = t ? `Turno ${s.turnN} · ${tk(total)} tokens` : 'Não informado';
-  return card('turn', ICON.receipt, 'Último turno', meta, `
-    ${t ? `<div class="stack" role="img" aria-label="Composição do último turno">${parts.map(([, k, c]) => `<i class="${c}" style="flex:${Math.max(t[k] / total, .012)}"></i>`).join('')}</div>` : trackHTML(null, { label: 'Último turno' })}
-    <div class="turn-grid">${parts.map(([l, k, c]) => `<div class="turn-cell"><div class="k"><i class="${c}"></i>${l}</div><div class="v">${t ? tk(t[k]) : '—'}</div></div>`).join('')}</div>
-    <p class="foot-note">${t ? 'Cache é entrada reaproveitada.' : 'Turno não informado.'}</p>`, { collapsible: true });
-}
-
-function mcpHTML(s) {
-  if (!s.mcp) return card('mcp', ICON.plug, 'Ferramentas MCP', 'Não informado', `<div class="alert note">${ICON.info}<p>Ferramentas MCP não informadas nesta sessão.</p></div>`, { collapsible: true });
-  const tools = s.mcp.reduce((a, m) => a + m.tools, 0), schema = s.mcp.reduce((a, m) => a + m.schema, 0);
-  return card('mcp', ICON.plug, 'Ferramentas MCP', `≈${tk(schema)} (est.)`, `
-    <div>
-      <div class="mcp-row head"><span>Servidor</span><span class="n">Ferram.</span><span class="sz" title="Estimativa de tokens do schema">Schema (est.)</span></div>
-      ${s.mcp.map((m) => `<div class="mcp-row"><span class="name" title="${esc(m.name)}">${esc(m.name)}</span><span class="n">${m.tools}</span><span class="sz" title="Estimativa">≈${tk(m.schema)}</span></div>`).join('')}
-    </div>
-    <p class="foot-note">${tools} ferramentas · ≈${tk(schema)} tokens de schema (estimativa). O host não informa a contagem exata.</p>`, { collapsible: true });
-}
-
 function agentHTML(a) {
   const p = a.ctx ? a.ctx[0] / a.ctx[1] * 100 : null;
   const st = M.byKey[a.state] || M.byKey.idle;
@@ -464,13 +394,6 @@ function crewHTML(s) {
   return card('crew', ICON.users, 'Subagentes', meta, stopNote + list.map(agentHTML).join(''), { collapsible: true, extraHead: pill });
 }
 
-function sessionsHTML(s) {
-  if (!s.sessList.length) return '';
-  return card('sess', ICON.windows, 'Outras sessões', `${s.sessList.length} · somente leitura`,
-    s.sessList.map((x) => `<div class="sess"><span class="dot ${x.live ? 'live' : ''}"></span><div class="sess-main"><p class="sess-title" title="${esc(x.title)}">${esc(x.title)}</p><p class="sess-meta">${esc(x.ws)} · ${esc(x.state)}</p></div><time>${esc(x.ago)}</time></div>`).join(''),
-    { collapsible: true });
-}
-
 function render() {
   const s = scenario();
   mascots.splice(0).forEach((m) => m.destroy());
@@ -479,12 +402,15 @@ function render() {
     ${headerHTML(s)}
     ${activityHTML(s)}
     ${ui.order === 'agy' ? crew + usage : usage + crew}
-    ${turnHTML(s)}
-    ${mcpHTML(s)}
-    ${sessionsHTML(s)}
     <footer class="panel-foot"><span>Somente leitura · atualiza a cada 5 s</span><span>Dados fictícios</span></footer>
   </main>`;
-  $('panel').querySelectorAll('[data-mount]').forEach((el) => mascots.push(M.mount(el, { state: el.dataset.mount, crown: el.dataset.crown !== 'false' })));
+  // O mascote principal nasce no estado anterior e troca para o novo: a transição aparece.
+  $('panel').querySelectorAll('[data-mount]').forEach((el) => {
+    const main = el.dataset.main === 'true', target = el.dataset.mount;
+    const m = M.mount(el, { state: main && lastAct ? lastAct : target, crown: el.dataset.crown !== 'false' });
+    if (main) { m.set(target); lastAct = target; }
+    mascots.push(m);
+  });
   syncControls();
   requestAnimationFrame(measure);
 }

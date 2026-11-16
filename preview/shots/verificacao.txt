@@ -1,149 +1,146 @@
-ok   cenário 1 · 319px · dark · padrão: sem overflow
-ok   cenário 1 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 2 · 319px · dark · padrão: sem overflow
-ok   cenário 2 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 3 · 319px · dark · padrão: sem overflow
-ok   cenário 3 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 4 · 319px · dark · padrão: sem overflow
-ok   cenário 4 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 5 · 319px · dark · padrão: sem overflow
-ok   cenário 5 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 6 · 319px · dark · padrão: sem overflow
-ok   cenário 6 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 7 · 319px · dark · padrão: sem overflow
-ok   cenário 7 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 8 · 319px · dark · padrão: sem overflow
-ok   cenário 8 · 319px · dark · tudo aberto: sem overflow
-ok   cenário 1 · 360px · dark · padrão: sem overflow
-ok   cenário 1 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 2 · 360px · dark · padrão: sem overflow
-ok   cenário 2 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 3 · 360px · dark · padrão: sem overflow
-ok   cenário 3 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 4 · 360px · dark · padrão: sem overflow
-ok   cenário 4 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 5 · 360px · dark · padrão: sem overflow
-ok   cenário 5 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 6 · 360px · dark · padrão: sem overflow
-ok   cenário 6 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 7 · 360px · dark · padrão: sem overflow
-ok   cenário 7 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 8 · 360px · dark · padrão: sem overflow
-ok   cenário 8 · 360px · dark · tudo aberto: sem overflow
-ok   cenário 1 · 420px · dark · padrão: sem overflow
-ok   cenário 1 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 2 · 420px · dark · padrão: sem overflow
-ok   cenário 2 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 3 · 420px · dark · padrão: sem overflow
-ok   cenário 3 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 4 · 420px · dark · padrão: sem overflow
-ok   cenário 4 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 5 · 420px · dark · padrão: sem overflow
-ok   cenário 5 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 6 · 420px · dark · padrão: sem overflow
-ok   cenário 6 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 7 · 420px · dark · padrão: sem overflow
-ok   cenário 7 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 8 · 420px · dark · padrão: sem overflow
-ok   cenário 8 · 420px · dark · tudo aberto: sem overflow
-ok   cenário 1 · 319px · light · padrão: sem overflow
-ok   cenário 1 · 319px · light · tudo aberto: sem overflow
-ok   cenário 2 · 319px · light · padrão: sem overflow
-ok   cenário 2 · 319px · light · tudo aberto: sem overflow
-ok   cenário 3 · 319px · light · padrão: sem overflow
-ok   cenário 3 · 319px · light · tudo aberto: sem overflow
-ok   cenário 4 · 319px · light · padrão: sem overflow
-ok   cenário 4 · 319px · light · tudo aberto: sem overflow
-ok   cenário 5 · 319px · light · padrão: sem overflow
-ok   cenário 5 · 319px · light · tudo aberto: sem overflow
-ok   cenário 6 · 319px · light · padrão: sem overflow
-ok   cenário 6 · 319px · light · tudo aberto: sem overflow
-ok   cenário 7 · 319px · light · padrão: sem overflow
-ok   cenário 7 · 319px · light · tudo aberto: sem overflow
-ok   cenário 8 · 319px · light · padrão: sem overflow
-ok   cenário 8 · 319px · light · tudo aberto: sem overflow
-ok   cenário 1 · 360px · light · padrão: sem overflow
-ok   cenário 1 · 360px · light · tudo aberto: sem overflow
-ok   cenário 2 · 360px · light · padrão: sem overflow
-ok   cenário 2 · 360px · light · tudo aberto: sem overflow
-ok   cenário 3 · 360px · light · padrão: sem overflow
-ok   cenário 3 · 360px · light · tudo aberto: sem overflow
-ok   cenário 4 · 360px · light · padrão: sem overflow
-ok   cenário 4 · 360px · light · tudo aberto: sem overflow
-ok   cenário 5 · 360px · light · padrão: sem overflow
-ok   cenário 5 · 360px · light · tudo aberto: sem overflow
-ok   cenário 6 · 360px · light · padrão: sem overflow
-ok   cenário 6 · 360px · light · tudo aberto: sem overflow
-ok   cenário 7 · 360px · light · padrão: sem overflow
-ok   cenário 7 · 360px · light · tudo aberto: sem overflow
-ok   cenário 8 · 360px · light · padrão: sem overflow
-ok   cenário 8 · 360px · light · tudo aberto: sem overflow
-ok   cenário 1 · 420px · light · padrão: sem overflow
-ok   cenário 1 · 420px · light · tudo aberto: sem overflow
-ok   cenário 2 · 420px · light · padrão: sem overflow
-ok   cenário 2 · 420px · light · tudo aberto: sem overflow
-ok   cenário 3 · 420px · light · padrão: sem overflow
-ok   cenário 3 · 420px · light · tudo aberto: sem overflow
-ok   cenário 4 · 420px · light · padrão: sem overflow
-ok   cenário 4 · 420px · light · tudo aberto: sem overflow
-ok   cenário 5 · 420px · light · padrão: sem overflow
-ok   cenário 5 · 420px · light · tudo aberto: sem overflow
-ok   cenário 6 · 420px · light · padrão: sem overflow
-ok   cenário 6 · 420px · light · tudo aberto: sem overflow
-ok   cenário 7 · 420px · light · padrão: sem overflow
-ok   cenário 7 · 420px · light · tudo aberto: sem overflow
-ok   cenário 8 · 420px · light · padrão: sem overflow
-ok   cenário 8 · 420px · light · tudo aberto: sem overflow
+ok   cenário 1 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 1 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 2 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 3 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 4 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 5 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 6 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 7 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 319px · dark · subagentes abertos: sem overflow
+ok   cenário 8 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 1 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 2 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 3 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 4 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 5 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 6 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 7 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 360px · dark · subagentes abertos: sem overflow
+ok   cenário 8 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 1 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 2 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 3 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 4 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 5 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 6 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 7 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 420px · dark · subagentes abertos: sem overflow
+ok   cenário 8 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 1 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 2 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 3 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 4 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 5 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 6 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 7 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 319px · light · subagentes abertos: sem overflow
+ok   cenário 8 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 1 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 1 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 2 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 3 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 4 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 5 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 6 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 7 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 360px · light · subagentes abertos: sem overflow
+ok   cenário 8 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 1 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 1 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 2 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 3 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 4 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 5 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 6 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 7 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 420px · light · subagentes abertos: sem overflow
+ok   cenário 8 · 420px · light · subagentes fechados: sem overflow
 ok   ordem "subagentes primeiro" · 319px · dark: sem overflow
 ok   ordem "subagentes primeiro" · 319px · light: sem overflow
-ok   sem botão de recolher na aba e sem linha compacta
-ok   cenário 9 (recolhido) removido
-ok   ordem padrão: conta, contexto, subagentes, último turno, MCP, outras sessões
-ok   cabeçalho com título da conversa e modelo/effort/projeto
-ok   turn: fechado por padrão
-ok   turn: chevron abre
-ok   turn: chevron fecha de novo
-ok   mcp: fechado por padrão
-ok   mcp: chevron abre
-ok   mcp: chevron fecha de novo
-ok   crew: aberto por padrão
-ok   crew: chevron fecha
-ok   crew: chevron reabre
-ok   sess: aberto por padrão
-ok   sess: chevron fecha
-ok   sess: chevron reabre
+ok   cartões: Conta, Contexto, Subagentes
+ok   sem Último turno, Ferramentas MCP e Outras sessões
+ok   código e dados das seções removidas não estão no index.html
+ok   sem versão compacta
+ok   oito cenários, com "Subagentes"
+ok   cabeçalho com título, modelo/effort/projeto
+ok   atividade com mascote
+ok   Subagentes aberto por padrão
+ok   chevron fecha Subagentes
+ok   chevron reabre Subagentes
 ok   acc: sempre visível, sem chevron
 ok   ctx: sempre visível, sem chevron
-ok   estado aberto/fechado mantido ao trocar de cenário
-ok   ordem alternativa: subagentes antes de conta/contexto
-ok   cenário 2 mostra "Janela de 30 dias"
-ok   cenário 2 sem janela semanal
+ok   ordem alternativa: subagentes primeiro
+ok   cenário 2: "Janela de 30 dias", sem semanal
 ok   troca de cenário sem recarregar
-ok   cenário 3 com aviso de contexto alto
-ok   cenário 3 com 3 subagentes
-ok   cenário 4 contexto — / —
-ok   controle de parada escondido por padrão
-ok   controle de parada só desabilitado, na opção de prévia
-ok   sem o azul #90b7f5
-ok   nome Codex Usage HUD no título, cabeçalho e aba
-ok   nenhum "Codex Pulse" na prévia
+ok   transição de estado 0.16s com achatamento/deslize
+ok   cenário 3: contexto alto e 3 subagentes
+ok   cenário 4: contexto — / —
+ok   cenário 5: erro de conta
+ok   cenário 8: 4 subagentes, coordenando
+ok   subagentes com mascote
+ok   parada escondida por padrão
+ok   parada só desabilitada, na opção de prévia
+ok   sem #90b7f5 e sem "Codex Pulse"
 ok   rodapé: atualiza a cada 5 s
-ok   schema MCP marcado como estimativa (corpo e cabeçalho)
-ok   valores por servidor com ≈
-ok   viewport 360 · painel 319 · dark: cabeçalho e página sem overflow
-ok   viewport 360 · painel 319 · light: cabeçalho e página sem overflow
-ok   galeria: sprites dentro dos cartões (1180 px)
-ok   galeria com 19 poses
-ok   comparação original × pixel: 4 corpos, 2 tamanhos
+ok   viewport 360 · painel 319 · dark: sem overflow
+ok   viewport 360 · painel 319 · light: sem overflow
+ok   galeria com 20 poses
+ok   mapa de hooks: 26 casos
+ok   todo estado mapeado existe no mascote; tabela cobre os 20
+ok   cada pose mostra o hook real (ou "sem hook real")
+ok   coroa centrada na cabeça em 81 quadros
+ok   todo estado tem pelo menos 2 quadros de corpo diferentes
+ok   subagente sem coroa; coordenador com coroa
+ok   verificação visual da coroa: todos os quadros com Δ ≤ 0,5 px
+ok   cada pose em 1×, 2× e 3× (64, 128, 192 px)
+ok   galeria: sprites dentro dos cartões (1240 px)
+ok   comparação original × pixel: 4 poses, 2 tamanhos
 ok   sprite original carregado por file:// (1536×2288)
-ok   mesma escala do personagem: original 1× ↔ pixel 4×, original 50% ↔ pixel 2×
-ok   pixel novo desenhado em todas as comparações
+ok   mesma escala do personagem na comparação
 ok   poses animam com movimento normal
+ok   demo de troca de estado com transição de 0.16s
 ok   movimento reduzido congela as poses
-ok   movimento reduzido remove a flutuação CSS
-ok   coroa só no coordenador; subagente sem coroa
+ok   movimento reduzido remove a transição CSS
 ok   contorno no escuro: padrão original
-ok   comparativo de contorno com 4 poses × 2
 ok   contorno claro aplicado no escuro
 ok   contorno claro não afeta o tema claro
 ok   galeria sem overflow em 360 px
