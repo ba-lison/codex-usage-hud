@@ -3,271 +3,325 @@ ok   cenário 1 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 1 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 319px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 2 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 319px · dark: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 3 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 319px · dark: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 4 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 319px · dark: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 5 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 319px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 6 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 319px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 7 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 319px · dark: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 8 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 319px · dark: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 9 · 319px · dark · subagentes fechados: sem overflow
 ok   cenário 9 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 319px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 319px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 319px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 1 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 1 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 1 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 360px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 2 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 360px · dark: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 3 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 360px · dark: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 4 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 360px · dark: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 5 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 360px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 6 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 360px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 7 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 360px · dark: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 8 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 360px · dark: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 9 · 360px · dark · subagentes fechados: sem overflow
 ok   cenário 9 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 360px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 360px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 360px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 1 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 1 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 1 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 420px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 2 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 420px · dark: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 3 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 420px · dark: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 4 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 420px · dark: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 5 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 420px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 6 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 420px · dark: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 7 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 420px · dark: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 8 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 420px · dark: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 9 · 420px · dark · subagentes fechados: sem overflow
 ok   cenário 9 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 420px · dark: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 420px · dark: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 420px · dark · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 1 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 1 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 319px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 2 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 319px · light: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 3 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 319px · light: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 4 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 319px · light: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 5 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 319px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 6 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 319px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 7 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 319px · light: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 8 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 319px · light: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 9 · 319px · light · subagentes fechados: sem overflow
 ok   cenário 9 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 319px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 319px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 319px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 1 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 1 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 360px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 2 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 360px · light: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 3 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 360px · light: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 4 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 360px · light: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 5 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 360px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 6 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 360px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 7 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 360px · light: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 8 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 360px · light: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 9 · 360px · light · subagentes fechados: sem overflow
 ok   cenário 9 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 360px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 360px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 360px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 1 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 1 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 420px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 1 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 1 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 2 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 2 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 420px · light: tokens "200k / 475k" sem corte, no início da coluna do horário
 ok   cenário 2 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 2 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 3 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 3 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 420px · light: tokens "370k / 475k" sem corte, no início da coluna do horário
 ok   cenário 3 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 3 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 4 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 4 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 420px · light: tokens "— / —" sem corte, no início da coluna do horário
 ok   cenário 4 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 4 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 5 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 5 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 420px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 5 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 5 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 6 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 6 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 420px · light: tokens "147k / 475k" sem corte, no início da coluna do horário
 ok   cenário 6 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 6 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 7 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 7 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 420px · light: tokens "209k / 475k" sem corte, no início da coluna do horário
 ok   cenário 7 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 7 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 8 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 8 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 420px · light: tokens "118k / 475k" sem corte, no início da coluna do horário
 ok   cenário 8 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 8 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   cenário 9 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 9 · 420px · light · subagentes fechados: sem overflow
 ok   cenário 9 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 9 · 420px · light: tokens "86k / 475k" sem corte, no início da coluna do horário
 ok   cenário 9 · 420px · light: Conta compacta em uma linha, sem corte, horário no início fixo da coluna
+ok   cenário 9 · 420px · light · subagentes abertos · subagentes com detalhes: sem overflow
 ok   ordem "subagentes primeiro" · 319px · dark: sem overflow
 ok   ordem "subagentes primeiro" · 319px · light: sem overflow
 ok   cartões: Conta, Contexto, Subagentes
@@ -309,6 +363,18 @@ ok   sem 5 h (cenário 9): uma linha "Semanal 62% em 4 d 21 h · 09:00 - 23/11",
 ok   sem 5 h (cenário 2): uma linha "30 dias 5% em 14 d 12 h · 00:00 - 03/12", card 86 → 64 px, colunas Δ 0.0 px
 ok   compacto sem overflow
 ok   expandir volta ao detalhe completo
+ok   subagentes começam compactos, detalhes fechados
+ok   linha compacta baixa (até 50 px, no máximo duas linhas de texto)
+ok   subagentes alinhados entre as linhas (Δ ≤ 1 px) — av 0.0, name 0.0, ctx 0.0, time 0.0, tog 0.0
+ok   linha mostra contexto %, tempo e o sprite
+ok   chevron abre os detalhes do subagente (tarefa, tokens, modelo)
+ok   os outros continuam compactos
+ok   detalhes com a barra de contexto
+ok   detalhes abertos sobrevivem à atualização (e os sprites são remontados sem duplicar)
+ok   detalhes abertos sobrevivem ao ciclo real de 5 s
+ok   cabeçalho Subagentes ainda recolhe a lista inteira
+ok   ao reabrir a lista, o subagente continua expandido
+ok   chevron fecha os detalhes
 ok   ordem alternativa: subagentes primeiro
 ok   cenário 2: "Janela de 30 dias", sem semanal
 ok   troca de cenário sem recarregar

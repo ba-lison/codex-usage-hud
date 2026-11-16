@@ -95,7 +95,7 @@ Casca do app, para referência (não usada como fallback):
 | Cabeçalho de cartão | 42 px de altura: ícone de traço 16 px (`--cp-text-2`), título 13/600, meta 11,5 px à direita com reticências; pílula opcional (ex.: subagentes `2/2`) |
 | Cartão colapsável | o cabeçalho inteiro é um botão com `aria-expanded`/`aria-controls` e chevron 16 px (aberto ▾, fechado ›); o meta resume o conteúdo quando fechado. Só Subagentes é colapsável e começa aberto. Conta e Contexto não têm chevron |
 | Número grande | contexto 24/600, janelas da conta 20/600, com `tabular-nums` |
-| Linha de subagente | mascote 1× (64×56) à esquerda; nome · papel e tempo; tarefa; atividade com ponto; tokens · contexto; modelo em mono; trilha de 4 px |
+| Linha de subagente | compacta por padrão, grade fixa `40 · 1fr · 34 · 34 · 24` (gap 6): recorte 40×34 da cabeça do sprite 1×, nome · papel sobre ponto + atividade, contexto % e tempo à direita (`tabular-nums`), chevron. O chevron (`aria-expanded`, `aria-controls`, title "Mostrar/Ocultar detalhes de …") abre tarefa, tokens, modelo, trilha de 4 px e a parada da prévia; estado por id, mantido na atualização de 5 s |
 | Divisor | 1px `--cp-border-light`; entre itens do mesmo cartão |
 | Trilha de progresso | 6px (4px nos subagentes), raio `full`, fundo `--cp-track`; preenchimento neutro, `warning` ≥ 75%, `danger` ≥ 90%; sem dado = trilha tracejada, nunca zero |
 | Marcas de faixa | traço de 1px em 50% e 75% na trilha de contexto |
