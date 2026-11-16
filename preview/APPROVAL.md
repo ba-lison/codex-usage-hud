@@ -2,12 +2,12 @@
 
 Abra direto no navegador (duplo clique). Não precisa de servidor nem de internet. Todos os dados são fictícios.
 
-- Painel: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\preview\index.html`
-- Galeria do mascote: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\preview\gallery.html`
-- Capturas prontas: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\preview\shots\`
-- Tokens: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\preview\tokens.css`
-- Design system: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\docs\design-system-codex.md`
-- Sprites PNG: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud-visual\sprites\`
+- Painel: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\preview\index.html`
+- Galeria do mascote: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\preview\gallery.html`
+- Capturas prontas: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\preview\shots\`
+- Tokens: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\preview\tokens.css`
+- Design system: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\docs\design-system-codex.md`
+- Sprites PNG: `C:\Users\aliso\orca\workspaces\codex-pulse\codex-usage-hud\sprites\`
 
 ## Checklist
 
@@ -20,7 +20,7 @@ Abra direto no navegador (duplo clique). Não precisa de servidor nem de interne
 - [ ] Cenário 2 diz "Janela de 30 dias" e não mostra janela semanal.
 - [ ] Cenário 3 mostra o aviso de contexto alto sem gritar.
 - [ ] Cenários 4 e 5: falta de dado aparece como "—" ou aviso, nunca como zero.
-- [ ] Cenário 9 e o botão ⌃ da aba: a linha recolhida mostra o essencial.
+- [ ] Cenário 9 e o botão de recolher da aba: a linha recolhida mostra o essencial.
 - [ ] "Controle de parada (indisponível)" só aparece quando marcado, desabilitado e com aviso de que o plugin não terá isso.
 - [ ] Textos curtos e naturais. Algo soa estranho?
 
