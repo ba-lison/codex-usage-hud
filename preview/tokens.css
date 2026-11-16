@@ -1,0 +1,107 @@
+/* Codex Pulse — tokens de fallback do painel.
+   Fonte: CSS do Codex Desktop 26.1111.2228.0 (app.asar), extraído em 2026-11-16
+   com preview/tools/extract-codex-css.mjs. Só os valores; nenhum CSS do app é redistribuído.
+   Ordem de uso: variável enviada pelo host (nomes MCP Apps) → valor do Codex abaixo.
+   Detalhes, origem de cada valor e o que foi inferido: docs/design-system-codex.md. */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Valores do Codex (extraídos) ─────────────────────────── */
+  --codex-surface: light-dark(#fff, #212121);
+  --codex-surface-secondary: light-dark(#e8e8e8, #303030);
+  --codex-surface-tertiary: light-dark(#f3f3f3, #414141);
+  --codex-text: light-dark(#0d0d0d, #fff);
+  --codex-text-secondary: light-dark(#5d5d5d, #cdcdcd);
+  --codex-text-tertiary: light-dark(#8f8f8f, #afafaf);
+  --codex-text-info: light-dark(#3a83f7, #63a8f8);
+  --codex-border: light-dark(#0000001a, #ffffff26);
+  --codex-border-heavy: light-dark(#00000026, #fff3);
+  --codex-border-light: light-dark(#0000000d, #ffffff0d);
+  --codex-ring: light-dark(#00000026, #fff3);
+  --codex-ghost-hover: light-dark(#0000000d, #ffffff1a);
+
+  /* Status (paleta padrão do app: 500 no claro, 300 no escuro) */
+  --codex-text-success: light-dark(#00a240, #40c977);
+  --codex-text-warning: light-dark(#e25507, #ff8549);
+  --codex-text-error: light-dark(#e02e2a, #ff6764);
+  --codex-accent: light-dark(#0285ff, #339cff);
+  --codex-caution: light-dark(#ffc300, #ffd240);
+
+  --codex-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --codex-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Tipografia (--font-text-*) */
+  --codex-text-2xs-size: .625rem;  --codex-text-2xs-lh: .875rem;
+  --codex-text-xs-size: .75rem;    --codex-text-xs-lh: 1rem;
+  --codex-text-sm-size: .875rem;   --codex-text-sm-lh: 1.25rem;
+  --codex-text-md-size: 1rem;      --codex-text-md-lh: 1.5rem;
+  --codex-heading-xs-size: 1rem;   --codex-heading-xs-lh: 1.5rem;
+  --codex-caps-md-size: .6875rem;  --codex-caps-md-lh: .9375rem; --codex-caps-md-tracking: .65px;
+  --codex-weight-normal: 400;
+  --codex-weight-medium: 500;
+  --codex-weight-semibold: 600;
+
+  /* Espaço, raio, sombra */
+  --codex-spacing: 4px;
+  --codex-radius-xs: .25rem;
+  --codex-radius-sm: .375rem;
+  --codex-radius-md: .5rem;
+  --codex-radius-lg: .625rem;
+  --codex-radius-xl: .75rem;
+  --codex-radius-2xl: 1rem;
+  --codex-radius-full: 9999px;
+  --codex-shadow-sm: 0px 1px 2px -1px #00000014;
+  --codex-shadow-md: 0px 2px 4px -1px #00000014;
+  --codex-shadow-lg: 0px 4px 8px -2px #0000001a;
+  --codex-shadow-hairline: 0 0 0 1px var(--codex-border-light);
+
+  /* ── Tokens do painel: host primeiro, Codex depois ─────────── */
+  --cp-bg: var(--color-background-primary, var(--codex-surface));
+  --cp-text: var(--color-text-primary, var(--codex-text));
+  --cp-text-2: var(--color-text-secondary, var(--codex-text-secondary));
+  --cp-text-3: var(--color-text-tertiary, var(--codex-text-tertiary));
+  --cp-border: var(--color-border-primary, var(--codex-border));
+  --cp-border-light: var(--color-border-secondary, var(--codex-border-light));
+  --cp-ring: var(--color-ring-primary, var(--codex-ring));
+  /* Inferido: cartão e trilha como mistura do texto sobre a superfície. */
+  --cp-card: var(--color-background-secondary, color-mix(in srgb, var(--cp-text) 3.5%, var(--cp-bg)));
+  --cp-track: color-mix(in srgb, var(--cp-text) 10%, transparent);
+  --cp-fill: var(--cp-text-2);
+  --cp-hover: var(--codex-ghost-hover);
+  --cp-accent: var(--color-text-info, var(--codex-accent));
+  --cp-success: var(--color-text-success, var(--codex-text-success));
+  --cp-warning: var(--color-text-warning, var(--codex-text-warning));
+  --cp-danger: var(--color-text-danger, var(--codex-text-error));
+  --cp-warning-bg: color-mix(in srgb, var(--cp-warning) 10%, transparent);
+  --cp-danger-bg: color-mix(in srgb, var(--cp-danger) 10%, transparent);
+
+  --cp-font: var(--font-sans, var(--codex-font-sans));
+  --cp-mono: var(--font-mono, var(--codex-font-mono));
+  --cp-fs-2xs: var(--font-text-2xs-size, var(--codex-text-2xs-size));
+  --cp-fs-xs: var(--font-text-xs-size, var(--codex-text-xs-size));
+  --cp-fs-sm: var(--font-text-sm-size, var(--codex-text-sm-size));
+  --cp-fs-md: var(--font-text-md-size, var(--codex-text-md-size));
+  --cp-fs-caps: var(--codex-caps-md-size);
+
+  --cp-radius-sm: var(--border-radius-sm, var(--codex-radius-sm));
+  --cp-radius-md: var(--border-radius-md, var(--codex-radius-md));
+  --cp-radius-lg: var(--border-radius-lg, var(--codex-radius-lg));
+  --cp-radius-xl: var(--border-radius-xl, var(--codex-radius-xl));
+  --cp-radius-full: var(--border-radius-full, var(--codex-radius-full));
+  --cp-shadow-sm: var(--shadow-sm, var(--codex-shadow-sm));
+  --cp-shadow-hairline: var(--shadow-hairline, var(--codex-shadow-hairline));
+  --cp-space: var(--codex-spacing);
+
+  /* Mascote: paleta fixa de 7 cores (não depende do tema). */
+  --mascot-ink: #1b2470;
+  --mascot-blue: #3d5ce0;
+  --mascot-sky: #86a6ff;
+  --mascot-cyan: #62f0e6;
+  --mascot-screen: #0c1022;
+  --mascot-white: #ffffff;
+  --mascot-gold: #f0be4a;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
