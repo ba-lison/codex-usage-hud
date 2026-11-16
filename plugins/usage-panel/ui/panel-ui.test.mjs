@@ -18,6 +18,7 @@ function harness({direct=true,result,unresolved=false,reducedMotion=false}={}){
   class FakeDate extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
   const context=vm.createContext({window,document,Date:FakeDate,Intl,Math,console,matchMedia:query=>({matches:query.includes('reduced-motion')&&reducedMotion,addEventListener(){},removeEventListener(){}}),setTimeout:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(script.replace(/\}\)\(\);\s*$/,'globalThis.api={accept,render,renderCrew,progressOf,noticeLevel,percentOf,syncHostContext,update,showError,dispose,hostSignals,pose};})();'),context);
+  if(direct){const init=messages.find(item=>item.message.method==='ui/initialize').message;listeners.get('message')({source:parent,origin:'https://host.test',data:{jsonrpc:'2.0',id:init.id,result:{hostContext:{}}}});}
   return{api:context.api,elements,document,listeners,timers,messages,parent,get calls(){return calls;},advance:ms=>{now+=ms;}};
 }
 function fixture(context={},agents=[]){return{structuredContent:{version:'0.4.0',windows:[{id:'primary',usedPercent:14,resetsAt:'2026-10-18T17:00:00Z'}],conversation:{threadId:'thread-a',context,activity:{state:'unavailable'},agents,available:false,reason:'Eventos indisponíveis'}}};}
@@ -123,4 +124,11 @@ test('coroa acompanha o salto do mesmo quadro e respeita movimento reduzido',asy
   reduced.api.pose(reduced.elements.get('mascot'),'done',2);
   assert.equal(reduced.elements.get('principal-crown').style.transform,initial);
   reduced.api.dispose();
+});
+
+test('ponte direta também conclui inicialização MCP antes da leitura',async()=>{
+  const h=harness();await flush();
+  assert.equal(h.messages[0].message.method,'ui/initialize');
+  assert.ok(h.messages.some(item=>item.message.method==='ui/notifications/initialized'));
+  assert.equal(h.calls,1);h.api.dispose();
 });
