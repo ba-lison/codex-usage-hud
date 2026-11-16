@@ -364,12 +364,14 @@ ok   sem 5 h (cenário 2): uma linha "30 dias 5% em 14 d 12 h · 00:00 - 03/12",
 ok   compacto sem overflow
 ok   expandir volta ao detalhe completo
 ok   subagentes começam compactos, detalhes fechados
-ok   linha compacta baixa (até 50 px, no máximo duas linhas de texto)
+ok   linha compacta baixa (até 51 px, ≤ 56 px, no máximo duas linhas de texto)
+ok   avatar do subagente exibe o sprite completo 64×56 proporcional e pixelated, sem recorte
+ok   métricas com ícones de camadas/relógio, title, aria-label e tabular-nums, sem corte
 ok   subagentes alinhados entre as linhas (Δ ≤ 1 px) — av 0.0, name 0.0, ctx 0.0, time 0.0, tog 0.0
 ok   linha mostra contexto %, tempo e o sprite
-ok   chevron abre os detalhes do subagente (tarefa, tokens, modelo)
+ok   chevron abre os detalhes do subagente (tarefa, tokens, contexto, modelo)
 ok   os outros continuam compactos
-ok   detalhes com a barra de contexto
+ok   detalhes com a barra rotulada como Tarefa
 ok   detalhes abertos sobrevivem à atualização (e os sprites são remontados sem duplicar)
 ok   detalhes abertos sobrevivem ao ciclo real de 5 s
 ok   cabeçalho Subagentes ainda recolhe a lista inteira

@@ -125,7 +125,7 @@ button.card-h:hover{background:var(--cp-hover)}
 .act-meta{margin:4px 0 0;font-size:11px;color:var(--cp-text-3)}
 
 /* pixel art */
-.px-mascot{display:block;width:calc(64px * var(--scale,2));height:calc(56px * var(--scale,2));image-rendering:pixelated;image-rendering:crisp-edges}
+.px-mascot{display:block;width:calc(64px * var(--scale,2));height:calc(56px * var(--scale,2));image-rendering:crisp-edges;image-rendering:pixelated}
 /* troca de estado: 160 ms, pequeno squash e deslize */
 .px-enter > .px-mascot{transform-origin:50% 100%;animation:px-enter .16s steps(4,end) 1}
 @keyframes px-enter{from{opacity:.4;transform:translateY(calc(3px * var(--scale,2))) scaleY(.88)}to{opacity:1;transform:none}}
@@ -160,30 +160,31 @@ button.card-h:hover{background:var(--cp-hover)}
 .agent{border-top:1px solid var(--cp-border-light);min-width:0}
 .agent[data-ended=true]{opacity:.78}
 /* Linha compacta: colunas fixas (só o nome é flexível), iguais em todas as linhas.
-   avatar 40 · nome/atividade 1fr · contexto 34 (à direita) · tempo 34 (à direita) · chevron 24, espaço 6 */
-.agent-row{display:grid;grid-template-columns:40px minmax(0,1fr) 34px 34px 24px;column-gap:6px;align-items:center;padding:7px 8px 7px 12px;min-height:48px}
-.agent-av{position:relative;width:40px;height:34px;overflow:hidden}
-/* recorte da cabeça do sprite 1× (64×56): a cabeça fica em x 3–42; topo em y 10–13 com o balanço */
-.agent-av .px-mascot{--scale:1;position:absolute;left:-3px;top:-10px}
+   avatar 44×38,5 (sprite 64×56 inteiro em escala 11/16) · nome/atividade 1fr · contexto 44 · tempo 42 · chevron 22, espaço 5 */
+.agent-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 42px 22px;column-gap:5px;align-items:center;padding:6px 8px 6px 10px;min-height:48px}
+.agent-av{--scale:0.6875;position:relative;width:calc(64px * var(--scale));height:calc(56px * var(--scale))}
 .agent-av::after{display:none}
 .agent-id{min-width:0}
-.agent-name{margin:0;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-name{margin:0;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agent-name .role{font-weight:400;color:var(--cp-text-3)}
-.agent-meta{display:flex;align-items:center;gap:6px;margin:1px 0 0;font-size:11.5px;color:var(--cp-text-2);min-width:0}
+.agent-meta{display:flex;align-items:center;gap:5px;margin:1px 0 0;font-size:11px;color:var(--cp-text-2);min-width:0}
 .agent-meta span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agent-ctx,.agent-time{justify-self:end;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agent-ctx,.agent-time{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;justify-self:end;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agent-ctx .ic,.agent-time .ic{width:12px;height:12px;flex:0 0 auto;color:var(--cp-text-3)}
 .agent-ctx{color:var(--cp-text-2)}
 .agent-time{color:var(--cp-text)}
-.agent-toggle{display:inline-grid;place-items:center;width:24px;height:24px;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
+.agent-toggle{display:inline-grid;place-items:center;width:22px;height:22px;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
 .agent-toggle:hover{background:var(--cp-hover);color:var(--cp-text)}
-.agent-toggle svg{width:16px;height:16px;transition:transform .16s ease}
+.agent-toggle svg{width:15px;height:15px;transition:transform .16s ease}
 .agent-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
-.agent-detail{padding:0 12px 10px 60px;min-width:0}
+.agent-detail{padding:0 12px 10px 59px;min-width:0}
 .agent-detail > * + *{margin-top:3px}
 .agent-task{margin:0;font-size:12px;color:var(--cp-text-2);overflow-wrap:anywhere}
 .agent-nums{margin:0;font-size:11.5px;color:var(--cp-text-3);font-variant-numeric:tabular-nums}
 .agent-model{margin:0;font-size:11px;color:var(--cp-text-3);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agent-detail .track{margin-top:6px}
+.agent-bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.agent-bar-lbl{font-size:11px;color:var(--cp-text-3);flex:0 0 auto;white-space:nowrap}
+.agent-bar .track{flex:1}
 .stop-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .stop-preview button{height:24px;padding:0 10px;border:1px dashed var(--cp-border);border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:not-allowed;font-size:12px}
 .stop-preview span{font-size:11px;color:var(--cp-text-3)}
@@ -436,19 +437,20 @@ function agentHTML(a) {
   const st = M.byKey[a.state] || M.byKey.idle;
   const dot = a.state === 'interrupted' || a.state === 'error' ? 'bad' : a.ended ? '' : 'work';
   const open = ui.agentOpen.has(a.id), did = 'ad-' + a.id;
+  const ctxTxt = pct(p), timeTxt = elapsed(a.t);
   return `<article class="agent" data-agent="${esc(a.id)}" data-ended="${!!a.ended}">
     <div class="agent-row">
       <div class="agent-av m-stage" data-mount="${a.state}" data-crown="false" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
       <div class="agent-id"><p class="agent-name" title="${esc(a.name)} · ${esc(a.role)}">${esc(a.name)} <span class="role">· ${esc(a.role)}</span></p><p class="agent-meta"><span class="dot ${dot}"></span><span>${st.label}</span></p></div>
-      <span class="agent-ctx" title="Contexto do subagente">${pct(p)}</span>
-      <time class="agent-time" title="Tempo de execução">${elapsed(a.t)}</time>
+      <span class="agent-ctx" title="Contexto do subagente" aria-label="Contexto do subagente: ${esc(ctxTxt)}">${ICON.layers}<span>${ctxTxt}</span></span>
+      <time class="agent-time" title="Tempo desde o início" aria-label="Tempo desde o início: ${esc(timeTxt)}">${ICON.clock}<span>${timeTxt}</span></time>
       <button type="button" class="agent-toggle" data-agent-toggle="${esc(a.id)}" aria-expanded="${open}" aria-controls="${did}" title="${open ? 'Ocultar' : 'Mostrar'} detalhes de ${esc(a.name)}" aria-label="${open ? 'Ocultar' : 'Mostrar'} detalhes de ${esc(a.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
     </div>
     <div class="agent-detail" id="${did}" ${open ? '' : 'hidden'}>
       <p class="agent-task">${esc(a.task || 'Tarefa não informada')}</p>
       <p class="agent-nums">${tk(a.used)} tokens · contexto ${tk(a.ctx?.[0])} / ${tk(a.ctx?.[1])}</p>
       <p class="agent-model">${esc(a.model || 'Modelo não informado')}</p>
-      ${trackHTML(p, { label: 'Contexto do subagente', thin: true })}
+      <div class="agent-bar"><span class="agent-bar-lbl">Tarefa</span>${trackHTML(p, { label: 'Tarefa', thin: true })}</div>
       ${ui.stop ? `<div class="stop-preview"><span>Prévia · indisponível no plugin</span><button type="button" disabled aria-disabled="true" title="O plugin não terá controle de parada">Parar</button></div>` : ''}
     </div>
   </article>`;
