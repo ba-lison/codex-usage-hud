@@ -32,6 +32,10 @@ try {
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
     ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}: sem overflow`);
+    if (comp) {
+      const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const w = row.querySelector('.when'), lines = new Set([...row.children].map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))); return { cut: w.scrollWidth > w.clientWidth + 0.5, h: Math.round(row.getBoundingClientRect().height), oneLine: [...lines].every((y, _, a) => Math.abs(y - a[0]) <= 2) }; }));
+      ok(r.every((x) => !x.cut && x.oneLine && x.h <= 18), `cenário ${s} · ${w}px · ${t}: Conta compacta em uma linha, sem cortar "em … · hora"`);
+    }
   }
   for (const t of ['dark', 'light']) {
     await p.goto(url('index.html', `?s=8&w=319&t=${t}&order=agy&motion=reduced`));
@@ -69,8 +73,12 @@ try {
   ok(k.acc.compact === 'true' && k.acc.exp === 'false' && k.acc.title === 'Expandir conta', 'Conta comprimida pelo botão');
   ok(k.ctx.compact === 'false', 'estado independente: Contexto continua aberto');
   ok(k.acc.rows === 2 && /5 h/.test(k.acc.text) && /38%/.test(k.acc.text) && /Semanal/.test(k.acc.text) && /62%/.test(k.acc.text) && !/Renova/.test(k.acc.text), 'Conta compacta: 5 h e Semanal com percentual, sem "Renova"');
+  const rowsTxt = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+  ok(/^5 h 38% .*em 2 h 1\d min ?· ?14:08$/.test(rowsTxt[0]) && /^Semanal 62% .*em 4 d 21 h ?· ?seg 09:00$/.test(rowsTxt[1]), `Conta compacta com tempo restante e horário: ${rowsTxt.join(' | ')}`);
+  const geo = await p.evaluate(() => { const r = document.querySelector('.mini-row.acc'); return { bar: Math.round(r.querySelector('.track').getBoundingClientRect().width), barH: Math.round(r.querySelector('.track').getBoundingClientRect().height), div: Math.round(r.querySelector('.vdiv').getBoundingClientRect().width), dot: r.querySelector('.when i').textContent, fs: parseFloat(getComputedStyle(r.querySelector('.when')).fontSize) }; });
+  ok(geo.bar >= 40 && geo.bar <= 56 && geo.barH === 3 && geo.div === 1 && geo.dot === '·' && geo.fs >= 10 && geo.fs <= 11, `barra curta ${geo.bar} px, divisor de ${geo.div} px, ponto separador, texto ${geo.fs} px`);
   ok(k.acc.mini.length === 2 && k.acc.mini.every((h) => h === 3), 'Conta compacta: mini-barras de 3 px');
-  ok(k.acc.h < openH.acc * 0.55, `Conta compacta mais baixa (${openH.acc} → ${k.acc.h} px)`);
+  ok(k.acc.h < openH.acc * 0.55 && k.acc.h <= 89, `Conta compacta mais baixa, sem crescer (${openH.acc} → ${k.acc.h} px; antes 89 px)`);
   await p.click('[data-card="ctx"] .cbtn'); k = await cs();
   ok(k.ctx.compact === 'true' && k.ctx.title === 'Expandir contexto' && k.ctx.rows === 1 && /18%/.test(k.ctx.text) && /86k \/ 475k/.test(k.ctx.text) && !/livres/.test(k.ctx.text), 'Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"');
   ok(k.ctx.mini.length === 1 && k.ctx.mini[0] === 3 && k.ctx.h < openH.ctx * 0.7, `Contexto compacto mais baixo (${openH.ctx} → ${k.ctx.h} px)`);
@@ -82,6 +90,8 @@ try {
   ok(k.acc.compact === 'true' && k.ctx.compact === 'true', 'estado mantido após o ciclo real de 5 s');
   await p.selectOption('#scenario', '2'); k = await cs();
   ok(k.acc.compact === 'true' && k.ctx.compact === 'true' && k.acc.rows === 1 && /30 dias/.test(k.acc.text), 'estado mantido após troca de cenário (30 dias em uma linha)');
+  const r30 = await p.evaluate(() => document.querySelector('.mini-row.acc').innerText.replace(/\s+/g, ' ').trim());
+  ok(/^30 dias 5% .*em 14 d 12 h ?· ?03\/12 00:00$/.test(r30), `30 dias no mesmo padrão: ${r30}`);
   ok((await p.evaluate(() => document.documentElement.dataset.overflow)) === 'false', 'compacto sem overflow');
   await p.selectOption('#scenario', '1');
   await p.click('[data-card="acc"] .cbtn'); await p.click('[data-card="ctx"] .cbtn'); k = await cs();
