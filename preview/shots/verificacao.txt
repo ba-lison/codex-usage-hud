@@ -240,7 +240,8 @@ ok   Conta compacta: colunas alinhadas nas duas linhas (Δ ≤ 1 px) — label 0
 ok   Contexto compacto alinhado com a Conta (rótulo, %, barra início/fim, tokens no x do horário) — label 0.0, pct 0.0, barra 0.0, barraFim 0.0, tokensVsHorario 0.0
 ok   grade ocupa a largura do cartão e o horário termina na borda (Δ 0.0 px, largura Δ 0.0 px)
 ok   tabular-nums no percentual, na contagem e no horário
-ok   barra flexível 33 px em 319 (coluna ≥ 36 px com 4 px de folga), divisor de 1 px com 4 px antes, rótulo 52 px, ponto separador, texto 10 px
+ok   horários na mesma coluna de 60px (Contexto 60px): "14:08" e "09:00 - 23/11" terminam no mesmo x (Δ 0.0), maior a 4.3 px do ponto
+ok   barra flexível 41 px em 319 (coluna ≥ 36 px com 4 px de folga), divisor de 1 px com 4 px antes, rótulo 52 px, ponto separador, texto 10 px
 ok   Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"
 ok   Contexto compacto mais baixo (130 → 64 px)
 ok   compacto mantém fundo, borda e raio do cartão
@@ -249,7 +250,7 @@ ok   estado mantido após o ciclo real de 5 s
 ok   estado mantido após troca de cenário (30 dias em uma linha)
 ok   30 dias no mesmo padrão: 30 dias 5% em 14 d 12 h · 00:00 - 03/12
 ok   formato hora - data: 14:08 | 14:08 - 20/11 | 00:30 - 19/11 | 09:00 - 19/11 | 00:00 - 03/12
-ok   em 319 px cabem "14:08 - 20/11", "09:00 - 23/11" e "00:00 - 03/12" na coluna de 68 px
+ok   em 319 px cabem "14:08 - 20/11", "09:00 - 23/11" e "00:00 - 03/12" na coluna de 60 px
 ok   sem 5 h (cenário 9): uma linha "Semanal 62% em 4 d 21 h · 09:00 - 23/11", card 86 → 64 px, colunas Δ 0.0 px
 ok   sem 5 h (cenário 2): uma linha "30 dias 5% em 14 d 12 h · 00:00 - 03/12", card 86 → 64 px, colunas Δ 0.0 px
 ok   compacto sem overflow

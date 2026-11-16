@@ -81,9 +81,10 @@ button.card-h:hover{background:var(--cp-hover)}
 .mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
 /* Compacto alinhado: uma grade por cartão (width 100%), colunas iguais em Conta e Contexto.
    label 52 · % 30 (à direita) · barra minmax(36px, 1fr), com 4 px de folga antes · divisor 4+1+4
-   · contagem 64 · ponto 8 · horário 68 (à direita, termina na borda do card).
+   · contagem 64 · ponto 8 · horário 60 (largura do maior horário, "09:00 - 23/11"; à direita, colado no ponto
+   e terminando na borda do card). 60 px fixos nas duas grades para Conta e Contexto terem as mesmas colunas.
    A barra absorve a sobra; em 319 px a coluna dela fica com 37 px. */
-.mini-grid{display:grid;width:100%;grid-template-columns:52px 30px minmax(36px,1fr) 9px 64px 8px 68px;column-gap:0;row-gap:6px;align-items:center;min-width:0}
+.mini-grid{display:grid;width:100%;grid-template-columns:52px 30px minmax(36px,1fr) 9px 64px 8px 60px;column-gap:0;row-gap:6px;align-items:center;min-width:0}
 .mini-grid .mini-row{display:contents}
 .mini-grid .lbl{font-size:11px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mini-grid .val{font-size:11px;font-weight:600;justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
