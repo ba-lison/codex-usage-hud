@@ -201,11 +201,13 @@ test('subagent header exposes nickname, role and effort separately',async t=>{
   const dir=await fixture(t);
   await writeFile(filename(dir),serialize([meta(),started(),context(),record(),count()]));
   const childMeta=event('session_meta',{id:CHILD,session_id:ROOT,parent_thread_id:ROOT,agent_nickname:'Kierkegaard',source:{subagent:{thread_spawn:{parent_thread_id:ROOT,agent_path:'/root/idle_five_minutes'}}}});
-  await writeFile(filename(dir,CHILD),serialize([childMeta,started('t1',1000),event('turn_context',{turn_id:'t1',model:'sol',effort:'low'}),record(CHILD,'t1',100,200),count(100,1000)]));
+  await writeFile(filename(dir,CHILD),serialize([childMeta,started('t1',1000),event('turn_context',{turn_id:'t1',model:'sol',effort:'low'}),record(CHILD,'t1',100,200),count(100,1000),event('event_msg',{type:'turn_plan',turn_id:'t1',plan:[{step:'Rodar a suíte',status:'inProgress'}]})]));
   const view=await new RolloutReader(dir).conversation(ROOT);
   assert.equal(view.agents.length,1);
   assert.equal(view.agents[0].name,'Kierkegaard');
   assert.equal(view.agents[0].role,'idle_five_minutes');
   assert.equal(view.agents[0].nickname,'Kierkegaard');
   assert.equal(view.agents[0].effort,'low');
+  assert.equal(view.agents[0].target,'Rodar a suíte');
+  assert.equal(view.agents[0].tasks[0].status,'in_progress');
 });

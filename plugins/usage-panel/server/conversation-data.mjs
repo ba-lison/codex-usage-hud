@@ -209,7 +209,10 @@ export function applyRolloutEvent(state, entry) {
   if (entry.type === 'event_msg' && ownTurn) {
     if (p.type === 'task_complete') { state.activity='done'; state.endedAt=at; state.resultReturned=true; }
     if (p.type === 'turn_aborted') { state.activity='interrupted'; state.endedAt=at; }
-    if (p.type === 'turn_plan' && Array.isArray(p.plan)) { state.tasks=p.plan.map(step=>step.status); state.activity='thinking'; state.activityAt=at; }
+    if (p.type === 'turn_plan' && Array.isArray(p.plan)) {
+      state.tasks = p.plan.map(step => ({ step: typeof step?.step === 'string' ? step.step : null, status: step?.status === 'inProgress' ? 'in_progress' : step?.status }));
+      state.activity='thinking'; state.activityAt=at;
+    }
     // A recoverable error may be followed by a retry; only a terminal event freezes time.
     if (p.type === 'error') { state.activity='error'; state.activityAt=at; }
     if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.activityAt=at; }

@@ -33,6 +33,10 @@
     const parts=cwd.trim().replace(/[\\/]+$/,'').split(/[\\/]/).filter(Boolean);
     return parts.length?parts[parts.length-1]:null;
   };
+  const effortLabel=value=>{
+    const key=String(value??'').trim().toLowerCase();
+    return ({xhigh:'Extra alto',high:'Alto',medium:'Médio',low:'Baixo'})[key]||(key?String(value):null);
+  };
 
   const svg=(d,cls='ic')=>`<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON={
@@ -212,7 +216,7 @@
     const model=typeof conv?.model==='string'&&conv.model.trim()?conv.model.trim():null;
     const effort=typeof conv?.effort==='string'&&conv.effort.trim()?conv.effort.trim():null;
     const project=projectOf(conv?.cwd);
-    const meta=[model,effort,project].filter(Boolean).join(' · ');
+    const meta=[model,effortLabel(effort),project].filter(Boolean).join(' · ');
     if(!title&&!meta){slot.hidden=true;slot.innerHTML='';return;}
     slot.hidden=false;
     const dot=actKey==='error'?'bad':['done','turnEnded','idle','waiting','unavailable','interrupted'].includes(actKey)?'':'work';
@@ -341,7 +345,7 @@
       <div class="agent-detail" id="ad-${safeId}"${isOpen?'':' hidden'}>
         <p class="agent-task">${esc(agent.target||'Tarefa não informada')}</p>
         <p class="agent-nums">${tk(agent.consumedTokens)} tokens · contexto ${tk(agent.context?.usedTokens)} / ${tk(agent.context?.limitTokens)}</p>
-        <p class="agent-model">${esc(agent.model||'Modelo não informado')}</p>
+        <p class="agent-model">${esc(agent.model||'Modelo não informado')}${agent.effort?` · ${esc(effortLabel(agent.effort))}`:''}</p>
         <div class="agent-bar"><span class="agent-bar-lbl">Tarefa</span>${trackHTML(progress,{label:'Tarefa',thin:true})}</div>
       </div>
     </article>`;

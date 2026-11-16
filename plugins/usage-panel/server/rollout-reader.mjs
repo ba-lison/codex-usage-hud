@@ -84,8 +84,11 @@ export class RolloutReader {
         const pathName=child.header.name?.split('/').at(-1)||null;
         const name=child.header.nickname||pathName||'Subagente';
         const role=child.header.role||(child.header.nickname&&pathName&&child.header.nickname!==pathName?pathName:null);
+        const tasks=agent.tasks;
+        const currentTask=Array.isArray(tasks)?(tasks.find(task=>task?.status==='in_progress')||tasks.find(task=>task?.status==='pending')||tasks[0]):null;
+        const taskText=currentTask&&typeof currentTask.step==='string'?currentTask.step:null;
         agents.push({id:agent.threadId,name,role,nickname:child.header.nickname||null,model:agent.model,effort:agent.effort??null,state:agent.activity.state,
-          target:agent.activity.detail,tasks:agent.tasks,context:agent.context,consumedTokens:agent.consumedTokens,
+          target:taskText,tasks,context:agent.context,consumedTokens:agent.consumedTokens,
           startedAt:agent.startedAt,endedAt:agent.endedAt,resultReturned:agent.resultReturned,canStop:false,stopError:null});
       }
       view.agents=agents;

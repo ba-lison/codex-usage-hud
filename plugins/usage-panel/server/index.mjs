@@ -13,9 +13,8 @@ const diagnosticsDir=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'usag
 function diagnostic(value){try{mkdirSync(diagnosticsDir,{recursive:true});appendFileSync(join(diagnosticsDir,'diagnostics.jsonl'),JSON.stringify({at:new Date().toISOString(),version,pid:process.pid,...value})+'\n');}catch{}}
 diagnostic({event:'start'});
 function readPanelHtml(){
-  const template=readFileSync(new URL('../ui/main.html',import.meta.url),'utf8');
-  const sprite=readFileSync(new URL('../ui/codex.webp',import.meta.url)).toString('base64');
-  return template.replace('__CODEX_SPRITE__','data:image/webp;base64,'+sprite);
+  // The approved UI inlines its own mascot rig and runtime; no external sprite.
+  return readFileSync(new URL('../ui/main.html', import.meta.url),'utf8');
 }
 function send(message){if(!process.stdout.destroyed)process.stdout.write(JSON.stringify(message)+'\n');}
 function respond(id,result){send({jsonrpc:'2.0',id,result});}
