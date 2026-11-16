@@ -93,8 +93,8 @@ Casca do app, para referência (não usada como fallback):
 | Estrutura do painel | cabeçalho da conversa (ponto de status, título 15/600, linha "modelo · effort · projeto") e cartões verticais com 10 px entre eles, como no AGY Usage HUD, mas com tokens do Codex |
 | Cartão | `--cp-card`, borda 1px `--cp-border-light`, raio `xl` (12); corpo com padding 12 |
 | Cabeçalho de cartão | 42 px de altura: ícone de traço 16 px (`--cp-text-2`), título 13/600, meta 11,5 px à direita com reticências; pílula opcional (ex.: subagentes `2/2`) |
-| Cartão colapsável | o cabeçalho inteiro é um botão com `aria-expanded`/`aria-controls` e chevron 16 px (aberto ▾, fechado ›); o meta resume o conteúdo quando fechado. Último turno e MCP começam fechados; Subagentes e Outras sessões começam abertos. Conta e Contexto não têm chevron |
-| Número grande | contexto 24/600, janelas da conta 20/600, valores do último turno 16/600, todos com `tabular-nums` |
+| Cartão colapsável | o cabeçalho inteiro é um botão com `aria-expanded`/`aria-controls` e chevron 16 px (aberto ▾, fechado ›); o meta resume o conteúdo quando fechado. Só Subagentes é colapsável e começa aberto. Conta e Contexto não têm chevron |
+| Número grande | contexto 24/600, janelas da conta 20/600, com `tabular-nums` |
 | Linha de subagente | mascote 1× (64×56) à esquerda; nome · papel e tempo; tarefa; atividade com ponto; tokens · contexto; modelo em mono; trilha de 4 px |
 | Divisor | 1px `--cp-border-light`; entre itens do mesmo cartão |
 | Trilha de progresso | 6px (4px nos subagentes), raio `full`, fundo `--cp-track`; preenchimento neutro, `warning` ≥ 75%, `danger` ≥ 90%; sem dado = trilha tracejada, nunca zero |
@@ -103,17 +103,33 @@ Casca do app, para referência (não usada como fallback):
 | Botão (ícone) | 28×28, raio `md`, fundo transparente, hover `--cp-hover` |
 | Seletor segmentado | fundo `--cp-track`, item ativo `--cp-bg` + `shadow-sm` + hairline |
 | Aviso | linha com ícone 14px; `warning`/`danger` com fundo 10%; nota discreta sem fundo em `--cp-text-3` |
-| Estimativa | valor com `≈` e a palavra "estimativa" (ex.: schema MCP `≈21,6k tokens (estimativa)`); o host não entrega a contagem exata de tokens do schema |
 | Sem versão compacta | o painel é sempre completo. Um resumo só faria sentido acima da barra de contexto, o que o Codex não permite |
 | Controle indisponível | botão tracejado, `disabled`, cursor `not-allowed`, com texto "indisponível no plugin"; só existe na prévia |
 
 ## Mascote
 
-É o mesmo personagem do Codex: cabeça de nuvem azul, tela grande com `>_`, braços e pernas pequenos. A silhueta vem do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208): quatro células (em pé 0,0; mão no queixo 6,0; pulo 4,2; mãos na cabeça 5,1) reduzidas 4× por média de área e quantizadas por `preview/tools/derive-from-original.mjs`. Depois, em `preview/mascot.js`: contorno uniforme, tela limpa e rosto redesenhado em pixels; acessórios ampliados 2× com EPX para manter a mesma densidade; coroa de 9×5 só no coordenador.
+É o personagem do Codex, de frente e simétrico: cabeça de nuvem azul, tela grande com `>_`, braços e pernas pequenos, `>-` no peito. A silhueta vem da célula (0,0) do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208), reduzida 4× por média de área e quantizada por `preview/tools/derive-from-original.mjs`. Em `preview/mascot.js` a metade direita é espelhada, para tirar a leve rotação da célula; o contorno é uniformizado e a tela é limpa para o rosto ser redesenhado.
 
-Paleta fixa de 8 cores, independente do tema: `#101c3a` contorno, `#203060` tela, `#3e5ece` sombra, `#527cf0` azul médio, `#72a0ff` nuvem, `#6ee6f5` ciano do rosto, `#ffffff` brilho, `#f0be4a` coroa. Grade lógica 64×56, ampliação inteira com `image-rendering: pixelated` (1× nos subagentes, 2× na atividade). PNGs em `sprites/` (gerados por `node sprites/build-sprites.mjs`). A galeria mostra o original e o pixel lado a lado no mesmo tamanho de exibição.
+**Rig em camadas** (substitui a pose estática com acessório flutuando):
 
-**Limite conhecido:** no tema escuro, o contorno `#101c3a` some contra o fundo `#212121`. A nuvem continua legível pelos azuis; acessórios finos (ampulheta, moldura do terminal) perdem a borda. A galeria tem o controle **Contorno no escuro: Original / Claro** e um comparativo lado a lado sobre `#212121` (ampulheta, terminal, cronômetro, erro). "Claro" acrescenta um halo de 1 pixel lógico em `#9a9a9a` via `drop-shadow`, sem mudar a paleta nem as poses. O padrão continua o original; a decisão fica com o Bali.
+| Camada | Comportamento |
+|---|---|
+| Pernas | fixas no chão; esticam quando o corpo sobe |
+| Tronco | sobe e desce 0–3 px (bob) |
+| Cabeça | acompanha o tronco e inclina ±1–2 px |
+| Braços | poses `down`, `hold` (segurando à frente), `out` (abertos), `head` (mãos na cabeça), `chin` (mão no queixo), com deslocamento por quadro |
+| Acessório | preso na mão direita (canto inferior esquerdo na mão, mão desenhada por cima); balões presos à cabeça; a folha do "Editando" fica à frente do corpo e o lápis está na mão |
+| Coroa | base ancorada no centro medido do topo da cabeça em cada quadro (Δ = 0 em todos os quadros, conferido); o topo balança ±1 px |
+
+Cada estado tem 3–6 quadros com o corpo visivelmente diferente (conferido pelo verify). Troca de estado: 160 ms, `steps(4)`, achatamento vertical para 0,88 e deslize de 3 px. Movimento reduzido mostra só o quadro 0 e desliga a transição. Não há flutuação por CSS: o bob está nos quadros.
+
+20 estados: os 19 anteriores e `compacting` (Compactando contexto), necessário para o evento `context_compacted`. Hooks: `docs/hooks.md`.
+
+Paleta fixa de 8 cores, independente do tema: `#101c3a` contorno, `#203060` tela, `#3e5ece` sombra, `#527cf0` azul médio, `#72a0ff` nuvem, `#6ee6f5` ciano do rosto, `#ffffff` brilho, `#f0be4a` coroa. Grade lógica 64×56, ampliação inteira com `image-rendering: pixelated` (1× nos subagentes, 2× na atividade, 1×/2×/3× na galeria). PNGs em `sprites/` (gerados por `node sprites/build-sprites.mjs`).
+
+Não usamos gerador de sprites 3D (tipo SpriteCast): ele produz ciclos de jogo (andar, parado), depende de serviços externos e de uma pipeline Python/Playwright. A consistência entre quadros vem do rig: uma única base e camadas posicionadas por quadro.
+
+**Limite conhecido:** no tema escuro, o contorno `#101c3a` some contra o fundo `#212121`. A galeria tem o controle **Contorno no escuro: Original / Claro** e um comparativo sobre `#212121`. "Claro" acrescenta um halo de 1 pixel lógico em `#9a9a9a` via `drop-shadow`. O padrão continua o original; a decisão fica com o Bali.
 
 ## O que foi extraído e o que foi inferido
 
@@ -124,4 +140,4 @@ Paleta fixa de 8 cores, independente do tema: `#101c3a` contorno, `#203060` tela
 
 ## Ordem dos cartões
 
-Padrão: cabeçalho → atividade → Conta → Contexto → Subagentes → Último turno → Ferramentas MCP → Outras sessões. A prévia também mostra a ordem do AGY (Subagentes antes de Conta). **Recomendação:** manter Conta e Contexto antes. São os blocos aprovados e sempre visíveis; com dois ou três subagentes abertos, a ordem do AGY empurra a Conta para baixo da primeira tela em 319–360 px.
+Painel curto: cabeçalho → atividade → Conta → Contexto → Subagentes. Último turno, Ferramentas MCP e Outras sessões saíram. A prévia ainda mostra a ordem do AGY (Subagentes antes de Conta). **Recomendação:** manter Conta e Contexto antes. São os blocos aprovados e sempre visíveis; com três ou quatro subagentes, a ordem do AGY empurra a Conta para baixo da primeira tela em 319–360 px.

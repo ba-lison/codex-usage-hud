@@ -1,13 +1,16 @@
-/* Codex Usage HUD — mascote em pixel art.
-   Silhueta derivada do sprite original do Codex (plugins/usage-panel/ui/codex.webp):
-   quatro células reduzidas por média de área (fator 4) e quantizadas na paleta abaixo
-   por preview/tools/derive-from-original.mjs. Rosto e acessórios são desenhados por cima.
-   Fonte única: a prévia, a galeria e sprites/build-sprites.mjs desenham a partir daqui.
+/* Codex Usage HUD — mascote em pixel art, montado em camadas.
+   Silhueta: célula (0,0) do sprite original do Codex (plugins/usage-panel/ui/codex.webp),
+   reduzida 4× por média de área (preview/tools/derive-from-original.mjs) e espelhada pela
+   metade direita para ficar frontal e simétrica. O corpo é separado em camadas (cabeça,
+   tronco, braço esquerdo, braço direito, pernas) e cada quadro posiciona as camadas:
+   balanço do corpo, inclinação da cabeça, braços e acessório na mão. A coroa é ancorada
+   no centro medido do topo da cabeça em todo quadro.
+   Fonte única: prévia, galeria e sprites/build-sprites.mjs desenham a partir daqui.
    Script clássico (funciona por file://) e também carregável no Node via vm. */
 (function (root) {
   'use strict';
 
-  const W = 64, H = 56; // tela lógica; o personagem ocupa ~36×43 à esquerda
+  const W = 64, H = 56;
   const PALETTE = {
     k: '#101c3a', // contorno
     n: '#203060', // tela e sombras profundas
@@ -18,192 +21,55 @@
     w: '#ffffff', // brilho
     g: '#f0be4a', // dourado da coroa
   };
+  const SOURCE = { stand: [0, 0] };
 
-  // Células do original (linha, coluna) e o corpo derivado de cada uma.
-  const SOURCE = { stand: [0, 0], think: [6, 0], cheer: [4, 2], hands: [5, 1] };
-  const BODIES = {
-    stand: [
-      '.............kkkk...................',
-      '...........kndddddnk..kkk...........',
-      '..........nbsssssssdkddddnk.........',
-      '.........nssssssssssbssssssn........',
-      '........nsssssssssssssssssssn.......',
-      '........dssssssssssssssssssssk......',
-      '.......ksssssssssssssssssssssdk.....',
-      '.....kknbsssssssssssssssssssssn.....',
-      '....ndssssssssssssssssssssssssnk....',
-      '...dsssssssssssssssssssssssssssbn...',
-      '..nsssssssssssssssssssssssssssssbn..',
-      '.kdsssssssssdddddddddddddbbssssssbk.',
-      '.nbbssssssdnnnnnnnnnnnnnkkkndsssssn.',
-      'kdbbbbsssdnnnnnnnnnnnnnnnnnnkdssssbk',
-      'nbbbbbbssnnnnnnnnnnnnnnnnnnnnnbssssk',
-      'ndbbbbbbsknnnbnnnnnnnnnnnnnnnkdssssk',
-      'ndbbbbbbbknnnccnnnnnnnnnnnnnnkdbbbbk',
-      'kdbbbbbbbknnndccnnnnnnnnnnnnnkdbbbbk',
-      'kddbbbbbbknnnnnccnnnnnnnnnnnnkdbbbbk',
-      'knddbbbbbknnnnncsnnnnnnnnnnnnkdbbbdk',
-      '.kndbbbbbknnndcsnnnnndccccsnnkdbbbn.',
-      '..nbbbbbbknnncbnnnnnnnddddnnnkdbbbn.',
-      '..kdbbbbbnnnnnnnnnnnnnnnnnnnnkdbbbn.',
-      '..kdbbbbbdnnnnnnnnnnnnnnnnnnnnbbbbk.',
-      '..kddbbbbbnnnnnnnnnnnnnnnnnnnbbbbnk.',
-      '...kdddbbbbdnnkkkkkkkkkkknndbbbbdk..',
-      '....nddddbbbbbbbbbbbbbbbbbbbbbbdk...',
-      '....knddddbbbbbbbbbbbbbbbbbbbdnk....',
-      '......knnnddddbbbbbbbbbbbddnnk......',
-      '........knnkknkkkkkkkkknnknk........',
-      '.......kdddndddddddddddddnndk.......',
-      '......kdbbdndbbbssbbbbbbbdkddk......',
-      '.....knbbbnnbbbbscsbssssbbndbdk.....',
-      '.....kdbbbndbbbbbcsbsccsbbndbbn.....',
-      '.....ndbbbnddbbbssbbbbbbbbndbbbk....',
-      '....kddbbdkdddbbbbbbbbbbbdkdbbbk....',
-      '....kndbbdknddddddddbbbbdkkddbbk....',
-      '.....kdddk.kdddddddddddnnk.kddn.....',
-      '......kkk..kdddnnknnnnnddk..kkk.....',
-      '...........kdbbbdk.kddbbdk..........',
-      '...........kdbbbdk.kdbbbn...........',
-      '...........kndbbn..kddddk...........',
-      '............kkkkk..kkkkkk...........',
-    ],
-    think: [
-      '.............kkkkk...................',
-      '...........kndddddk..nnnnnk..........',
-      '.........kdbsssssssnnsssssbdk........',
-      '........kdsssssssssbssssssssdk.......',
-      '........dsssbbbbbbbbbssssssssdk......',
-      '.......nbssbbbbbbbbbbbbsssssssn......',
-      '.......nbbbbbbbbbbbbbbbbssssssnk.....',
-      '.....kndbbbbbbbbbbbbbbbbsssssssbdn...',
-      '....ndsssbbbbbbbbbbbbbbssssssssbsbn..',
-      '...nbbbbbbbbbbbbbbbbbbssssssssbbbbbk.',
-      '..kbbbbbbbbbbbbbbbssssssssbbsbbbbbbd.',
-      '..nbbbbbbbbbbdddnnnnnnnnnndddsbbbbbbk',
-      '.kbbbbbbbbbdnnnnnnnnnnnnnnnnnnbbbbbbn',
-      'kdbbbbbbbbdnnnnnnnnnnnnnnnnnnndbbbbbn',
-      'kdbbbbbbbbnnnnnnnnnnnnnnnnnnnnkbbbbbn',
-      'kdbbbbbbbbnnnndsnnnnnnnnnnnnnnkbbbbbn',
-      'kddbbbbbbbnnnnnccnnnnnnnnnnnnnkbbbbbn',
-      'kdddbbbbbbnnnnnnccnnnnnnnnnnnnkdbbbdn',
-      '.kdddbbbbbnnnnnnbcdnnnnnnnnnnnkdbbbn.',
-      '..ndddbbbbnnnnnscdnnnnnnnnnnnnkdbbbn.',
-      '...kdbbbbbnnnnbcdnnnnnnsbbsnnnkdbbbn.',
-      '...kdbbbbbnnnnnnnnnnnnnnnnnnnnkdbbbn.',
-      '...ndbbbbbdnnnnnnnnnnnnnnnnnnnnbbbdk.',
-      '...kddbbbbbnnnnnnnnnnnnnnnnnnnbbbbdk.',
-      '....nddbbbbbdndddnnnnnnnnnnndbbbbdk..',
-      '.....ndddbbbnbbbbdndddddddbbbbbddn...',
-      '......kdddddnbbbbbnbbbbbbbbbbddnk....',
-      '.......kkndndbbbbbnbbbbbbbdddnk......',
-      '........knndbbbbbnndddddnnnnk........',
-      '........kddbbbbdnnnnnnnnndndn........',
-      '........ndbbbbdndbbbbbbbbbdndk.......',
-      '........nddbddnbbssbbbbbbbbkbdk......',
-      '........kndddndbbbcsbsssbbbkbbn......',
-      '..........kkndbbbscbbsssbbbkbbdn.....',
-      '...........nddbbbsbbbbbbbbbkdbbn.....',
-      '...........ndddbbbbbbbbbbbdndbbn.....',
-      '............ndddddbbbbbdddkkdddk.....',
-      '............kddddddddddnnnk.knk......',
-      '............kdddddkkknddddk..........',
-      '............kdbbbbk.kddbbdk..........',
-      '............kdbbbdk.kdbbbn...........',
-      '............knddddk.kndddnk..........',
-      '.............knkkk...knkkk...........',
-    ],
-    cheer: [
-      '.............nnnnn................',
-      '...........ndsssssdk.kkkk.........',
-      '..........nssssssssbnssssdk.......',
-      '.........nssssssssssssssssbk......',
-      '........kbsssssssssssssssssdk.....',
-      '.......kbsssssssssssssssssssn.....',
-      '......kkbbssssssssssssssssssbk....',
-      '.....ndssssssssssssssssssssssbk...',
-      '....nsssssssssssssssssssssssssbk..',
-      '...kssssssssssssssssssssssssssssk.',
-      '...dssssssssssssssssssssssssssssn.',
-      '..nbssssssssdnnnnkkkkkkknnnnbssssk',
-      '..dbbssssssnnnnnnnnnnnnnnnnnkdsssn',
-      '.kbbbbssssdnnnnnnnnnnnnnnnnnnnsssd',
-      '.kdbbbbbbsdnnnnnnnnnnnnnnnnnnkbssd',
-      '.kdbbbbbbbdnnnscnnnnnnnnnnnnnkdsbn',
-      '.kddbbbbbbdnnnnccnnnnnnnnnnnnkdbbn',
-      '.kddbbbbbbdnnnnnccnnnnnnnnnnnkdbbn',
-      '..ndddbbbbdnnnnnccnnnnnnnndnnkdbbn',
-      '..knnbbbbbdnnndcsnnnnncccccnnkdbbk',
-      '...kdbbbbbdnnnbbnnnnnnnnnnnnnkdbbk',
-      '.nnkndbbbbdnnnnnnnnnnnnnnnnnnkbbbk',
-      'kdbbdndbbbbnnnnnnnnnnnnnnnnnnnbbdk',
-      'kbbbbddbbbbdnnnnnnnnnnnnnnnnnbbbk.',
-      'kdbbbbnddbbbbnnnnnnnnnnnndddbbbnk.',
-      '.nddbbdndddbbbbbssssssssbbbbbdndbn',
-      '..knddddnndddbbbbbbbbbbbbbbddndbbn',
-      '....knddddnkknnnddddddddnnnnddbbdn',
-      '......nndddkdnnnnnnnnnndnkdddddnn.',
-      '.......kknknbbbbbbbbbbbbbkdddnk...',
-      '.........kndbbbbsssbbbbbbnkkk.....',
-      '.........kddbbbbbscbcccbbn........',
-      '.........kddbbbbbcsbsssbbk........',
-      '.........kddbbbbssbbbbbbbk........',
-      '.........kdddbbbbbbbbbbbnk........',
-      '..........kddbbbbbbbbbbnk.........',
-      '..........kndbbddbbbddnn..........',
-      '.........kdddbbdkkknndbd..........',
-      '.........ndddbbdkkdddbbk..........',
-      '.........ndddbdk.nddbbdk..........',
-      '.........nddddk..ndbbdk...........',
-      '..........ndnk...knddn............',
-      '...........kk.....kkk.............',
-    ],
-    hands: [
-      '.............kkkkk....................',
-      '...........knbbbbbdn.knnndnk..........',
-      '..........ndssssssssndsssssbnk........',
-      '.........nbsssssssssbssssssssdk.......',
-      '........kbsssbbbbbbbbssbbbssssdk......',
-      '.......kdbsbbbbbbbbbbbbssssssssn......',
-      '.......kdbbbbbbbbbbbbbbssssssbsd......',
-      '......nnbbbbbbbbbbsssbbbsssssbsbnk....',
-      '....kdsssbbbbbbbbssssbbssssssssssbnk..',
-      '...kdssbbbbbbbbbbsssssssssssssssssbn..',
-      '..kdbbbbbbbbbbbbbbsssssssssssssssbbbk.',
-      '..nbbbbbbbbbbbddddddddddddbbbbsbbbbbk.',
-      '.kdbbbbbbbbbnnnnnnnnnnnnnnnnnnbbbbbbdk',
-      '.ndbbbbbbbbnnnnnnnnnnnnnnnnnnnnbbbbbbk',
-      'kddbbbbbbbnnnnnnnnnnnnnnnnnnnnnnbbbbbk',
-      'kddbbbbbbbnnnnnnnnnnnnnnnnnnnnnnbbbbbk',
-      'kddbbbbbbbnnnnncnnnnnnnnnndsnnnnbbbbdk',
-      'kdddbbbbbbnnnnndcsnnnnnndccdnnnnbbbbdk',
-      '.ndddbbndbnnnnnnnscnnnndcdnnnnnndndbn.',
-      '..ndddnnndnnnnnndcsnnnndccdnnnnknbdnk.',
-      '...nnnbbbdknnnncsnnnnnnnndcsnnnnbbbdk.',
-      '...knbbbbbnnnnndnnnnnnnnnnnnnnndbbbbk.',
-      '...knbbbbbnnnnnnnnnnnnnnnnnnnnnndbbbn.',
-      '...kdbbbbnbnnnnnnnnnnnnnnnnnnnnndbbbn.',
-      '...kdbbbddbbnnnnnnnnnnnnnnnnnnbndbbdk.',
-      '...kdbbbdnbbbbdnnnnnnnnnnndbbbdddbdk..',
-      '....ndbbbndbbbbbbbbbbbbbbbbbbnnddnk...',
-      '.....ndbbdndddbbbbbbbbbbbbddnnddnk....',
-      '......nddddnnnnnnnnnnnnnnnnndddnk.....',
-      '.......kddddddnnnnnnnnnndddndnk.......',
-      '........kndddbbbbbbbbbbbbbbdnk........',
-      '..........ndbbbbbscbbbbbbbbdk.........',
-      '..........ndbbbbbbscbbsssbbdk.........',
-      '..........ndbbbbbbssbbsssbbdk.........',
-      '..........nddbbbbssbbbbbbbbdk.........',
-      '..........ndddbbbbbbbbbbbbbn..........',
-      '...........nddddbbbbbbbbddn...........',
-      '...........kddddnnddddnndnn...........',
-      '...........kddbddnkkkndddbn...........',
-      '...........kdbbbbnk.kddbbbn...........',
-      '...........kdbbbbn...ndbbbnk..........',
-      '...........kndbbdk...ndddddk..........',
-      '............kkkkkk...kkkkkk...........',
-    ],
-  };
-  const CROWN = ['g...g...g', 'gg.ggg.gg', 'ggggggggg', 'ggwgggwgg', 'ggggggggg'];
+  // Célula (0,0) reduzida e quantizada (36×43), como sai de derive-from-original.mjs.
+  const STAND = [
+    '.............kkkk...................',
+    '...........kndddddnk..kkk...........',
+    '..........nbsssssssdkddddnk.........',
+    '.........nssssssssssbssssssn........',
+    '........nsssssssssssssssssssn.......',
+    '........dssssssssssssssssssssk......',
+    '.......ksssssssssssssssssssssdk.....',
+    '.....kknbsssssssssssssssssssssn.....',
+    '....ndssssssssssssssssssssssssnk....',
+    '...dsssssssssssssssssssssssssssbn...',
+    '..nsssssssssssssssssssssssssssssbn..',
+    '.kdsssssssssdddddddddddddbbssssssbk.',
+    '.nbbssssssdnnnnnnnnnnnnnkkkndsssssn.',
+    'kdbbbbsssdnnnnnnnnnnnnnnnnnnkdssssbk',
+    'nbbbbbbssnnnnnnnnnnnnnnnnnnnnnbssssk',
+    'ndbbbbbbsknnnbnnnnnnnnnnnnnnnkdssssk',
+    'ndbbbbbbbknnnccnnnnnnnnnnnnnnkdbbbbk',
+    'kdbbbbbbbknnndccnnnnnnnnnnnnnkdbbbbk',
+    'kddbbbbbbknnnnnccnnnnnnnnnnnnkdbbbbk',
+    'knddbbbbbknnnnncsnnnnnnnnnnnnkdbbbdk',
+    '.kndbbbbbknnndcsnnnnndccccsnnkdbbbn.',
+    '..nbbbbbbknnncbnnnnnnnddddnnnkdbbbn.',
+    '..kdbbbbbnnnnnnnnnnnnnnnnnnnnkdbbbn.',
+    '..kdbbbbbdnnnnnnnnnnnnnnnnnnnnbbbbk.',
+    '..kddbbbbbnnnnnnnnnnnnnnnnnnnbbbbnk.',
+    '...kdddbbbbdnnkkkkkkkkkkknndbbbbdk..',
+    '....nddddbbbbbbbbbbbbbbbbbbbbbbdk...',
+    '....knddddbbbbbbbbbbbbbbbbbbbdnk....',
+    '......knnnddddbbbbbbbbbbbddnnk......',
+    '........knnkknkkkkkkkkknnknk........',
+    '.......kdddndddddddddddddnndk.......',
+    '......kdbbdndbbbssbbbbbbbdkddk......',
+    '.....knbbbnnbbbbscsbssssbbndbdk.....',
+    '.....kdbbbndbbbbbcsbsccsbbndbbn.....',
+    '.....ndbbbnddbbbssbbbbbbbbndbbbk....',
+    '....kddbbdkdddbbbbbbbbbbbdkdbbbk....',
+    '....kndbbdknddddddddbbbbdkkddbbk....',
+    '.....kdddk.kdddddddddddnnk.kddn.....',
+    '......kkk..kdddnnknnnnnddk..kkk.....',
+    '...........kdbbbdk.kddbbdk..........',
+    '...........kdbbbdk.kdbbbn...........',
+    '...........kndbbn..kddddk...........',
+    '............kkkkk..kkkkkk...........',
+  ];
+  const CROWN = ['g...gg...g', 'gg.gggg.gg', 'gggggggggg', 'ggwggggwgg', 'gggggggggg'];
 
   // ── Grade genérica ───────────────────────────────────────────
   const grid = (w, h) => ({ w, h, a: new Array(w * h).fill(null) });
@@ -215,8 +81,24 @@
       if (ch !== '.') put(g, x0 + x, y0 + y, map ? map(ch, x, y) : ch);
     }
   }
-  const toRows = (g) => Array.from({ length: g.h }, (_, y) => Array.from({ length: g.w }, (_, x) => at(g, x, y) || '.').join(''));
   function blit(dst, src, x0, y0) { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const c = at(src, x, y); if (c) put(dst, x0 + x, y0 + y, c); } }
+  const fromRows = (rows) => { const g = grid(rows[0].length, rows.length); stamp(g, rows, 0, 0); return g; };
+  function crop(src, x0, y0, w, h) { const g = grid(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(g, x, y, at(src, x0 + x, y0 + y)); return g; }
+  // Gira 90°: ccw leva a parte de baixo (mão) para a direita; cw, para a esquerda.
+  function rot(src, ccw) { const g = grid(src.h, src.w); for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { if (ccw) put(g, y, src.w - 1 - x, at(src, x, y)); else put(g, src.h - 1 - y, x, at(src, x, y)); } return g; }
+  function flipV(src) { const g = grid(src.w, src.h); for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) put(g, x, src.h - 1 - y, at(src, x, y)); return g; }
+  function outline(g) {
+    const edge = [];
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (at(g, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !at(g, x + dx, y + dy))) edge.push([x, y]);
+    edge.forEach(([x, y]) => put(g, x, y, 'k'));
+    return g;
+  }
+  function bbox(g) {
+    let x0 = g.w, y0 = g.h, x1 = -1, y1 = -1;
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (at(g, x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
+  const bboxCrop = (g) => { const b = bbox(g); return crop(g, b.x0, b.y0, b.w, b.h); };
   // EPX/Scale2x: amplia 2× suavizando diagonais, sem misturar cores.
   function epx(src) {
     const out = grid(src.w * 2, src.h * 2);
@@ -230,57 +112,42 @@
     return out;
   }
 
-  // ── Preparação dos corpos ────────────────────────────────────
-  // 1) contorno uniforme; 2) tela limpa (rosto redesenhado depois); 3) posição na tela lógica.
-  function prepare(rows) {
-    const g = grid(rows[0].length, rows.length);
-    stamp(g, rows, 0, 0);
-    const edge = [];
-    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (at(g, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !at(g, x + dx, y + dy))) edge.push([x, y]);
-    edge.forEach(([x, y]) => put(g, x, y, 'k'));
-    // Tela: maior região 4-conexa de 'n' na metade de cima.
+  // ── Rig: base frontal e simétrica, separada em camadas ───────
+  const BASE_ROWS = STAND.map((r) => { const R = r.slice(r.length / 2); return [...R].reverse().join('') + R; });
+  const BW = BASE_ROWS[0].length, BH = BASE_ROWS.length; // 36×43
+  const ROW = { torso: 29, legs: 39 }, COL = { armL: 10, armR: 26 };
+  const RIG = (() => {
+    const base = outline(fromRows(BASE_ROWS));
+    // Tela: maior região de 'n' na cabeça; limpa o rosto original (redesenhado depois).
     const seen = new Set(); let best = [];
-    for (let y = 0; y < Math.floor(g.h * 0.7); y++) for (let x = 0; x < g.w; x++) {
-      if (at(g, x, y) !== 'n' || seen.has(y * g.w + x)) continue;
-      const comp = [], stack = [[x, y]]; seen.add(y * g.w + x);
+    for (let y = 0; y < ROW.torso; y++) for (let x = 0; x < BW; x++) {
+      if (at(base, x, y) !== 'n' || seen.has(y * BW + x)) continue;
+      const comp = [], stack = [[x, y]]; seen.add(y * BW + x);
       while (stack.length) {
         const [cx, cy] = stack.pop(); comp.push([cx, cy]);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = cx + dx, ny = cy + dy, k = ny * g.w + nx;
-          if (at(g, nx, ny) === 'n' && !seen.has(k)) { seen.add(k); stack.push([nx, ny]); }
-        }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy, k = ny * BW + nx; if (at(base, nx, ny) === 'n' && !seen.has(k)) { seen.add(k); stack.push([nx, ny]); } }
       }
       if (comp.length > best.length) best = comp;
     }
-    const xs = best.map((p) => p[0]), ys = best.map((p) => p[1]);
-    const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-    for (let y = box.y0; y <= box.y1; y++) {
-      const row = best.filter((p) => p[1] === y).map((p) => p[0]);
-      if (!row.length) continue;
-      for (let x = Math.min(...row); x <= Math.max(...row); x++) put(g, x, y, 'n');
-    }
-    return { g, box };
-  }
-  const PREP = Object.fromEntries(Object.entries(BODIES).map(([k, rows]) => [k, prepare(rows)]));
-  // Ancoragem: base no fundo da tela lógica, centro do personagem em x = 20.
-  function placement(name) {
-    const { g, box } = PREP[name];
-    const x = Math.round(20 - g.w / 2), y = H - g.h;
-    return { x, y, face: { x: x + Math.round((box.x0 + box.x1) / 2) - 6, y: y + Math.round((box.y0 + box.y1) / 2) - 3 } };
-  }
-  // Mini (subagentes no acessório): o corpo em pé reduzido 3×, por maioria.
-  const MINI = (() => {
-    const { g } = PREP.stand, w = Math.ceil(g.w / 3), h = Math.ceil(g.h / 3), m = grid(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const votes = {};
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const c = at(g, x * 3 + i, y * 3 + j) || '.'; votes[c] = (votes[c] || 0) + 1; }
-      const [c] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-      if (c !== '.' && (votes['.'] || 0) < 5) put(m, x, y, c);
-    }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(m, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !at(m, x + dx, y + dy))) put(m, x, y, 'k');
-    put(m, 4, 5, 'c'); put(m, 6, 6, 'c'); put(m, 7, 6, 'c');
-    return m;
+    const sy = best.map((p) => p[1]), sx = best.map((p) => p[0]);
+    const screen = { x0: Math.min(...sx), x1: Math.max(...sx), y0: Math.min(...sy), y1: Math.max(...sy) };
+    for (let y = screen.y0; y <= screen.y1; y++) { const row = best.filter((p) => p[1] === y).map((p) => p[0]); if (row.length) for (let x = Math.min(...row); x <= Math.max(...row); x++) put(base, x, y, 'n'); }
+    // Peito: limpa e redesenha o ">-" do original, centrado.
+    for (let y = 31; y <= 35; y++) for (let x = COL.armL + 1; x < COL.armR - 1; x++) if ('cs'.includes(at(base, x, y))) put(base, x, y, 'b');
+    stamp(base, ['c.....', '.c.ccc', 'c.....'], 15, 32);
+    const head = outline(crop(base, 0, 0, BW, ROW.torso));
+    const torso = outline(crop(base, COL.armL, ROW.torso, COL.armR - COL.armL, ROW.legs - ROW.torso));
+    const armL = outline(crop(base, 0, ROW.torso, COL.armL, ROW.legs - ROW.torso));
+    const armR = outline(crop(base, COL.armR, ROW.torso, BW - COL.armR, ROW.legs - ROW.torso));
+    const legs = crop(base, 0, ROW.legs, BW, BH - ROW.legs);
+    const top = bbox(crop(head, 0, 0, BW, 3));
+    return { head, torso, armL, armR, armLUp: flipV(armL), armRUp: flipV(armR), armLOut: outline(rot(bboxCrop(armL), false)), armROut: outline(rot(bboxCrop(armR), true)), legs, screen, headTopCx: (top.x0 + top.x1) / 2 };
   })();
+  // Mão: ponto mais baixo do braço (ou mais alto, se erguido), em coordenadas do braço.
+  const hand = (arm, up) => { const b = bbox(arm), y = up ? b.y0 : b.y1, xs = []; for (let x = 0; x < arm.w; x++) if (at(arm, x, y)) xs.push(x); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y }; };
+  const HAND = { L: hand(RIG.armL, false), R: hand(RIG.armR, false), LUp: hand(RIG.armLUp, true), RUp: hand(RIG.armRUp, true), ROut: (() => { const b = bbox(RIG.armROut); return { x: b.x1, y: (b.y0 + b.y1) / 2 }; })() };
+
+  const OX = 5, OY = H - BH; // origem do personagem na tela lógica
 
   // ── Rosto (caixa 13×7 centrada na tela) ──────────────────────
   const EYES = {
@@ -307,40 +174,41 @@
     flat: [7, 4, ['ccccc']],
     tilde: [7, 3, ['.cc..c', 'c..cc.']],
     o2: [8, 1, ['.cc.', 'c..c', 'c..c', 'c..c', '.cc.']],
+    squeeze: [7, 3, ['cc..cc', '.cccc.']],
   };
-
-  function face(g, key, f, F) {
+  function face(g, key, f, F, blink) {
     const glyph = (def, dx = 0, dy = 0) => stamp(g, def[2], F.x + def[0] + dx, F.y + def[1] + dy);
-    const E = EYES, M = MOUTHS;
+    const E = EYES, M = MOUTHS, eye = (e) => glyph(blink ? E.blink : e);
     switch (key) {
-      case 'idle': glyph(f === 5 ? E.blink : E.chev); if ([0, 1, 3, 5].includes(f)) glyph(M.cursor); break;
-      case 'thinking': glyph(E.chev); for (let i = 0; i <= f % 3; i++) { put(g, F.x + 7 + i * 2, F.y + 6, 'c'); } break;
-      case 'web': glyph(E.o); put(g, F.x + 2, F.y + 3, 'w'); glyph(M.cursor); break;
-      case 'browser': glyph(E.eq); glyph(M.cursor); break;
-      case 'page': glyph(E.down); glyph(M.cursor); break;
-      case 'file': glyph(E.down); glyph(M.lines); break;
-      case 'search': { glyph(E.o); glyph(M.o2); const p = [1, 2, 2, 1][f]; put(g, F.x + p, F.y + 3, 'w'); put(g, F.x + 8 + p, F.y + 3, 'w'); break; }
-      case 'editing': glyph(E.chev); if (f % 2 === 0) glyph(M.ibeam); break;
-      case 'terminal': glyph(E.dollar); if (f % 2 === 0) glyph(M.cursor); break;
-      case 'agents': glyph(E.dchev); glyph(M.cursorR); break;
-      case 'question': glyph(E.chev); glyph(M.q); break;
-      case 'image': glyph(E.star); glyph(M.cursor); break;
-      case 'tool': glyph(E.dot); glyph(M.flat); break;
-      case 'timer': glyph(E.dot); glyph(M.cursor); break;
+      case 'idle': eye(E.chev); if (f % 2 === 0) glyph(M.cursor); break;
+      case 'thinking': eye(E.chev); for (let i = 0; i <= f % 3; i++) put(g, F.x + 7 + i * 2, F.y + 6, 'c'); break;
+      case 'web': eye(E.o); if (!blink) put(g, F.x + 2, F.y + 3, 'w'); glyph(M.cursor); break;
+      case 'browser': eye(E.eq); glyph(M.cursor); break;
+      case 'page': eye(E.down); glyph(M.cursor); break;
+      case 'file': eye(E.down); glyph(M.lines); break;
+      case 'search': { glyph(E.o); glyph(M.o2); const p = [1, 2, 2, 1][f % 4]; put(g, F.x + p, F.y + 3, 'w'); put(g, F.x + 8 + p, F.y + 3, 'w'); break; }
+      case 'editing': eye(E.chev); if (f % 2 === 0) glyph(M.ibeam); break;
+      case 'terminal': eye(E.dollar); if (f % 2 === 0) glyph(M.cursor); break;
+      case 'agents': eye(E.dchev); glyph(M.cursorR); break;
+      case 'question': eye(E.chev); glyph(M.q); break;
+      case 'image': eye(E.star); glyph(M.cursor); break;
+      case 'tool': eye(E.dot); glyph(M.flat); break;
+      case 'timer': eye(E.dot); if (f % 2 === 0) glyph(M.cursor); break;
       case 'waiting': glyph(E.lid); if (f < 2) glyph(M.cursor); break;
-      case 'turnEnded': glyph(E.up); glyph(M.cursor); break;
+      case 'turnEnded': eye(E.up); glyph(M.cursor); break;
       case 'done': glyph(E.up); glyph(M.smile); break;
+      case 'compacting': glyph(E.eq); glyph(M.squeeze); break;
       case 'interrupted': stamp(g, Array(7).fill('cc...cc'), F.x + 3, F.y); break;
       case 'error':
         if (f === 3) { glyph(E.x, 1); glyph(M.tilde, -1); for (let x = 0; x < 14; x += 2) put(g, F.x + x, F.y + 8, 'b'); }
         else { glyph(E.x); glyph(M.tilde); }
         break;
       case 'unavailable': glyph(E.blink); break;
-      default: glyph(E.chev); glyph(M.cursor);
+      default: eye(E.chev); glyph(M.cursor);
     }
   }
 
-  // ── Acessórios: desenhados numa grade 32×32, recortados e ampliados com EPX ──
+  // ── Acessórios (desenho em grade 32×32, recortados e ampliados com EPX) ──
   const P = {
     cloud: ['.kkk.kkk.', 'kwwwkwwwk', 'kwwwwwwwk', 'kwwwwwwwk', '.kwwwwwk.', '..kkkkk..'],
     globe: ['..kkkk..', '.kbbbbk.', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', '.kbbbbk.', '..kkkk..'],
@@ -480,81 +348,194 @@
   }
 
 
-  const PROP_CROP = { x: 19, y: 0, w: 13, h: 28 }; // região da grade 32 → 26×56 na tela lógica
-
-  function legacyGrid(fn) { const g = grid(32, 32); fn(g); return g; }
-  function propLayer(key, f) {
-    const g32 = legacyGrid((g) => prop(g, key, f));
-    const crop = grid(PROP_CROP.w, PROP_CROP.h);
-    for (let y = 0; y < crop.h; y++) for (let x = 0; x < crop.w; x++) put(crop, x, y, at(g32, PROP_CROP.x + x, PROP_CROP.y + y));
-    return epx(crop);
+  const LEGACY_FRAMES = { thinking: 3, web: 4, browser: 3, page: 3, file: 4, search: 4, terminal: 5, question: 2, image: 5, tool: 2, timer: 4, waiting: 4, turnEnded: 2, error: 4 };
+  const SPRITES = {};
+  // Recorte pela caixa que une todos os quadros, para o movimento interno continuar visível.
+  function propSprite(key, f) {
+    const n = LEGACY_FRAMES[key] || 1, id = key + ':' + (f % n);
+    if (SPRITES[id]) return SPRITES[id];
+    const frames = Array.from({ length: n }, (_, i) => { const g = grid(32, 32); prop(g, key, i); return g; });
+    const u = frames.map(bbox).reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
+    for (let i = 0; i < n; i++) SPRITES[key + ':' + i] = epx(crop(frames[i], u.x0, u.y0, u.x1 - u.x0 + 1, u.y1 - u.y0 + 1));
+    return SPRITES[id];
   }
-  const SPARK_S = epx((() => { const g = grid(3, 3); stamp(g, P.sparkS, 0, 0); return g; })());
-  const SPARK_L = epx((() => { const g = grid(5, 5); stamp(g, P.sparkL, 0, 0); return g; })());
-  const PLUG = epx((() => { const g = grid(5, 7); stamp(g, P.plug, 0, 0); return g; })());
+  const SPARK_S = epx(fromRows(['.g.', 'gwg', '.g.']));
+  const SPARK_L = epx(fromRows(['..g..', '..g..', 'ggwgg', '..g..', '..g..']));
+  const PLUG = epx(fromRows(['kkkk.', 'kbbkk', 'kbbks', 'kbbk.', 'kbbks', 'kbbkk', 'kkkk.']));
+  const MINI = (() => { // o corpo frontal reduzido 3×, por maioria
+    const src = fromRows(BASE_ROWS), w = Math.ceil(BW / 3), h = Math.ceil(BH / 3), m = grid(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const votes = {};
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const c = at(src, x * 3 + i, y * 3 + j) || '.'; votes[c] = (votes[c] || 0) + 1; }
+      const [c] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+      if (c !== '.' && (votes['.'] || 0) < 5) put(m, x, y, c);
+    }
+    outline(m); put(m, 4, 5, 'c'); put(m, 7, 6, 'c'); put(m, 8, 6, 'c');
+    return m;
+  })();
+  const PAGE = fromRows(['kkkkkkkkkkkkkk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kkkkkkkkkkkkkk']);
 
-  function nativeProp(g, key, f) {
-    switch (key) {
-      case 'done': {
-        const sets = [[['L', 44, 2], ['S', 0, 10], ['S', 50, 30]], [['S', 46, 4], ['L', 0, 6], ['S', 48, 26]], [['L', 44, 2], ['S', 1, 10], ['L', 48, 24]], [['S', 46, 4], ['S', 0, 8], ['S', 50, 30]]][f];
-        for (const [t, x, y] of sets) blit(g, t === 'L' ? SPARK_L : SPARK_S, x, y);
-        return true;
-      }
-      case 'interrupted': {
-        for (const [x, y] of [[36, 46], [37, 46], [38, 47], [39, 47], [40, 48], [41, 48], [42, 48], [43, 49], [44, 49]]) { put(g, x, y, 'k'); put(g, x, y + 1, 'k'); }
-        blit(g, PLUG, 45 + (f === 0 ? 0 : 2), 42);
-        stamp(g, ['kkk', 'knn', 'kkk', 'knn', 'kkk', 'kkk', 'knn', 'kkk', 'knn', 'kkk'], 59, 44);
-        return true;
-      }
-      case 'agents':
-        blit(g, MINI, 44, 8 + (f === 0 ? 0 : 1));
-        blit(g, MINI, 50, 30 + (f === 0 ? 1 : 0));
-        for (const [x, y] of [[40, 24], [42, 24], [44, 25]]) put(g, x, y, 's');
-        return true;
-      default: return false;
+  // ── Estados ──────────────────────────────────────────────────
+  // Cada quadro: bob (sobe o corpo, px), tilt (cabeça, px), sway (topo da coroa), poses dos
+  // braços L/R ({p: 'down'|'hold'|'up'|'head'|'chin', dy}), blink, f (subquadro do acessório).
+  const fr = (o) => Object.assign({ bob: 0, tilt: 0, sway: 0, L: 'down', R: 'down', Ldy: 0, Rdy: 0, blink: false }, o);
+  const LOOPS = {
+    idle: [fr({}), fr({ bob: 1, sway: 1 }), fr({ bob: 2, Ldy: 1, Rdy: 1, sway: 1 }), fr({ bob: 2, tilt: 1, Ldy: 1, Rdy: 1 }), fr({ bob: 1, tilt: 1, sway: -1 }), fr({ bob: 0, blink: true, sway: -1 })],
+    hold: [fr({ R: 'hold' }), fr({ bob: 1, R: 'hold', Rdy: -1, Ldy: 1, sway: 1 }), fr({ bob: 2, tilt: 1, R: 'hold', Ldy: 1, sway: 1 }), fr({ bob: 1, R: 'hold', Rdy: 1, sway: -1 })],
+    calm: [fr({ R: 'hold' }), fr({ bob: 1, R: 'hold', sway: 1 }), fr({ bob: 1, tilt: -1, R: 'hold', Ldy: 1 }), fr({ R: 'hold', blink: true, sway: -1 })],
+    think: [fr({ R: 'chin', tilt: -1 }), fr({ bob: 1, R: 'chin', tilt: -1, sway: -1 }), fr({ bob: 1, R: 'chin', Rdy: -1, tilt: -2, Ldy: 1, sway: -1 }), fr({ R: 'chin', tilt: -1, sway: 1 })],
+    point: [fr({ R: 'hold', tilt: 1 }), fr({ bob: 1, R: 'hold', Rdy: -2, tilt: 1, sway: 1 }), fr({ bob: 2, R: 'hold', Rdy: -1, Ldy: 1 }), fr({ bob: 1, R: 'hold', tilt: 1, sway: -1 })],
+    wave: [fr({ R: 'out', Rdy: -3 }), fr({ bob: 1, R: 'out', Rdy: -5, tilt: 1, sway: 1 }), fr({ bob: 2, R: 'out', Rdy: -3, Ldy: 1, sway: 1 }), fr({ bob: 1, R: 'out', Rdy: -5, tilt: 1, sway: -1 })],
+    cheer: [fr({ L: 'out', R: 'out' }), fr({ bob: 2, L: 'out', R: 'out', Ldy: -2, Rdy: -2, sway: 1 }), fr({ bob: 3, L: 'out', R: 'out', Ldy: -4, Rdy: -4, sway: -1 }), fr({ bob: 1, L: 'out', R: 'out', Ldy: -1, Rdy: -1, sway: 1 })],
+    edit: [fr({ R: 'none' }), fr({ bob: 1, R: 'none', sway: 1, Ldy: 1 }), fr({ bob: 2, R: 'none', tilt: 1, sway: 1, Ldy: 1 }), fr({ bob: 1, R: 'none', sway: -1 })],
+    press: [fr({ L: 'hold', R: 'hold' }), fr({ bob: 1, L: 'hold', R: 'hold', Ldy: 1, Rdy: 1, sway: 1 }), fr({ bob: 2, L: 'hold', R: 'hold', Ldy: 2, Rdy: 2, tilt: 1 }), fr({ bob: 1, L: 'hold', R: 'hold', Ldy: 1, Rdy: 1, sway: -1 })],
+    slump: [fr({ tilt: 1, Ldy: 1, Rdy: 1, sway: 1 }), fr({ tilt: 2, Ldy: 2, Rdy: 1, sway: 1 }), fr({ tilt: 2, Ldy: 2, Rdy: 2, blink: true })],
+    distress: [fr({ L: 'head', R: 'head', tilt: -1, sway: -1 }), fr({ bob: 1, L: 'head', R: 'head', tilt: 1, sway: 1 }), fr({ L: 'head', R: 'head', tilt: -1, Ldy: 1, sway: -1 }), fr({ bob: 1, L: 'head', R: 'head', tilt: 1, Rdy: 1, sway: 1 })],
+  };
+
+  const STATES = [
+    { key: 'idle', label: 'À disposição', note: 'Respira: sobe e desce, inclina a cabeça, pisca; braços acompanham', loop: 'idle', speed: 300 },
+    { key: 'thinking', label: 'Pensando', note: 'Mão no queixo, cabeça inclinada, reticências e nuvem', loop: 'think', speed: 320, bubble: true },
+    { key: 'web', label: 'Pesquisa na web', note: 'Segura o globo girando; olho redondo', loop: 'hold', speed: 240 },
+    { key: 'browser', label: 'Usando o navegador', note: 'Segura a janela; ponteiro navegando', loop: 'hold', speed: 360 },
+    { key: 'page', label: 'Lendo uma página', note: 'Segura a página; linha lida desce', loop: 'calm', speed: 380 },
+    { key: 'file', label: 'Lendo um arquivo', note: 'Segura o arquivo de código; linhas na tela', loop: 'calm', speed: 340 },
+    { key: 'search', label: 'Buscando no projeto', note: 'Lupa na mão varrendo; dois olhos', loop: 'hold', speed: 260 },
+    { key: 'editing', label: 'Editando arquivo', note: 'Escreve com o lápis numa folha à frente; a linha cresce', loop: 'edit', speed: 220 },
+    { key: 'terminal', label: 'Comando no terminal', note: 'Segura o terminal; saída sendo impressa', loop: 'hold', speed: 280 },
+    { key: 'agents', label: 'Coordenando subagentes', note: 'Aponta para dois minis sem coroa', loop: 'point', speed: 340 },
+    { key: 'question', label: 'Pergunta para você', note: 'Acena com a mão erguida; balão com interrogação', loop: 'wave', speed: 320, bubble: true },
+    { key: 'image', label: 'Gerando imagem', note: 'Segura o quadro sendo revelado', loop: 'hold', speed: 260 },
+    { key: 'tool', label: 'Usando ferramenta', note: 'Engrenagem girando na mão', loop: 'hold', speed: 240 },
+    { key: 'timer', label: 'Timer em segundo plano', note: 'Segura o cronômetro; ponteiro gira', loop: 'calm', speed: 420 },
+    { key: 'waiting', label: 'Aguardando próxima ação', note: 'Pálpebra baixa; ampulheta na mão', loop: 'calm', speed: 420 },
+    { key: 'turnEnded', label: 'Turno encerrado', note: 'Olhar tranquilo; tecla Enter na mão', loop: 'calm', speed: 480 },
+    { key: 'done', label: 'Concluído', note: 'Pula com os braços para cima; faíscas', loop: 'cheer', speed: 200 },
+    { key: 'compacting', label: 'Compactando contexto', note: 'Aperta as folhas com as duas mãos', loop: 'press', speed: 260 },
+    { key: 'interrupted', label: 'Interrompido', note: 'Cai o corpo e a cabeça; cabo desconectado', loop: 'slump', speed: 520 },
+    { key: 'error', label: 'Erro', note: 'Mãos na cabeça, balança; olhos em X e alerta', loop: 'distress', speed: 220, bubble: true },
+  ];
+  STATES.forEach((s) => { s.frames = LOOPS[s.loop].length; s.float = false; });
+  const EXTRA = { unavailable: { key: 'unavailable', label: 'Atividade indisponível', loop: 'idle', frames: 1, speed: 1000, float: false } };
+  const byKey = Object.fromEntries(STATES.map((s) => [s.key, s]).concat(Object.entries(EXTRA)));
+
+  // Posição do braço (canto superior esquerdo) para cada pose, em coordenadas do personagem.
+  function armPlace(side, pose, dy) {
+    const L = side === 'L', bx = L ? 0 : COL.armR, by = ROW.torso;
+    switch (pose) {
+      case 'none': return null;
+      case 'hold': return { g: L ? RIG.armL : RIG.armR, x: bx + (L ? -1 : 1), y: by - 4 + dy, up: false };
+      case 'up': return { g: L ? RIG.armLUp : RIG.armRUp, x: bx + (L ? -5 : 5), y: by - 10 + dy, up: true };
+      case 'head': return { g: L ? RIG.armLUp : RIG.armRUp, x: bx + (L ? -3 : 3), y: by - 15 + dy, up: true };
+      case 'out': { const a = L ? RIG.armLOut : RIG.armROut; return { g: a, x: L ? COL.armL - a.w + 1 : COL.armR - 1, y: by + 1 + dy, up: false, out: true }; }
+      case 'chin': return { g: RIG.armRUp, x: bx - 6, y: by - 7 + dy, up: true };
+      default: return { g: L ? RIG.armL : RIG.armR, x: bx, y: by + dy, up: false };
     }
   }
 
-  // Estados: chave estável → rótulo PT-BR, corpo, quadros, velocidade, flutuação.
-  const STATES = [
-    { key: 'idle', label: 'À disposição', body: 'stand', note: 'Cursor piscando; pisca os olhos de vez em quando', frames: 6, speed: 480, float: true },
-    { key: 'thinking', label: 'Pensando', body: 'think', note: 'Mão no queixo, reticências e nuvem de pensamento', frames: 3, speed: 320, float: true },
-    { key: 'web', label: 'Pesquisa na web', body: 'stand', note: 'Olho redondo e globo girando', frames: 4, speed: 240, float: true },
-    { key: 'browser', label: 'Usando o navegador', body: 'stand', note: 'Olhar focado; ponteiro navegando na janela', frames: 3, speed: 420, float: true },
-    { key: 'page', label: 'Lendo uma página', body: 'stand', note: 'Olhos para baixo; linha lida desce', frames: 3, speed: 420, float: true },
-    { key: 'file', label: 'Lendo um arquivo', body: 'stand', note: 'Linhas de texto na tela; arquivo de código', frames: 4, speed: 360, float: true },
-    { key: 'search', label: 'Buscando no projeto', body: 'stand', note: 'Dois olhos varrendo; lupa em movimento', frames: 4, speed: 260, float: true },
-    { key: 'editing', label: 'Editando arquivo', body: 'stand', note: 'Cursor de texto; lápis escrevendo', frames: 4, speed: 220, float: true },
-    { key: 'terminal', label: 'Comando no terminal', body: 'stand', note: 'Prompt $ na tela; saída sendo impressa', frames: 5, speed: 280, float: true },
-    { key: 'agents', label: 'Coordenando subagentes', body: 'stand', note: 'Duplo >> ; dois minis sem coroa', frames: 2, speed: 380, float: true },
-    { key: 'question', label: 'Pergunta para você', body: 'stand', note: 'Interrogação na tela e no balão', frames: 2, speed: 460, float: true },
-    { key: 'image', label: 'Gerando imagem', body: 'stand', note: 'Olho de faísca; quadro sendo revelado', frames: 5, speed: 260, float: true },
-    { key: 'tool', label: 'Usando ferramenta', body: 'stand', note: 'Olhar concentrado; engrenagem girando', frames: 2, speed: 240, float: true },
-    { key: 'timer', label: 'Timer em segundo plano', body: 'stand', note: 'Cronômetro com ponteiro', frames: 4, speed: 520, float: true },
-    { key: 'waiting', label: 'Aguardando próxima ação', body: 'stand', note: 'Pálpebra baixa; ampulheta', frames: 4, speed: 480, float: true },
-    { key: 'turnEnded', label: 'Turno encerrado', body: 'stand', note: 'Olhar tranquilo; tecla Enter', frames: 2, speed: 800, float: true },
-    { key: 'done', label: 'Concluído', body: 'cheer', note: 'Pulo de comemoração, sorriso e faíscas', frames: 4, speed: 220, float: true },
-    { key: 'interrupted', label: 'Interrompido', body: 'stand', note: 'Pausa na tela; cabo desconectado', frames: 2, speed: 700, float: false },
-    { key: 'error', label: 'Erro', body: 'hands', note: 'Mãos na cabeça, olhos em X; alerta', frames: 4, speed: 260, float: false },
-  ];
-  const EXTRA = { unavailable: { key: 'unavailable', label: 'Atividade indisponível', body: 'stand', frames: 1, speed: 1000, float: false } };
-  const byKey = Object.fromEntries(STATES.map((s) => [s.key, s]).concat(Object.entries(EXTRA)));
-
-  /** Grade W×H com letras da paleta (ou null). opts: crown, base (sem rosto/acessório), noProp, body. */
-  function render(key, frame = 0, opts = {}) {
+  /** Desenha um quadro. Devolve { g, info } com a geometria usada (para conferência). */
+  function compose(key, frame, opts = {}) {
     const st = byKey[key] || byKey.idle;
-    const f = ((frame % st.frames) + st.frames) % st.frames;
-    const body = opts.body || st.body;
-    const g = grid(W, H), pl = placement(body);
-    blit(g, PREP[body].g, pl.x, pl.y);
-    if (opts.crown !== false) stamp(g, CROWN, pl.x + 13, pl.y - 4);
-    if (opts.base) return g.a;
-    face(g, st.key, f, pl.face);
-    if (opts.noProp) return g.a;
-    if (!nativeProp(g, st.key, f)) blit(g, propLayer(st.key, f), 38, 0);
-    return g.a;
+    const loop = LOOPS[st.loop];
+    const i = ((frame % st.frames) + st.frames) % st.frames;
+    const Q = st.key === 'unavailable' ? fr({}) : loop[i];
+    const f = i, g = grid(W, H);
+    const bob = Q.bob, ox = OX, oy = OY - bob, hx = ox + Q.tilt;
+    // Pernas fixas no chão; quando o corpo sobe, a perna estica.
+    blit(g, RIG.legs, ox, OY + ROW.legs);
+    for (let k = 1; k <= bob; k++) blit(g, crop(RIG.legs, 0, 0, BW, 1), ox, OY + ROW.legs - k);
+    blit(g, RIG.torso, ox + COL.armL, oy + ROW.torso);
+    const aL = armPlace('L', Q.L, Q.Ldy), aR = armPlace('R', Q.R, Q.Rdy);
+    const handOf = (a, side) => { const h = HAND[side + (a.out ? 'Out' : a.up ? 'Up' : '')]; return { x: ox + a.x + h.x, y: oy + a.y + h.y }; };
+    const hR = aR ? handOf(aR, 'R') : null;
+    const behind = (a) => a && a.up === false && (a === aL ? Q.L : Q.R) === 'down';
+    if (behind(aL)) blit(g, aL.g, ox + aL.x, oy + aL.y);
+    if (behind(aR)) blit(g, aR.g, ox + aR.x, oy + aR.y);
+    blit(g, RIG.head, hx, oy);
+    const F = { x: hx + Math.round((RIG.screen.x0 + RIG.screen.x1) / 2) - 6, y: oy + Math.round((RIG.screen.y0 + RIG.screen.y1) / 2) - 3 };
+    if (!opts.base) face(g, st.key, f, F, Q.blink);
+    const headCx = hx + RIG.headTopCx;
+    const prop = !opts.base && !opts.noProp;
+    // Acessório segurado: canto inferior esquerdo na mão; a mão é desenhada por cima.
+    if (prop && hR) heldProp(g, st.key, f, hR);
+    if (aL && !behind(aL)) blit(g, aL.g, ox + aL.x, oy + aL.y);
+    if (aR && !behind(aR)) blit(g, aR.g, ox + aR.x, oy + aR.y);
+    if (prop) frontProp(g, st.key, f, { ox, oy, headCx });
+    else if (st.key === 'editing') frontProp(g, 'editing-hand', f, { ox, oy, headCx });
+    // Coroa: base centrada no topo da cabeça; o topo balança com sway.
+    let crownCx = null;
+    if (opts.crown !== false) {
+      const cx = Math.round(headCx - (CROWN[0].length - 1) / 2), cy = oy + 2 - CROWN.length;
+      CROWN.forEach((row, r) => stamp(g, [row], cx + (r < 2 ? Q.sway : 0), cy + r));
+      crownCx = cx + (CROWN[0].length - 1) / 2;
+    }
+    if (prop && st.bubble) bubbleProp(g, st.key, f, { headCx, oy });
+    return { g, info: { headCx, crownCx, bob, tilt: Q.tilt, sway: Q.sway, hand: hR } };
   }
-  function crownGrid() { const g = grid(W, H), pl = placement('stand'); stamp(g, CROWN, pl.x + 13, pl.y - 4); return g.a; }
+
+  function heldProp(g, key, f, h) {
+    switch (key) {
+      case 'web': case 'browser': case 'page': case 'file': case 'search': case 'terminal':
+      case 'image': case 'tool': case 'timer': case 'waiting': case 'turnEnded': {
+        const s = propSprite(key, f);
+        blit(g, s, Math.round(h.x) - 2, h.y - s.h + 3);
+        break;
+      }
+      default: break;
+    }
+  }
+  function frontProp(g, key, f, o) {
+    switch (key) {
+      case 'editing': {
+        // Folha à frente do corpo; o lápis na mão direita escreve uma linha de código.
+        const px = o.ox + 17, py = OY + 33;
+        blit(g, PAGE, px, py);
+        for (const [x, y, len, c] of [[3, 2, 7, 'b'], [3, 4, 5, 'c'], [5, 6, 6, 'b']]) for (let k = 0; k < len; k++) put(g, px + x + k, py + y, c);
+        const tipX = px + 3 + [1, 3, 5, 7][f], tipY = py + 8;
+        for (let k = px + 3; k < tipX; k++) put(g, k, tipY, 'c');
+        for (let k = 0; k < 8; k++) { put(g, tipX + 1 + k, tipY - 1 - k, 'g'); put(g, tipX + 2 + k, tipY - 1 - k, 'g'); put(g, tipX + 3 + k, tipY - 1 - k, 'k'); put(g, tipX + k, tipY - 1 - k, 'k'); }
+        put(g, tipX, tipY, 'k'); put(g, tipX + 1, tipY - 1, 'w');
+        put(g, tipX + 9, tipY - 9, 's'); put(g, tipX + 10, tipY - 9, 's');
+        blit(g, RIG.armR, Math.round(tipX + 6 - HAND.R.x), tipY - 6 - HAND.R.y); // a mão segura o lápis
+        break;
+      }
+      case 'editing-hand': blit(g, RIG.armR, o.ox + COL.armR, o.oy + ROW.torso); break;
+      case 'compacting': {
+        const gap = [6, 4, 2, 4][f], cx = o.ox + 18, cy = OY + 34;
+        for (const [dy, c] of [[-gap, 'w'], [0, 'w'], [gap, 'w']]) { stamp(g, ['kkkkkkkkkkkk'], cx - 6, cy + dy - 1); stamp(g, ['k' + c.repeat(10) + 'k'], cx - 6, cy + dy); stamp(g, ['kkkkkkkkkkkk'], cx - 6, cy + dy + 1); for (let k = 0; k < 6; k++) put(g, cx - 4 + k, cy + dy, 'b'); }
+        break;
+      }
+      case 'agents': {
+        blit(g, MINI, 41, H - MINI.h - (f % 2 === 0 ? 0 : 1));
+        blit(g, MINI, 52, H - MINI.h - (f % 2 === 0 ? 1 : 0));
+        break;
+      }
+      case 'interrupted': {
+        const sx = o.ox + COL.armR - 1, sy = o.oy + 36;
+        for (let k = 0; k < 10; k++) { const y = sy + Math.min(k, 6); put(g, sx + k, y, 'k'); put(g, sx + k, y + 1, 'k'); }
+        blit(g, PLUG, o.ox + COL.armR + 9 + (f === 1 ? 1 : 0), H - PLUG.h);
+        stamp(g, ['kkk', 'knn', 'kkk', 'knn', 'kkk'], 61, H - 10);
+        break;
+      }
+      case 'done': {
+        const S = [[['L', -22, -8], ['S', 16, -12], ['S', 20, 6]], [['S', -20, -10], ['L', 14, -14], ['S', 22, 2]], [['L', -21, -12], ['S', 18, -10], ['L', 18, 4]], [['S', -22, -6], ['S', 15, -14], ['S', 21, 6]]][f];
+        for (const [t, dx, dy] of S) { const s = t === 'L' ? SPARK_L : SPARK_S; blit(g, s, Math.round(o.headCx + dx), o.oy + 10 + dy); }
+        break;
+      }
+      default: break;
+    }
+  }
+  // Balões presos à cabeça (acompanham bob e inclinação).
+  function bubbleProp(g, key, f, o) {
+    const s = propSprite(key, f);
+    blit(g, s, Math.round(o.headCx) + 12, Math.max(0, o.oy + 8 - s.h));
+  }
+
+  /** Grade W×H (letras da paleta ou null). opts: crown, base, noProp. */
+  function render(key, frame = 0, opts = {}) { return compose(key, frame, opts).g.a; }
+  /** Geometria de um quadro: centro da cabeça, centro da coroa, bob, inclinação. */
+  function renderInfo(key, frame = 0, opts = {}) { return compose(key, frame, opts).info; }
+  function crownGrid() { const g = grid(W, H), cx = Math.round(OX + RIG.headTopCx - (CROWN[0].length - 1) / 2); stamp(g, CROWN, cx, OY + 2 - CROWN.length); return g.a; }
 
   function hexToRgba(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255]; }
   function toRGBA(cells) {
@@ -591,11 +572,13 @@
     };
     self.set = (key, crown) => {
       if (crown !== undefined) self.crown = crown;
-      const changed = key !== self.state;
+      const changed = key !== self.state, first = self.state === null;
       self.state = byKey[key] ? key : 'idle';
       el.dataset.state = self.state;
-      el.dataset.float = String(!!byKey[self.state].float);
-      if (changed) { self.frame = 0; el.classList.remove('px-enter'); void el.offsetWidth; el.classList.add('px-enter'); }
+      if (changed) {
+        self.frame = 0;
+        if (!first && !isReduced()) { el.classList.remove('px-enter'); void el.offsetWidth; el.classList.add('px-enter'); }
+      }
       self.tick();
       return self;
     };
@@ -610,7 +593,7 @@
   }
   if (media && media.addEventListener) media.addEventListener('change', () => setReducedMotion(reduced));
 
-  const api = { W, H, PALETTE, SOURCE, STATES, byKey, render, crownGrid, toRGBA, mount, setReducedMotion, isReduced, instances };
+  const api = { W, H, PALETTE, SOURCE, STATES, byKey, render, renderInfo, crownGrid, toRGBA, mount, setReducedMotion, isReduced, instances };
   root.CodexPulseMascot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

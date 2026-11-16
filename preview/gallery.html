@@ -20,37 +20,32 @@ button,input{font:inherit;color:inherit}
 .seg button[aria-pressed=true]{background:var(--cp-bg);color:var(--cp-text);box-shadow:var(--cp-shadow-sm),var(--cp-shadow-hairline)}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--cp-text-2);cursor:pointer}
 .bar a{color:var(--cp-text-2);font-size:12px}
-main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-.intro{margin:0 0 18px;color:var(--cp-text-2);max-width:72ch}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+.intro{margin:0 0 18px;color:var(--cp-text-2);max-width:78ch}
 h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-caps-md-tracking);text-transform:uppercase;color:var(--cp-text-3);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));gap:12px}
-.card{border:1px solid var(--cp-border-light);background:var(--cp-card);border-radius:var(--cp-radius-lg);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.card h2{margin:0;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:baseline}
+.note{margin:8px 0 0;font-size:12px;color:var(--cp-text-2);max-width:84ch}
+.box{border:1px solid var(--cp-border-light);background:var(--cp-card);border-radius:var(--cp-radius-lg);padding:12px;min-width:0;overflow:hidden}
+
+/* poses */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+.card{border:1px solid var(--cp-border-light);background:var(--cp-card);border-radius:var(--cp-radius-lg);padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h2{margin:0;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .card h2 span{color:var(--cp-text-3);font-weight:400;font-variant-numeric:tabular-nums}
 .card p{margin:0;font-size:12px;color:var(--cp-text-2)}
 .card code{font-size:11px;color:var(--cp-text-3)}
-.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;min-height:118px}
+.hook{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 8px;border-radius:var(--cp-radius-full);background:var(--cp-track);font-size:11px;color:var(--cp-text-2);font-family:var(--cp-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hook[data-none=true]{background:none;border:1px dashed var(--cp-border);font-family:inherit;color:var(--cp-text-3)}
+.hook b{font-family:var(--cp-font);font-weight:500;color:var(--cp-text-3)}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;min-height:172px}
 .m{position:relative}
-.m::after{content:"";position:absolute;left:calc(6px * var(--scale));bottom:-4px;width:calc(28px * var(--scale));height:3px;border-radius:50%;background:var(--cp-text);opacity:.12}
+.m::after{content:"";position:absolute;left:calc(9px * var(--scale));bottom:-4px;width:calc(28px * var(--scale));height:3px;border-radius:50%;background:var(--cp-text);opacity:.12}
 .px-mascot{display:block;width:calc(64px * var(--scale,2));height:calc(56px * var(--scale,2));image-rendering:pixelated;image-rendering:crisp-edges}
-[data-float=true] > .px-mascot{animation:px-float 2.4s steps(1,end) infinite}
-@keyframes px-float{0%{transform:none}50%{transform:translateY(calc(-1px * var(--scale,2)))}}
-.px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1}
-[data-float=true].px-enter > .px-mascot{animation:px-enter .18s steps(2,end) 1,px-float 2.4s steps(1,end) .18s infinite}
-@keyframes px-enter{from{opacity:.25;transform:translateY(calc(2px * var(--scale,2)))}to{opacity:1;transform:none}}
-.palette{display:flex;flex-wrap:wrap;gap:10px}
-.sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--cp-text-2)}
-.sw i{width:20px;height:20px;border-radius:4px;border:1px solid var(--cp-border)}
-.sw code{color:var(--cp-text-3)}
-.pair{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
-.pair figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.pair figcaption{font-size:12px;color:var(--cp-text-2)}
-.note{margin:8px 0 0;font-size:12px;color:var(--cp-text-2);max-width:80ch}
+.px-enter > .px-mascot{transform-origin:50% 100%;animation:px-enter .16s steps(4,end) 1}
+@keyframes px-enter{from{opacity:.4;transform:translateY(calc(3px * var(--scale,2))) scaleY(.88)}to{opacity:1;transform:none}}
 
-/* Original × pixel: mesma escala do personagem (célula 192×208 em 1× ↔ grade 64×56 em 4×). */
-.vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:12px}
-.vs-item{border:1px solid var(--cp-border-light);background:var(--cp-card);border-radius:var(--cp-radius-lg);padding:12px;min-width:0;overflow:hidden}
-.vs-item h4{margin:0 0 8px;font-size:12px;font-weight:600}
+/* original × pixel */
+.vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
+.vs h4{margin:0 0 8px;font-size:12px;font-weight:600}
 .vs-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .vs-row + .vs-row{margin-top:10px}
 .vs-row figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -58,13 +53,35 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
 .orig{width:calc(192px * var(--k));height:calc(208px * var(--k));background-image:url("../plugins/usage-panel/ui/codex.webp");background-repeat:no-repeat;background-size:calc(1536px * var(--k)) calc(2288px * var(--k))}
 .static{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 
-/* Contorno claro no escuro: halo de 1 pixel lógico, só como opção de comparação. */
+/* coroa centrada */
+.crowns{display:flex;flex-direction:column;gap:12px}
+.crow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.crow .lbl{width:120px;font-size:12px;color:var(--cp-text-2)}
+.cframe{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cframe .guide{position:absolute;top:0;width:1px;background:#ff3d7f;opacity:.85}
+.cframe small{font-size:11px;font-variant-numeric:tabular-nums;color:var(--cp-text-3)}
+.cframe small[data-ok=true]{color:var(--cp-success)}
+.cframe small[data-ok=false]{color:var(--cp-danger);font-weight:600}
+
+/* demo de transição */
+.demo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.demo strong{font-size:14px}
+.demo span{font-size:12px;color:var(--cp-text-3);font-family:var(--cp-mono)}
+
+/* contorno no escuro */
 :root{--ol:#9a9a9a}
 .ol-light .px-mascot,html[data-theme=dark][data-outline=light] :is(#grid,#bases) .px-mascot{filter:drop-shadow(calc(1px * var(--scale,2)) 0 0 var(--ol)) drop-shadow(calc(-1px * var(--scale,2)) 0 0 var(--ol)) drop-shadow(0 calc(1px * var(--scale,2)) 0 var(--ol)) drop-shadow(0 calc(-1px * var(--scale,2)) 0 var(--ol))}
 .cmp{background:#212121;color:#cdcdcd;border-radius:var(--cp-radius-lg);padding:16px;display:grid;grid-template-columns:auto repeat(4,auto);gap:14px 22px;align-items:end;justify-content:start;overflow-x:auto}
 .cmp .lbl{font-size:12px;color:#afafaf;align-self:center;white-space:nowrap}
 .cmp .head{font-size:11px;color:#8f8f8f;white-space:nowrap}
 .cmp .m::after{background:#fff}
+.pair{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pair figcaption{font-size:12px;color:var(--cp-text-2)}
+.palette{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--cp-text-2)}
+.sw i{width:20px;height:20px;border-radius:4px;border:1px solid var(--cp-border)}
+.sw code{color:var(--cp-text-3)}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 [data-motion=reduced] *{animation:none !important;transition:none !important}
 </style>
@@ -85,13 +102,20 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
   <a href="index.html">← Prévia do painel</a>
 </div>
 <main>
-  <p class="intro">O mesmo personagem do Codex, em pixel art: a silhueta vem do sprite original (<code>plugins/usage-panel/ui/codex.webp</code>), reduzida 4× por média de área e limpa numa paleta de 8 cores. Grade lógica de 64×56, ampliada só por múltiplos inteiros. Rosto e acessórios são redesenhados por cima; a coroa fica só no coordenador.</p>
+  <p class="intro">O personagem do Codex em pixel art, de frente e simétrico. A silhueta vem da célula (0,0) do sprite original, reduzida 4× e espelhada pela metade direita. O corpo é montado em camadas: cabeça, tronco, dois braços e pernas. Cada quadro move o corpo 0–3 px, inclina a cabeça, mexe os braços e o objeto na mão. A coroa é ancorada no centro medido do topo da cabeça em todo quadro e balança no topo. A troca de estado leva 160 ms, com um pequeno achatamento.</p>
 
   <h3>Original × pixel novo (mesmo tamanho de exibição)</h3>
   <div class="vs" id="vs"></div>
-  <p class="note">Esquerda: célula do sprite original, sem alteração. Direita: versão em pixel, sem coroa e sem acessório, na escala em que o personagem fica do mesmo tamanho. Linha de baixo: o tamanho usado no painel (2×) ao lado do original em 50%.</p>
+  <p class="note">Esquerda: célula do sprite original, sem alteração. Direita: o pixel sem coroa e sem acessório, na escala em que o personagem fica do mesmo tamanho; embaixo, o tamanho do painel (2×) ao lado do original em 50%. As poses de pensar, comemorar e erro são feitas com os braços do rig, sobre a mesma base frontal.</p>
 
-  <h3>As 19 poses</h3>
+  <h3>Coroa centrada (todos os quadros)</h3>
+  <div class="box crowns" id="crowns"></div>
+  <p class="note">Linha rosa: centro do topo da cabeça em cada quadro. Δ é a distância entre o centro da base da coroa e essa linha, em pixels lógicos; o topo da coroa balança ±1 px de propósito.</p>
+
+  <h3>Troca de estado</h3>
+  <div class="box demo"><div class="m" id="demo" style="--scale:3"></div><div><strong id="demo-label">—</strong><br><span id="demo-hook"></span></div></div>
+
+  <h3>As 20 poses e o hook real de cada uma</h3>
   <div class="grid" id="grid"></div>
 
   <h3>Contorno no escuro: comparativo sobre #212121</h3>
@@ -105,41 +129,65 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
   <div class="palette" id="palette"></div>
 </main>
 <script src="mascot.js"></script>
+<script src="hooks.js"></script>
 <script>
 'use strict';
-const M = window.CodexPulseMascot;
+const M = window.CodexPulseMascot, HK = window.CodexPulseHooks;
 const params = new URLSearchParams(location.search);
 const ui = { t: params.get('t') === 'light' ? 'light' : 'dark', crown: params.get('c') !== '0', ol: params.get('ol') === 'light' ? 'light' : 'original' };
 const CMP = ['waiting', 'terminal', 'timer', 'error'];
-const VS = [['stand', 'idle', 'Em pé · À disposição'], ['think', 'thinking', 'Mão no queixo · Pensando'], ['cheer', 'done', 'Pulo · Concluído'], ['hands', 'error', 'Mãos na cabeça · Erro']];
+const VS = [[[0, 0], 'idle', 'Em pé · À disposição'], [[6, 0], 'thinking', 'Mão no queixo · Pensando'], [[4, 2], 'done', 'Braços abertos · Concluído'], [[5, 1], 'error', 'Mãos na cabeça · Erro']];
+const CROWN_ROWS = ['idle', 'question', 'done', 'error', 'interrupted'];
 const names = { k: 'Contorno', n: 'Tela e sombra profunda', d: 'Azul sombra', b: 'Azul médio', s: 'Azul claro (nuvem)', c: 'Ciano do rosto', w: 'Brilho', g: 'Dourado da coroa' };
-let mounted = [];
+let mounted = [], demoTimer = null;
 
-function staticCanvas(key, scale, opts) {
+function staticCanvas(key, scale, opts, frame = 0) {
   const cv = document.createElement('canvas'); cv.width = M.W; cv.height = M.H; cv.className = 'static';
   cv.style.width = M.W * scale + 'px'; cv.style.height = M.H * scale + 'px';
   const ctx = cv.getContext('2d'), img = ctx.createImageData(M.W, M.H);
-  img.data.set(M.toRGBA(M.render(key, 0, opts))); ctx.putImageData(img, 0, 0);
+  img.data.set(M.toRGBA(M.render(key, frame, opts))); ctx.putImageData(img, 0, 0);
   return cv;
 }
+const hookHTML = (key) => {
+  const r = HK.byState[key];
+  if (!r || !r.hook) return `<span class="hook" data-none="true" title="${r?.note || ''}">sem hook real${r?.note ? ' · ' + r.note : ''}</span>`;
+  return `<span class="hook" title="${r.note || ''}"><b>${r.source}</b>${r.hook}</span>`;
+};
 
 function render() {
   mounted.splice(0).forEach((m) => m.destroy());
+  // Original × pixel
   const vs = document.getElementById('vs'); vs.innerHTML = '';
-  for (const [body, key, label] of VS) {
-    const [r, c] = M.SOURCE[body];
-    const item = document.createElement('article'); item.className = 'vs-item'; item.dataset.body = body;
+  for (const [[r, c], key, label] of VS) {
+    const item = document.createElement('article'); item.className = 'box';
     item.innerHTML = `<h4>${label}</h4>` + [[1, 4], [0.5, 2]].map(([k, s]) => `<div class="vs-row" data-k="${k}" data-s="${s}">
       <figure><div class="orig" role="img" aria-label="Sprite original" style="--k:${k};background-position:${-c * 192 * k}px ${-r * 208 * k}px"></div><figcaption>Original${k === 1 ? '' : ' · 50%'}</figcaption></figure>
       <figure><span class="slot"></span><figcaption>Pixel ${s}×</figcaption></figure></div>`).join('');
     item.querySelectorAll('.vs-row').forEach((row) => row.querySelector('.slot').replaceWith(staticCanvas(key, Number(row.dataset.s), { crown: false, noProp: true })));
     vs.appendChild(item);
   }
+  // Coroa centrada: todos os quadros, guia no centro da cabeça
+  const cr = document.getElementById('crowns'); cr.innerHTML = '';
+  for (const key of CROWN_ROWS) {
+    const row = document.createElement('div'); row.className = 'crow';
+    row.innerHTML = `<span class="lbl">${M.byKey[key].label}</span>`;
+    for (let f = 0; f < M.byKey[key].frames; f++) {
+      const info = M.renderInfo(key, f, { crown: true }), S = 3, d = info.crownCx - info.headCx;
+      const fig = document.createElement('div'); fig.className = 'cframe'; fig.dataset.delta = String(d);
+      const cv = staticCanvas(key, S, { crown: true }, f);
+      const guide = document.createElement('i'); guide.className = 'guide'; guide.style.left = (info.headCx + 0.5) * S + 'px'; guide.style.height = M.H * S + 'px';
+      const cap = document.createElement('small'); cap.dataset.ok = String(Math.abs(d) <= 0.5); cap.textContent = `q${f} · Δ ${d}`;
+      fig.append(cv, guide, cap); row.appendChild(fig);
+    }
+    cr.appendChild(row);
+  }
+  // Poses
   document.getElementById('grid').innerHTML = M.STATES.map((s, i) => `<article class="card" data-key="${s.key}">
-    <div class="sizes">${[1, 2].map((k) => `<div class="m" style="--scale:${k}" data-mount="${s.key}" title="${k}×"></div>`).join('')}</div>
+    <div class="sizes">${[1, 2, 3].map((k) => `<div class="m" style="--scale:${k}" data-mount="${s.key}" title="${k}×"></div>`).join('')}</div>
     <h2><span>${String(i + 1).padStart(2, '0')}</span>${s.label}</h2>
+    ${hookHTML(s.key)}
     <p>${s.note}</p>
-    <code>${s.key} · corpo ${s.body} · ${s.frames} quadros · ${s.speed} ms</code>
+    <code>${s.key} · ${s.frames} quadros · ${s.speed} ms · 1× 2× 3×</code>
   </article>`).join('');
   document.getElementById('cmp').innerHTML = '<span></span>' + CMP.map((k) => `<span class="head">${M.byKey[k].label}</span>`).join('') +
     [['Original', ''], ['Claro', 'ol-light']].map(([l, c]) => `<span class="lbl">${l}</span>` + CMP.map((k) => `<div class="m ${c}" style="--scale:2" data-mount="${k}" data-crown="true"></div>`).join('')).join('');
@@ -150,6 +198,17 @@ function render() {
   const cv = document.getElementById('crown'), ctx = cv.getContext('2d'), img = ctx.createImageData(M.W, M.H);
   img.data.set(M.toRGBA(M.crownGrid())); ctx.putImageData(img, 0, 0);
   document.getElementById('palette').innerHTML = Object.entries(M.PALETTE).map(([k, v]) => `<span class="sw"><i style="background:${v}"></i>${names[k]} <code>${v}</code></span>`).join('');
+  // Demo de troca de estado
+  const demo = M.mount(document.getElementById('demo'), { state: 'idle', crown: ui.crown }); mounted.push(demo);
+  let k = 0;
+  const step = () => {
+    const st = M.STATES[k % M.STATES.length]; k++;
+    demo.set(st.key);
+    document.getElementById('demo-label').textContent = st.label;
+    const h = HK.byState[st.key]; document.getElementById('demo-hook').textContent = h && h.hook ? h.hook : 'sem hook real';
+    clearTimeout(demoTimer); if (!M.isReduced()) demoTimer = setTimeout(step, 1600);
+  };
+  step();
   sync();
 }
 function sync() {
@@ -163,7 +222,7 @@ function sync() {
 document.getElementById('themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.t = b.dataset.t; sync(); } });
 document.getElementById('variant').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.crown = b.dataset.c === '1'; render(); } });
 document.getElementById('outline').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.ol = b.dataset.o; sync(); } });
-document.getElementById('motion').addEventListener('change', (e) => { M.setReducedMotion(e.target.checked); sync(); });
+document.getElementById('motion').addEventListener('change', (e) => { M.setReducedMotion(e.target.checked); sync(); render(); });
 M.setReducedMotion(params.get('motion') === 'reduced');
 render();
 </script>

@@ -26,130 +26,166 @@ async function page(viewport) {
 
 try {
   const p = await page({ width: 1280, height: 900 });
-  const ALL = 'crew,turn,mcp,sess';
-  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 8; s++) for (const open of [null, ALL]) {
-    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&motion=reduced` + (open ? `&open=${open}` : '')));
+  // Larguras, temas, cenários, subagentes aberto/fechado.
+  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 8; s++) for (const open of ['crew', '']) {
+    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced`));
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
-    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · ${open ? 'tudo aberto' : 'padrão'}: sem overflow`);
+    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}: sem overflow`);
   }
   for (const t of ['dark', 'light']) {
-    await p.goto(url('index.html', `?s=3&w=319&t=${t}&order=agy&open=${ALL}&motion=reduced`));
+    await p.goto(url('index.html', `?s=8&w=319&t=${t}&order=agy&motion=reduced`));
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     ok((await p.evaluate(() => document.documentElement.dataset.overflow)) === 'false', `ordem "subagentes primeiro" · 319px · ${t}: sem overflow`);
   }
 
-  // Estrutura: sem versão compacta, 8 cenários.
+  // Estrutura do painel: só cabeçalho, atividade, Conta, Contexto, Subagentes.
   await p.goto(url('index.html', '?s=1&w=319&t=dark'));
-  ok((await p.locator('#collapse, .compact').count()) === 0, 'sem botão de recolher na aba e sem linha compacta');
-  ok((await p.locator('#scenario option').count()) === 8 && !(await p.locator('#scenario').innerText()).includes('Recolhido'), 'cenário 9 (recolhido) removido');
   const order = () => p.evaluate(() => [...document.querySelectorAll('[data-card]')].map((c) => c.dataset.card).join(','));
-  ok((await order()) === 'acc,ctx,crew,turn,mcp,sess', 'ordem padrão: conta, contexto, subagentes, último turno, MCP, outras sessões');
-  ok((await p.locator('.conv-h .conv-title').innerText()).length > 0 && (await p.locator('.conv-h .conv-meta').innerText()).includes('·'), 'cabeçalho com título da conversa e modelo/effort/projeto');
+  ok((await order()) === 'acc,ctx,crew', 'cartões: Conta, Contexto, Subagentes');
+  const html = await p.content();
+  ok(!/Último turno|Ferramentas MCP|Outras sessões|data-card="(turn|mcp|sess)"/.test(html), 'sem Último turno, Ferramentas MCP e Outras sessões');
+  const src = fs.readFileSync(path.join(preview, 'index.html'), 'utf8');
+  ok(!/turnHTML|mcpHTML|sessionsHTML|const MCP|const sessions|Sessões paralelas/.test(src), 'código e dados das seções removidas não estão no index.html');
+  ok((await p.locator('#collapse, .compact').count()) === 0, 'sem versão compacta');
+  const names = await p.locator('#scenario option').allTextContents();
+  ok(names.length === 8 && names.some((n) => n.includes('Subagentes')) && !names.some((n) => /paralelas|Recolhido/.test(n)), 'oito cenários, com "Subagentes"');
+  ok((await p.locator('.conv-h .conv-title').innerText()).length > 0 && (await p.locator('.conv-h .conv-meta').innerText()).includes('·'), 'cabeçalho com título, modelo/effort/projeto');
+  ok((await p.locator('.activity .m-stage[data-state]').count()) === 1, 'atividade com mascote');
 
-  // Colapsáveis.
-  const state = (id) => p.evaluate((id) => { const b = document.querySelector(`[data-toggle="${id}"]`); return b ? { exp: b.getAttribute('aria-expanded'), hidden: document.getElementById('b-' + id).hidden, vis: document.getElementById('b-' + id).getBoundingClientRect().height > 0 } : null; }, id);
-  for (const [id, def] of [['turn', false], ['mcp', false], ['crew', true], ['sess', true]]) {
-    let st = await state(id);
-    ok(st && st.exp === String(def) && st.hidden === !def && st.vis === def, `${id}: ${def ? 'aberto' : 'fechado'} por padrão`);
-    await p.click(`[data-toggle="${id}"]`); st = await state(id);
-    ok(st.exp === String(!def) && st.vis === !def, `${id}: chevron ${def ? 'fecha' : 'abre'}`);
-    await p.click(`[data-toggle="${id}"]`); st = await state(id);
-    ok(st.exp === String(def) && st.vis === def, `${id}: chevron ${def ? 'reabre' : 'fecha de novo'}`);
-  }
+  // Colapsável: só Subagentes. Conta e Contexto sempre visíveis.
+  const crew = () => p.evaluate(() => { const b = document.querySelector('[data-toggle="crew"]'); return { exp: b.getAttribute('aria-expanded'), vis: document.getElementById('b-crew').getBoundingClientRect().height > 0 }; });
+  let c = await crew(); ok(c.exp === 'true' && c.vis, 'Subagentes aberto por padrão');
+  await p.click('[data-toggle="crew"]'); c = await crew(); ok(c.exp === 'false' && !c.vis, 'chevron fecha Subagentes');
+  await p.click('[data-toggle="crew"]'); c = await crew(); ok(c.exp === 'true' && c.vis, 'chevron reabre Subagentes');
   for (const id of ['acc', 'ctx']) ok((await p.locator(`[data-card="${id}"] button.card-h`).count()) === 0 && (await p.locator(`[data-card="${id}"] .card-b`).isVisible()), `${id}: sempre visível, sem chevron`);
-  await p.click('[data-toggle="turn"]');
-  await p.selectOption('#scenario', '3');
-  ok((await state('turn')).vis === true, 'estado aberto/fechado mantido ao trocar de cenário');
-  await p.click('[data-toggle="turn"]');
-  await p.click('#orders [data-o=agy]');
-  ok((await order()).startsWith('crew,acc,ctx'), 'ordem alternativa: subagentes antes de conta/contexto');
-  await p.click('#orders [data-o=conta]');
+  await p.click('#orders [data-o=agy]'); ok((await order()) === 'crew,acc,ctx', 'ordem alternativa: subagentes primeiro'); await p.click('#orders [data-o=conta]');
 
-  // Conteúdo e dados.
-  await p.goto(url('index.html', '?s=1&w=319&t=dark'));
+  // Dados e cenários.
   const nav = await p.evaluate(() => performance.getEntriesByType('navigation').length);
   await p.selectOption('#scenario', '2');
-  ok((await p.locator('.win-label').first().innerText()) === 'Janela de 30 dias', 'cenário 2 mostra "Janela de 30 dias"');
-  ok((await p.locator('.win').count()) === 1, 'cenário 2 sem janela semanal');
+  ok((await p.locator('.win-label').first().innerText()) === 'Janela de 30 dias' && (await p.locator('.win').count()) === 1, 'cenário 2: "Janela de 30 dias", sem semanal');
   ok((await p.evaluate(() => performance.getEntriesByType('navigation').length)) === nav, 'troca de cenário sem recarregar');
+  // Transição do mascote principal ao trocar de estado (120–200 ms).
+  const tr = await p.evaluate(() => { const st = document.querySelector('.activity .m-stage'); const cv = st.querySelector('canvas'); return { cls: st.classList.contains('px-enter'), dur: getComputedStyle(cv).animationDuration, name: getComputedStyle(cv).animationName }; });
+  ok(tr.cls && tr.name === 'px-enter' && parseFloat(tr.dur) >= 0.12 && parseFloat(tr.dur) <= 0.2, `transição de estado ${tr.dur} com achatamento/deslize`);
   await p.selectOption('#scenario', '3');
-  ok((await p.locator('.alert.warning').innerText()).includes('Contexto alto'), 'cenário 3 com aviso de contexto alto');
-  ok((await p.locator('.agent').count()) === 3, 'cenário 3 com 3 subagentes');
+  ok((await p.locator('.alert.warning').innerText()).includes('Contexto alto') && (await p.locator('.agent').count()) === 3, 'cenário 3: contexto alto e 3 subagentes');
   await p.selectOption('#scenario', '4');
-  ok((await p.locator('.ctx-tokens').innerText()).replace(/\s+/g, ' ').startsWith('— / —'), 'cenário 4 contexto — / —');
+  ok((await p.locator('.ctx-tokens').innerText()).replace(/\s+/g, ' ').startsWith('— / —'), 'cenário 4: contexto — / —');
+  await p.selectOption('#scenario', '5');
+  ok((await p.locator('.alert.danger').innerText()).includes('Conta indisponível'), 'cenário 5: erro de conta');
+  await p.selectOption('#scenario', '8');
+  ok((await p.locator('.agent').count()) === 4 && (await p.locator('.activity .m-stage').getAttribute('data-state')) === 'agents', 'cenário 8: 4 subagentes, coordenando');
+  ok((await p.locator('.agent .m-stage canvas').count()) === 4, 'subagentes com mascote');
   await p.selectOption('#scenario', '1');
-  ok((await p.locator('.stop-preview').count()) === 0, 'controle de parada escondido por padrão');
+  ok((await p.locator('.stop-preview').count()) === 0, 'parada escondida por padrão');
   await p.check('#stop');
-  ok((await p.locator('.stop-preview button[disabled]').count()) === 2 && (await p.locator('.stop-preview button:not([disabled])').count()) === 0, 'controle de parada só desabilitado, na opção de prévia');
+  ok((await p.locator('.stop-preview button[disabled]').count()) === 2 && (await p.locator('.stop-preview button:not([disabled])').count()) === 0, 'parada só desabilitada, na opção de prévia');
   await p.uncheck('#stop');
-  ok(!(await p.content()).includes('#90b7f5'), 'sem o azul #90b7f5');
-  ok((await p.title()).startsWith('Codex Usage HUD') && (await p.locator('.bar h1').innerText()).startsWith('Codex Usage HUD') && (await p.locator('.tab[aria-selected=true]').innerText()) === 'Codex Usage HUD', 'nome Codex Usage HUD no título, cabeçalho e aba');
-  ok(!(await p.content()).includes('Codex Pulse'), 'nenhum "Codex Pulse" na prévia');
+  ok(!(await p.content()).includes('#90b7f5') && !(await p.content()).includes('Codex Pulse'), 'sem #90b7f5 e sem "Codex Pulse"');
   ok((await p.locator('.panel-foot').innerText()).includes('atualiza a cada 5 s'), 'rodapé: atualiza a cada 5 s');
-  const mcpNote = await p.locator('#b-mcp .foot-note').textContent();
-  ok(mcpNote.includes('≈21,6k') && mcpNote.includes('estimativa') && (await p.locator('[data-toggle=mcp] .meta').innerText()).includes('(est.)'), 'schema MCP marcado como estimativa (corpo e cabeçalho)');
-  ok((await p.locator('.mcp-row:not(.head) .sz').allTextContents()).every((t) => t.startsWith('≈')), 'valores por servidor com ≈');
 
-  // Tela estreita (viewport 360, painel 319).
+  // Tela estreita.
   const n = await page({ width: 360, height: 800 });
   for (const t of ['dark', 'light']) {
-    await n.goto(url('index.html', `?s=1&w=319&t=${t}&motion=reduced&open=${ALL}`));
+    await n.goto(url('index.html', `?s=1&w=319&t=${t}&motion=reduced`));
     await n.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
-    const o = await n.evaluate(() => { const side = document.getElementById('side').getBoundingClientRect(); return { over: document.documentElement.dataset.overflow, doc: document.documentElement.scrollWidth > innerWidth, tabs: [...document.querySelectorAll('.tabs > *')].every((el) => el.getBoundingClientRect().right <= side.right) }; });
-    ok(o.over === 'false' && !o.doc && o.tabs, `viewport 360 · painel 319 · ${t}: cabeçalho e página sem overflow`);
+    const o = await n.evaluate(() => ({ over: document.documentElement.dataset.overflow, doc: document.documentElement.scrollWidth > innerWidth }));
+    ok(o.over === 'false' && !o.doc, `viewport 360 · painel 319 · ${t}: sem overflow`);
   }
   await n.close();
 
-  // Capturas
+  // Capturas do painel
   for (const f of fs.readdirSync(shots)) if (f.endsWith('.png')) fs.unlinkSync(path.join(shots, f));
   const shoot = async (q, name) => { await p.goto(url('index.html', q)); await p.addStyleTag({ content: '.bar{position:static}' }); await p.waitForTimeout(250); await p.locator('#side').screenshot({ path: path.join(shots, name) }); };
   await shoot('?s=1&w=319&t=dark&motion=reduced', 'painel-319-escuro.png');
   await shoot('?s=1&w=319&t=light&motion=reduced', 'painel-319-claro.png');
+  await shoot('?s=1&w=360&t=dark&motion=reduced', 'painel-360-escuro.png');
   await shoot('?s=1&w=420&t=dark&motion=reduced', 'painel-420-escuro.png');
-  await shoot(`?s=1&w=319&t=dark&open=${ALL}&motion=reduced`, 'painel-319-escuro-tudo-aberto.png');
-  await shoot('?s=1&w=360&t=dark&order=agy&motion=reduced', 'painel-360-subagentes-primeiro.png');
-  await shoot('?s=3&w=360&t=dark&motion=reduced', 'painel-360-contexto-alto.png');
+  await shoot('?s=8&w=319&t=dark&motion=reduced', 'painel-319-subagentes.png');
+  await shoot('?s=8&w=319&t=dark&open=&motion=reduced', 'painel-319-subagentes-fechado.png');
+  await shoot('?s=3&w=360&t=light&motion=reduced', 'painel-360-contexto-alto-claro.png');
   await shoot('?s=5&w=319&t=light&motion=reduced', 'painel-319-erro-conta.png');
+  await shoot('?s=6&w=319&t=dark&motion=reduced', 'painel-319-concluido.png');
   await shoot('?s=1&w=319&t=dark&stop=1&motion=reduced', 'painel-319-parada-indisponivel.png');
-  await p.goto(url('index.html', '?s=1&w=360&t=dark&motion=reduced')); await p.screenshot({ path: path.join(shots, 'pagina-360-escuro.png') });
 
   // Galeria
-  const g = await page({ width: 1180, height: 900 });
+  const g = await page({ width: 1240, height: 900 });
   await g.goto(url('gallery.html', '?t=dark'));
-  const spill = () => g.evaluate(() => [...document.querySelectorAll('#grid .card')].filter((card) => { const c = card.getBoundingClientRect(); return [...card.querySelectorAll('canvas')].some((v) => v.getBoundingClientRect().right > c.right - 4); }).length);
-  ok((await spill()) === 0, 'galeria: sprites dentro dos cartões (1180 px)');
-  ok((await g.locator('#grid .card').count()) === 19, 'galeria com 19 poses');
+  ok((await g.locator('#grid .card').count()) === 20, 'galeria com 20 poses');
+  // Hooks reais.
+  const hooks = await g.evaluate(() => {
+    const H = window.CodexPulseHooks, C = (type, name, args) => H.classify({ type, name, args });
+    const cases = [['tool', 'apply_patch', null, 'editing'], ['tool', 'web__run', null, 'web'], ['tool', 'spawn_agent', null, 'agents'], ['tool', 'wait_agent', null, 'agents'], ['tool', 'sleep', null, 'timer'], ['tool', 'write_stdin', null, 'terminal'],
+      ['tool', 'exec_command', { cmd: 'Get-Content docs/a.md' }, 'file'], ['tool', 'exec_command', { cmd: 'cat a.txt | head' }, 'file'], ['tool', 'exec_command', { cmd: 'type a.txt' }, 'file'],
+      ['tool', 'exec_command', { cmd: 'Get-ChildItem -Recurse' }, 'search'], ['tool', 'exec_command', { cmd: 'rg "x" src' }, 'search'], ['tool', 'exec_command', { cmd: 'ls -la' }, 'search'], ['tool', 'exec_command', { cmd: 'dir' }, 'search'], ['tool', 'exec_command', { cmd: 'grep -n a b' }, 'search'],
+      ['tool', 'exec_command', { cmd: 'npm test' }, 'terminal'], ['tool', 'exec_command', { command: ['powershell', '-NoProfile', '-Command', 'Get-Content x'] }, 'file'], ['tool', 'exec_command', { cmd: 'pwsh -NoProfile -Command "rg foo"' }, 'search'], ['tool', 'exec', '{"cmd":"git status"}', 'terminal'],
+      ['tool', 'mcp__github__search', null, 'tool'], ['tool', 'request_user_input', null, 'question'],
+      ['event', 'task_complete', null, 'done'], ['event', 'turn_aborted', null, 'interrupted'], ['event', 'error', null, 'error'], ['event', 'context_compacted', null, 'compacting'], ['event', 'turn_plan', null, 'thinking'], ['event', 'token_count', null, null]];
+    const bad = cases.filter(([t, nm, a, e]) => C(t, nm, a) !== e).map((x) => x[1] + ' ' + JSON.stringify(x[2]));
+    const states = new Set(window.CodexPulseMascot.STATES.map((s) => s.key));
+    const mapped = [...Object.values(H.EVENTS), ...Object.values(H.TOOLS), 'file', 'search', 'terminal', 'tool'];
+    return { n: cases.length, bad, allExist: mapped.every((s) => states.has(s)), table: H.TABLE.length };
+  });
+  ok(hooks.bad.length === 0, `mapa de hooks: ${hooks.n} casos` + (hooks.bad.length ? ' — falhou: ' + hooks.bad.join(', ') : ''));
+  ok(hooks.allExist && hooks.table === 20, 'todo estado mapeado existe no mascote; tabela cobre os 20');
+  ok((await g.locator('#grid .card .hook').count()) === 20, 'cada pose mostra o hook real (ou "sem hook real")');
+  // Coroa centrada e corpo animado em todos os quadros.
+  const rig = await g.evaluate(() => {
+    const M = window.CodexPulseMascot, out = { off: [], still: [], frames: 0 };
+    for (const s of M.STATES) {
+      const bodies = new Set();
+      for (let f = 0; f < s.frames; f++) {
+        out.frames++;
+        const i = M.renderInfo(s.key, f, { crown: true });
+        if (Math.abs(i.crownCx - i.headCx) > 0.5) out.off.push(`${s.key}:${f}`);
+        bodies.add(M.render(s.key, f, { crown: false, base: true }).join(''));
+      }
+      if (bodies.size < 2) out.still.push(s.key);
+    }
+    const sub = M.render('idle', 0, { crown: false }), coord = M.render('idle', 0, { crown: true });
+    out.crownPixels = coord.filter((c, k) => c === 'g' && sub[k] !== 'g').length;
+    out.subGold = sub.filter((c) => c === 'g').length;
+    return out;
+  });
+  ok(rig.off.length === 0, `coroa centrada na cabeça em ${rig.frames} quadros` + (rig.off.length ? ' — fora: ' + rig.off.join(', ') : ''));
+  ok(rig.still.length === 0, 'todo estado tem pelo menos 2 quadros de corpo diferentes' + (rig.still.length ? ' — parados: ' + rig.still.join(', ') : ''));
+  ok(rig.crownPixels > 20 && rig.subGold === 0, 'subagente sem coroa; coordenador com coroa');
+  ok((await g.locator('#crowns .cframe small[data-ok=false]').count()) === 0 && (await g.locator('#crowns .cframe').count()) > 15, 'verificação visual da coroa: todos os quadros com Δ ≤ 0,5 px');
+  // Escalas 1×, 2×, 3×.
+  const scales = await g.evaluate(() => [...document.querySelectorAll('#grid .card')].every((c) => [...c.querySelectorAll('.sizes canvas')].map((v) => Math.round(v.getBoundingClientRect().width)).join(',') === '64,128,192'));
+  ok(scales, 'cada pose em 1×, 2× e 3× (64, 128, 192 px)');
+  const spill = () => g.evaluate(() => [...document.querySelectorAll('#grid .card')].filter((card) => { const r = card.getBoundingClientRect(); return [...card.querySelectorAll('canvas')].some((v) => v.getBoundingClientRect().right > r.right - 4); }).length);
+  ok((await spill()) === 0, 'galeria: sprites dentro dos cartões (1240 px)');
   // Original × pixel.
-  ok((await g.locator('#vs .vs-item').count()) === 4 && (await g.locator('#vs .orig').count()) === 8 && (await g.locator('#vs canvas').count()) === 8, 'comparação original × pixel: 4 corpos, 2 tamanhos');
+  ok((await g.locator('#vs .orig').count()) === 8 && (await g.locator('#vs canvas').count()) === 8, 'comparação original × pixel: 4 poses, 2 tamanhos');
   const webpOk = await g.evaluate(() => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth === 1536 && i.naturalHeight === 2288); i.onerror = () => r(false); i.src = '../plugins/usage-panel/ui/codex.webp'; }));
   ok(webpOk, 'sprite original carregado por file:// (1536×2288)');
-  const sizes = await g.evaluate(() => [...document.querySelectorAll('#vs .vs-row')].map((row) => { const o = row.querySelector('.orig').getBoundingClientRect(), c = row.querySelector('canvas').getBoundingClientRect(); return [row.dataset.k, Math.round(o.height), Math.round(c.height)]; }));
-  ok(sizes.every(([k, oh, ch]) => (k === '1' ? oh === 208 && ch === 224 : oh === 104 && ch === 112)), 'mesma escala do personagem: original 1× ↔ pixel 4×, original 50% ↔ pixel 2×');
-  const drawn = await g.evaluate(() => [...document.querySelectorAll('#vs canvas')].every((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 800; }));
-  ok(drawn, 'pixel novo desenhado em todas as comparações');
-  const sig = () => g.evaluate(() => [...document.querySelectorAll('#grid canvas')].map((c) => c.toDataURL().length + ':' + c.toDataURL().slice(-40)).join('|'));
+  const sizes = await g.evaluate(() => [...document.querySelectorAll('#vs .vs-row')].map((row) => { const o = row.querySelector('.orig').getBoundingClientRect(), v = row.querySelector('canvas').getBoundingClientRect(); return [row.dataset.k, Math.round(o.height), Math.round(v.height)]; }));
+  ok(sizes.every(([k, oh, ch]) => (k === '1' ? oh === 208 && ch === 224 : oh === 104 && ch === 112)), 'mesma escala do personagem na comparação');
+  // Movimento.
+  const sig = () => g.evaluate(() => [...document.querySelectorAll('#grid canvas')].map((v) => v.toDataURL().slice(-60)).join('|'));
   const a = await sig(); await g.waitForTimeout(900); const b = await sig();
   ok(a !== b, 'poses animam com movimento normal');
+  const demoAnim = await g.evaluate(() => new Promise((r) => setTimeout(() => { const d = document.getElementById('demo'); r({ cls: d.classList.contains('px-enter'), dur: getComputedStyle(d.querySelector('canvas')).animationDuration }); }, 1650)));
+  ok(demoAnim.cls && parseFloat(demoAnim.dur) >= 0.12 && parseFloat(demoAnim.dur) <= 0.2, `demo de troca de estado com transição de ${demoAnim.dur}`);
   await g.check('#motion'); const c1 = await sig(); await g.waitForTimeout(900); const c2 = await sig();
   ok(c1 === c2, 'movimento reduzido congela as poses');
-  const anim = await g.evaluate(() => getComputedStyle(document.querySelector('#grid .px-mascot')).animationName);
-  ok(anim === 'none', 'movimento reduzido remove a flutuação CSS');
+  ok((await g.evaluate(() => getComputedStyle(document.querySelector('#demo canvas')).animationName)) === 'none', 'movimento reduzido remove a transição CSS');
   await g.uncheck('#motion');
-  const crownDiff = await g.evaluate(() => { const M = window.CodexPulseMascot; const a = M.render('idle', 0, { crown: true }), b = M.render('idle', 0, { crown: false }); return a.filter((c) => c === 'g').length > 20 && b.filter((c) => c === 'g').length === 0; });
-  ok(crownDiff, 'coroa só no coordenador; subagente sem coroa');
+  // Contorno no escuro.
   const filt = () => g.evaluate(() => getComputedStyle(document.querySelector('#grid .px-mascot')).filter);
   ok((await filt()) === 'none', 'contorno no escuro: padrão original');
-  ok((await g.locator('#cmp canvas').count()) === 8, 'comparativo de contorno com 4 poses × 2');
-  await g.click('#outline [data-o=light]');
-  ok((await filt()) !== 'none', 'contorno claro aplicado no escuro');
-  await g.click('#themes [data-t=light]');
-  ok((await filt()) === 'none', 'contorno claro não afeta o tema claro');
+  await g.click('#outline [data-o=light]'); ok((await filt()) !== 'none', 'contorno claro aplicado no escuro');
+  await g.click('#themes [data-t=light]'); ok((await filt()) === 'none', 'contorno claro não afeta o tema claro');
+  // Capturas da galeria
   await g.goto(url('gallery.html', '?t=dark&motion=reduced')); await g.addStyleTag({ content: '.bar{position:static}' }); await g.waitForTimeout(200);
   await g.screenshot({ path: path.join(shots, 'galeria-escuro.png'), fullPage: true });
   await g.locator('#vs').screenshot({ path: path.join(shots, 'galeria-original-vs-pixel.png') });
+  await g.locator('#crowns').screenshot({ path: path.join(shots, 'galeria-coroa-centrada.png') });
   await g.locator('#cmp').screenshot({ path: path.join(shots, 'galeria-contorno-comparativo.png') });
-  await g.goto(url('gallery.html', '?t=light&motion=reduced')); await g.waitForTimeout(200);
+  await g.goto(url('gallery.html', '?t=light&motion=reduced')); await g.addStyleTag({ content: '.bar{position:static}' }); await g.waitForTimeout(200);
   await g.screenshot({ path: path.join(shots, 'galeria-claro.png'), fullPage: true });
   await g.setViewportSize({ width: 360, height: 800 });
   await g.goto(url('gallery.html', '?t=dark&motion=reduced'));
