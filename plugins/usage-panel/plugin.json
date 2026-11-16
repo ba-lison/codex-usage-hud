@@ -1,18 +1,18 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "usage-panel",
-  "version": "0.4.3",
-  "description": "Painel pessoal para consultar o uso restante da conta autenticada no Codex.",
+  "version": "0.5.0",
+  "description": "Painel para acompanhar o uso da conta, o contexto da conversa e os subagentes do Codex.",
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Uso restante",
-        "shortDescription": "Uso da conta em um painel",
-        "longDescription": "Mostra a janela de 5 horas e tenta ler a telemetria local da conversa e seus subagentes quando o host fornece seu ID. Interface embutida, somente leitura; controle de agentes indisponível nesta versão.",
+        "displayName": "Codex Usage HUD",
+        "shortDescription": "Uso, contexto e subagentes em um painel",
+        "longDescription": "Acompanha as janelas da conta (5 horas, semanal ou mensal), o contexto da conversa e os subagentes diretos em um painel na lateral do Codex. Conta e contexto podem ser comprimidos; os subagentes mostram atividade, contexto e tempo. Somente leitura; o controle de agentes não está disponível nesta versão.",
         "developerName": "Alison Cruz",
         "category": "Productivity",
         "capabilities": [
-          "Read account usage"
+          "Read account usage, conversation context and subagents"
         ]
       }
     }

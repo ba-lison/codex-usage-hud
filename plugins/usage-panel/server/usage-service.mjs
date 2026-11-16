@@ -32,7 +32,7 @@ export function createUsageService({spawnProcess=spawn, timeoutMs=15000, cacheMs
             finish(null,message.result);
           }
         });
-        child.stdin.write(JSON.stringify({id:1,method:'initialize',params:{clientInfo:{name:'usage-panel',version:'0.4.3'},capabilities:{}}})+'\n');
+        child.stdin.write(JSON.stringify({id:1,method:'initialize',params:{clientInfo:{name:'usage-panel',version:'0.5.0'},capabilities:{}}})+'\n');
       }catch(error){finish(error);}
     }).finally(()=>{pending=null;});
     return pending;

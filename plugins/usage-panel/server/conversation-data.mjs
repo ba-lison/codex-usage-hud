@@ -21,30 +21,107 @@ export function contextData(used, limit) {
 }
 
 export function unavailableConversation(reason = 'O host não forneceu o ID desta conversa.') {
-  return { available:false, threadId:null, model:null, context:contextData(null,null), activity:{state:'unavailable',detail:reason}, agents:[], reason, source:null };
+  return { available:false, threadId:null, model:null, effort:null, cwd:null, title:null,
+    context:contextData(null,null), activity:{state:'unavailable',detail:reason}, agents:[], reason, source:null };
 }
 
 export function newRolloutState(id) {
   return { id, verified:false, meta:null, turns:new Map(), currentTurn:null, sample:null,
     consumedTokens:null, activity:'unavailable', activityAt:null, startedAt:null, endedAt:null,
-    calls:new Map(), tasks:null, resultReturned:false };
+    calls:new Map(), tasks:null, resultReturned:false, effort:null, cwd:null };
 }
 
-function activityFor(item) {
+// ---- Real Codex hooks -------------------------------------------------------
+// The rollout exposes the code-mode wrapper `exec` (exec_command, apply_patch,
+// web__run, write_stdin) plus spawn_agent, wait_agent and sleep. Commands are
+// classified by their first program so reading and searching are not reported
+// as a terminal command. Unknown tools become `tool`, never an invented pose.
+const READ_COMMANDS = new Set(['get-content','gc','cat','type','head','tail','more']);
+const SEARCH_COMMANDS = new Set(['get-childitem','gci','ls','dir','rg','grep','select-string','sls','findstr','find','tree']);
+const SHELL_WRAP = /^(?:(?:pwsh|powershell)(?:\.exe)?\s+(?:-\w+\s+)*?-c(?:ommand)?\s+|(?:bash|sh|zsh)\s+-l?c\s+|cmd(?:\.exe)?\s+\/c\s+)/i;
+
+export function commandText(args) {
+  if (args == null) return '';
+  if (typeof args === 'string') { try { return commandText(JSON.parse(args)); } catch { return args; } }
+  if (Array.isArray(args)) return args.join(' ');
+  for (const key of ['cmd','command','script','code','input']) if (args[key] != null) return commandText(args[key]);
+  return '';
+}
+
+export function firstProgram(cmd) {
+  let text = String(cmd ?? '').trim();
+  for (let i=0; i<3 && SHELL_WRAP.test(text); i++) text=text.replace(SHELL_WRAP,'').replace(/^["']|["']$/g,'').trim();
+  text = text.split(/\s*(?:\||&&|;|\n)\s*/)[0].trim();
+  const token = (text.match(/^[^\s"'()]+/) || [''])[0];
+  return token.replace(/^.*[\\/]/,'').replace(/\.exe$/i,'').toLowerCase();
+}
+
+export function classifyCommand(cmd) {
+  const program = firstProgram(cmd);
+  if (READ_COMMANDS.has(program)) return 'file';
+  if (SEARCH_COMMANDS.has(program)) return 'search';
+  return 'terminal';
+}
+
+function execCommandFromCode(input) {
+  const match = String(input).match(/exec_command\s*\(\s*\{[\s\S]{0,600}?\bcmd\s*:\s*(["'`])([\s\S]*?)\1/);
+  return match ? match[2] : '';
+}
+
+const TOOL_STATES = {
+  apply_patch:'editing',
+  web__run:'web',
+  spawn_agent:'agents',
+  wait_agent:'agents',
+  sleep:'timer',
+  write_stdin:'terminal',
+  request_user_input:'question',
+  view_image:'image',
+  generate_image:'image',
+  update_plan:'thinking',
+};
+const ITEM_ACTIVITY = new Set(['commandexecution','filechange','subagentactivity','collabagenttoolcall','extension','mcptoolcall','websearch']);
+const COMPACTION_EVENTS = new Set(['compacted','context_compacted']);
+const TERMINAL_EVENTS = new Set(['task_complete','turn_aborted']);
+
+export function activityFor(item) {
+  if (!item || typeof item !== 'object') return 'unavailable';
   const name = String(item.name || item.type || '').toLowerCase();
   if (name === 'exec' && typeof item.input === 'string') {
-    const methods=[...item.input.matchAll(/\btools\.([a-zA-Z0-9_]+)\s*\(/g)].map(match=>match[1]);
-    const kinds=new Set(methods.map(method=>/web__run/.test(method)?'web':/apply_patch/.test(method)?'editing':/exec_command|write_stdin/.test(method)?'terminal':null).filter(Boolean));
-    return kinds.size===1 ? [...kinds][0] : 'unavailable';
+    const methods = [...item.input.matchAll(/\btools\.([a-zA-Z0-9_]+)\s*\(/g)].map(match => match[1].toLowerCase());
+    const kinds = new Set(methods.map(method => {
+      if (method === 'exec_command' || method === 'shell') return classifyCommand(execCommandFromCode(item.input));
+      if (method === 'apply_patch') return 'editing';
+      if (method === 'web__run') return 'web';
+      if (method === 'write_stdin') return 'terminal';
+      if (method === 'spawn_agent' || method === 'wait_agent') return 'agents';
+      if (method === 'sleep') return 'timer';
+      if (method === 'request_user_input') return 'question';
+      if (method === 'view_image' || method === 'generate_image') return 'image';
+      if (method === 'update_plan') return 'thinking';
+      return 'tool';
+    }));
+    return kinds.size === 1 ? [...kinds][0] : 'tool';
   }
+  if (name === 'exec_command' || name === 'shell' || name === 'exec') {
+    return classifyCommand(commandText(item.arguments ?? item.args ?? item.input ?? item.command));
+  }
+  if (name === 'commandexecution' || name === 'command_execution') {
+    return classifyCommand(item.command ?? item.input ?? item.arguments ?? '');
+  }
+  if (name === 'filechange' || name === 'file_change') return 'editing';
+  if (name === 'subagentactivity' || name === 'sub_agent_activity' || name === 'collabagenttoolcall') return 'agents';
+  if (name === 'extension' || name === 'mcptoolcall' || name === 'mcp_tool_call') return 'tool';
+  if (name === 'websearch' || name === 'web_search' || item.namespace === 'web') return 'web';
+  if (name in TOOL_STATES) return TOOL_STATES[name];
   if (/compact/.test(name)) return 'compacting';
-  if (/websearch|web_search/.test(name) || item.namespace === 'web') return 'web';
   if (/filechange|apply_patch/.test(name)) return 'editing';
-  if (/commandexecution|exec|terminal/.test(name)) return 'terminal';
-  if (/read_file|readfile|file_read/.test(name)) return 'reading';
-  if (item.namespace === 'collaboration' || /collabtoolcall|spawn_agent|wait_agent/.test(name)) return 'agents';
-  if (/requestuserinput|request_user_input/.test(name)) return 'waiting';
-  return 'unavailable';
+  if (/subagent|collabagent/.test(name)) return 'agents';
+  if (/requestuserinput|request_user_input/.test(name)) return 'question';
+  if (/view_image|viewimage|generate_image|generateimage/.test(name)) return 'image';
+  if (/sleep|timer/.test(name)) return 'timer';
+  if (name === 'reasoning') return 'thinking';
+  return 'tool';
 }
 
 export function applyRolloutEvent(state, entry) {
@@ -57,8 +134,12 @@ export function applyRolloutEvent(state, entry) {
     if(state.meta===null && p.id!==state.id) {state.identityRejected=true;return;}
     if(state.identityRejected)return;
     if (state.meta === null && p.id === state.id) {
-      state.meta = { id:p.id, timestamp:p.timestamp, parentId:p.parent_thread_id??p.source?.subagent?.thread_spawn?.parent_thread_id??null,
-        sessionId:p.session_id??null, name:p.source?.subagent?.thread_spawn?.agent_path??null };
+      const spawn = p.source?.subagent?.thread_spawn;
+      state.meta = { id:p.id, timestamp:p.timestamp, parentId:p.parent_thread_id??spawn?.parent_thread_id??null,
+        sessionId:p.session_id??null, name:p.agent_path??spawn?.agent_path??null,
+        nickname:p.agent_nickname??spawn?.agent_nickname??null, role:p.agent_role??spawn?.agent_role??null,
+        cwd:p.cwd??null };
+      state.cwd = p.cwd ?? null;
       state.verified = true;
     }
     return;
@@ -69,6 +150,8 @@ export function applyRolloutEvent(state, entry) {
       const previous = state.turns.get(p.turn_id) || {};
       const model = typeof p.model === 'string' ? p.model : null;
       state.turns.set(p.turn_id, { ...previous, model, limit:previous.model && previous.model!==model ? null : previous.limit??null });
+      if (typeof p.effort === 'string') state.effort = p.effort;
+      if (typeof p.cwd === 'string') state.cwd = p.cwd;
       if (state.currentTurn && (p.turn_id !== state.currentTurn || model !== state.sample?.model)) {
         state.sample=null; state.currentTurn=null; state.activity='unavailable'; state.calls.clear();
       }
@@ -84,7 +167,7 @@ export function applyRolloutEvent(state, entry) {
     if(state.sample?.turnId!==p.turn_id)state.tasks=null;
     state.startedAt ??= turn.startedAt??at;
     state.endedAt=null; state.resultReturned=false;
-    if (state.activity === 'unavailable') { state.activity='thinking'; state.activityAt=at; }
+    if (state.activity === 'unavailable' || state.activity === 'compacting') { state.activity='thinking'; state.activityAt=at; }
     state.sample = { used:finite(p.usage?.total_tokens), limit:turn.limit, model:turn.model, turnId:p.turn_id, at };
     state.consumedTokens = finite(p.thread_token_usage?.total_tokens);
     return;
@@ -100,7 +183,12 @@ export function applyRolloutEvent(state, entry) {
     }
     return;
   }
-  if (entry.type === 'compacted' || (entry.type==='event_msg' && p.type==='context_compacted')) { state.sample = null; return; }
+  if (COMPACTION_EVENTS.has(entry.type) || (entry.type==='event_msg' && COMPACTION_EVENTS.has(p.type))) {
+    state.sample = null;
+    state.activity = 'compacting';
+    state.activityAt = at;
+    return;
+  }
   if(entry.type==='event_msg' && p.type==='model_reroute' && state.currentTurn && (!p.thread_id || p.thread_id===state.id)) {
     const turn=state.turns.get(state.currentTurn);
     if(turn){turn.model=typeof p.to_model==='string'?p.to_model:null;turn.limit=null;}
@@ -121,10 +209,15 @@ export function applyRolloutEvent(state, entry) {
   if (entry.type === 'event_msg' && ownTurn) {
     if (p.type === 'task_complete') { state.activity='done'; state.endedAt=at; state.resultReturned=true; }
     if (p.type === 'turn_aborted') { state.activity='interrupted'; state.endedAt=at; }
-    if (p.type === 'turn_plan' && Array.isArray(p.plan)) state.tasks=p.plan.map(step=>step.status);
-    // A transient error may be followed by a retry; only a terminal event freezes time.
-    if (p.type === 'error') { state.activity='unavailable'; state.activityAt=at; }
-    if (['task_complete','turn_aborted'].includes(p.type)) { state.calls.clear(); state.activityAt=at; }
+    if (p.type === 'turn_plan' && Array.isArray(p.plan)) { state.tasks=p.plan.map(step=>step.status); state.activity='thinking'; state.activityAt=at; }
+    // A recoverable error may be followed by a retry; only a terminal event freezes time.
+    if (p.type === 'error') { state.activity='error'; state.activityAt=at; }
+    if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.activityAt=at; }
+    if (p.type === 'item_completed' && p.item && ITEM_ACTIVITY.has(String(p.item.type||'').toLowerCase())) {
+      state.activity = activityFor(p.item);
+      state.activityAt = at;
+      state.endedAt = null;
+    }
   }
   if (entry.type !== 'response_item' || state.currentTurn === null) return;
   if (['function_call','custom_tool_call'].includes(p.type)) {
@@ -141,7 +234,8 @@ export function rolloutView(state, now = Date.now()) {
   const sample = state.sample;
   const stateName = state.activityAt !== null && now-state.activityAt > 60000 && state.endedAt === null ? 'unavailable' : state.activity;
   return {
-    available: true, threadId:state.id, model:sample?.model??null, source:'local-rollout',
+    available: true, threadId:state.id, model:sample?.model??null, effort:state.effort??null,
+    cwd:state.cwd??state.meta?.cwd??null, title:null, source:'local-rollout',
     context:contextData(sample?.used,sample?.limit),
     activity:{state:stateName,detail:stateName==='unavailable'?'Atividade atual não confirmada nos registros locais.':'Atividade observada nos registros locais.'},
     consumedTokens:state.consumedTokens, tasks:state.tasks,

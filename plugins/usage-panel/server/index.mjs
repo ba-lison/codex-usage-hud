@@ -7,7 +7,7 @@ import { hostThreadId } from './conversation-data.mjs';
 import { RolloutReader } from './rollout-reader.mjs';
 import { createUsageService } from './usage-service.mjs';
 
-const version='0.4.3', resourceUri='ui://usage-panel/main.html';
+const version='0.5.0', resourceUri='ui://usage-panel/main.html';
 const usage=createUsageService(), rollouts=new RolloutReader();
 const diagnosticsDir=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'usage-panel');
 function diagnostic(value){try{mkdirSync(diagnosticsDir,{recursive:true});appendFileSync(join(diagnosticsDir,'diagnostics.jsonl'),JSON.stringify({at:new Date().toISOString(),version,pid:process.pid,...value})+'\n');}catch{}}
@@ -34,7 +34,7 @@ async function getUsage(params){
       hasThreadId:typeof signals.threadId==='string'}:null,accountAvailable:account!==null});
   const data={...(account??{source:'codex-app-server',plan:null,windows:[],updatedAt:null}),version,conversation,
     capabilities:{stopAgent:false},accountError:account?null:'Não foi possível atualizar o uso da conta. Os valores foram ocultados.'};
-  return {content:[{type:'text',text:account?'Janela de 5 horas: '+(account.windows[0]?.remainingPercent??'—')+'% disponível.':'Uso da conta indisponível.'}],structuredContent:data};
+  return {content:[{type:'text',text:account?(account.windows[0]?.label??'Conta')+': '+(account.windows[0]?.remainingPercent??'—')+'% disponível.':'Uso da conta indisponível.'}],structuredContent:data};
 }
 async function handle(message){
   if(!message||typeof message!=='object')return;
@@ -43,12 +43,12 @@ async function handle(message){
   if(method==='initialize')return respond(id,{protocolVersion:'2025-03-26',capabilities:{tools:{listChanged:false},resources:{listChanged:false}},serverInfo:{name:'usage-panel',version}});
   if(method==='ping'||method==='logging/setLevel')return respond(id,{});
   if(method==='tools/list')return respond(id,{tools:[{
-    name:'get_usage',title:'Uso restante',description:'Reads the five-hour Codex account limit and, when host thread metadata is present, read-only local telemetry for that exact conversation and its direct subagents. No control or interrupt capability. Returns data only and never opens a UI.',
+    name:'get_usage',title:'Codex Usage HUD',description:'Reads the Codex account windows, conversation context and direct subagents. The account may return 5-hour, weekly or monthly windows; labels come from the server. Read-only; no control or interrupt capability. Returns data only and never opens a UI.',
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
     inputSchema:{type:'object',properties:{hostSignals:{type:'object',properties:{bridge:{type:'string',maxLength:30},hostContextKeys:{type:'array',items:{type:'string'},maxItems:80},globalKeys:{type:'array',items:{type:'string'},maxItems:80},threadId:{type:'string'},sessionId:{type:'string'}},additionalProperties:false}},additionalProperties:false},
     outputSchema:{type:'object',properties:{source:{type:'string'},plan:{type:['string','null']},windows:{type:'array'},updatedAt:{type:['string','null']},version:{type:'string'},conversation:{type:['object','null']}},required:['source','plan','windows','updatedAt','version','conversation']},
   },{
-    name:'open_usage_panel',title:'Uso restante',
+    name:'open_usage_panel',title:'Codex Usage HUD',
     description:'Opens the read-only usage panel from the conversation side-panel entrypoint. Not a model tool.',
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
     inputSchema:{type:'object',properties:{},additionalProperties:false},
@@ -59,7 +59,7 @@ async function handle(message){
     if(params.name!=='get_usage')return fail(id,-32602,'Unknown tool');
     return respond(id,await getUsage(params));
   }
-  if(method==='resources/list')return respond(id,{resources:[{uri:resourceUri,name:'Usage remaining panel',mimeType:'text/html;profile=mcp-app'}]});
+  if(method==='resources/list')return respond(id,{resources:[{uri:resourceUri,name:'Codex Usage HUD',mimeType:'text/html;profile=mcp-app'}]});
   if(method==='resources/read'){
     if(params.uri!==resourceUri)return fail(id,-32602,'Unknown resource');
     diagnostic({event:'resource-read'});

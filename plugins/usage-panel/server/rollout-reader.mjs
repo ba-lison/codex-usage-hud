@@ -28,7 +28,9 @@ export class RolloutReader {
       const e=JSON.parse(buffer.subarray(0,newline).toString('utf8'));
       if(e.type!=='session_meta'||e.payload?.id!==this.idOf(path)) return null;
       const p=e.payload, spawn=p.source?.subagent?.thread_spawn;
-      const h={id:p.id,parentId:p.parent_thread_id??spawn?.parent_thread_id??null,sessionId:p.session_id??null,name:spawn?.agent_path??null,timestamp:p.timestamp};
+      const h={id:p.id,parentId:p.parent_thread_id??spawn?.parent_thread_id??null,sessionId:p.session_id??null,
+        name:p.agent_path??spawn?.agent_path??null,nickname:p.agent_nickname??spawn?.agent_nickname??null,
+        role:p.agent_role??spawn?.agent_role??null,cwd:p.cwd??null,timestamp:p.timestamp};
       this.headers.set(path,h);return h;
     } finally { await file.close(); }
   }
@@ -79,7 +81,10 @@ export class RolloutReader {
         const childState=await this.read(child.path,child.header.id), agent=rolloutView(childState);
         if(!agent.available)continue;
         if(agent.endedAt!==null&&Date.now()-agent.endedAt>=6000)continue;
-        agents.push({id:agent.threadId,name:child.header.name?.split('/').at(-1)||'Subagente',model:agent.model,state:agent.activity.state,
+        const pathName=child.header.name?.split('/').at(-1)||null;
+        const name=child.header.nickname||pathName||'Subagente';
+        const role=child.header.role||(child.header.nickname&&pathName&&child.header.nickname!==pathName?pathName:null);
+        agents.push({id:agent.threadId,name,role,nickname:child.header.nickname||null,model:agent.model,effort:agent.effort??null,state:agent.activity.state,
           target:agent.activity.detail,tasks:agent.tasks,context:agent.context,consumedTokens:agent.consumedTokens,
           startedAt:agent.startedAt,endedAt:agent.endedAt,resultReturned:agent.resultReturned,canStop:false,stopError:null});
       }

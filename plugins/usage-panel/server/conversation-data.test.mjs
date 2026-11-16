@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,appendFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {hostThreadId,contextData,newRolloutState,applyRolloutEvent,rolloutView} from './conversation-data.mjs';
+import {hostThreadId,contextData,newRolloutState,applyRolloutEvent,rolloutView,activityFor,classifyCommand} from './conversation-data.mjs';
 import {RolloutReader} from './rollout-reader.mjs';
 
 const ROOT='11111111-1111-7111-8111-111111111111';
@@ -150,4 +150,62 @@ test('a malformed unrelated rollout does not erase verified parent data',async t
   const dir=await fixture(t);await writeFile(filename(dir),serialize([meta(),started(),context(),record(),count()]));
   await writeFile(filename(dir,OTHER),'broken-json\n');
   const view=await new RolloutReader(dir).conversation(ROOT);assert.equal(view.available,true);assert.equal(view.context.usedTokens,300);
+});
+
+test('real Codex commands separate reading, searching and terminal',()=>{
+  assert.equal(classifyCommand('Get-Content -Raw AGENTS.md'),'file');
+  assert.equal(classifyCommand('powershell -Command "rg -n foo src"'),'search');
+  assert.equal(classifyCommand('Get-ChildItem -Force'),'search');
+  assert.equal(classifyCommand('cat README.md'),'file');
+  assert.equal(classifyCommand('npm test'),'terminal');
+  assert.equal(classifyCommand('git status --short'),'terminal');
+});
+
+test('real Codex tool names map to the approved mascot states',()=>{
+  assert.equal(activityFor({type:'function_call',name:'apply_patch'}),'editing');
+  assert.equal(activityFor({type:'function_call',name:'web__run'}),'web');
+  assert.equal(activityFor({type:'function_call',name:'spawn_agent'}),'agents');
+  assert.equal(activityFor({type:'function_call',name:'wait_agent'}),'agents');
+  assert.equal(activityFor({type:'function_call',name:'sleep'}),'timer');
+  assert.equal(activityFor({type:'function_call',name:'request_user_input'}),'question');
+  assert.equal(activityFor({type:'function_call',name:'exec_command',arguments:JSON.stringify({cmd:'Get-Content x'})}),'file');
+  assert.equal(activityFor({type:'custom_tool_call',name:'exec',input:'const r = await tools.exec_command({cmd: "rg foo"});'}),'search');
+  assert.equal(activityFor({type:'custom_tool_call',name:'exec',input:'await tools.apply_patch("...")'}),'editing');
+  assert.equal(activityFor({type:'function_call',name:'mystery_tool'}),'tool');
+});
+
+test('rollout item types update the pose for command, file and subagent activity',()=>{
+  const s=ready();
+  apply(s,event('event_msg',{type:'item_completed',turn_id:'t1',item:{type:'CommandExecution',command:'Get-Content x'}}));
+  assert.equal(s.activity,'file');
+  apply(s,event('event_msg',{type:'item_completed',turn_id:'t1',item:{type:'FileChange'}}));
+  assert.equal(s.activity,'editing');
+  apply(s,event('event_msg',{type:'item_completed',turn_id:'t1',item:{type:'SubAgentActivity'}}));
+  assert.equal(s.activity,'agents');
+});
+
+test('compaction and error have their own transient poses',()=>{
+  const s=ready();apply(s,event('event_msg',{type:'context_compacted'}));
+  assert.equal(s.activity,'compacting');
+  const e=ready();apply(e,event('event_msg',{type:'error',turn_id:'t1'}));
+  assert.equal(e.activity,'error');assert.equal(e.endedAt,null);
+});
+
+test('conversation view exposes effort and cwd from the rollout',()=>{
+  const m=meta();m.payload.cwd='E:\\proj';
+  const s=apply(newRolloutState(ROOT),m,started('t1',1000),event('turn_context',{turn_id:'t1',model:'sol',effort:'high',cwd:'E:\\proj'}),record(),count());
+  const v=rolloutView(s,NOW);assert.equal(v.effort,'high');assert.equal(v.cwd,'E:\\proj');
+});
+
+test('subagent header exposes nickname, role and effort separately',async t=>{
+  const dir=await fixture(t);
+  await writeFile(filename(dir),serialize([meta(),started(),context(),record(),count()]));
+  const childMeta=event('session_meta',{id:CHILD,session_id:ROOT,parent_thread_id:ROOT,agent_nickname:'Kierkegaard',source:{subagent:{thread_spawn:{parent_thread_id:ROOT,agent_path:'/root/idle_five_minutes'}}}});
+  await writeFile(filename(dir,CHILD),serialize([childMeta,started('t1',1000),event('turn_context',{turn_id:'t1',model:'sol',effort:'low'}),record(CHILD,'t1',100,200),count(100,1000)]));
+  const view=await new RolloutReader(dir).conversation(ROOT);
+  assert.equal(view.agents.length,1);
+  assert.equal(view.agents[0].name,'Kierkegaard');
+  assert.equal(view.agents[0].role,'idle_five_minutes');
+  assert.equal(view.agents[0].nickname,'Kierkegaard');
+  assert.equal(view.agents[0].effort,'low');
 });
