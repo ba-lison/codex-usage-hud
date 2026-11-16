@@ -27,7 +27,7 @@ async function page(viewport) {
 try {
   const p = await page({ width: 1280, height: 900 });
   // Larguras, temas, cenários, subagentes aberto/fechado.
-  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 8; s++) for (const [open, comp] of [['crew', ''], ['', ''], ['crew', 'acc,ctx']]) {
+  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 9; s++) for (const [open, comp] of [['crew', ''], ['', ''], ['crew', 'acc,ctx']]) {
     await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced` + (comp ? `&compact=${comp}` : '')));
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
@@ -53,7 +53,7 @@ try {
   ok(!/turnHTML|mcpHTML|sessionsHTML|const MCP|const sessions|Sessões paralelas/.test(src), 'código e dados das seções removidas não estão no index.html');
   ok((await p.locator('#collapse, .compact').count()) === 0, 'sem versão compacta');
   const names = await p.locator('#scenario option').allTextContents();
-  ok(names.length === 8 && names.some((n) => n.includes('Subagentes')) && !names.some((n) => /paralelas|Recolhido/.test(n)), 'oito cenários, com "Subagentes"');
+  ok(names.length === 9 && names.some((n) => n.includes('Subagentes')) && names.some((n) => n.includes('Só janela semanal')) && !names.some((n) => /paralelas|Recolhido/.test(n)), 'nove cenários, com "Subagentes" e "Só janela semanal"');
   ok((await p.locator('.conv-h .conv-title').innerText()).length > 0 && (await p.locator('.conv-h .conv-meta').innerText()).includes('·'), 'cabeçalho com título, modelo/effort/projeto');
   ok((await p.locator('.activity .m-stage[data-state]').count()) === 1, 'atividade com mascote');
 
@@ -74,7 +74,7 @@ try {
   ok(k.ctx.compact === 'false', 'estado independente: Contexto continua aberto');
   ok(k.acc.rows === 2 && /5 h/.test(k.acc.text) && /38%/.test(k.acc.text) && /Semanal/.test(k.acc.text) && /62%/.test(k.acc.text) && !/Renova/.test(k.acc.text), 'Conta compacta: 5 h e Semanal com percentual, sem "Renova"');
   const rowsTxt = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((r) => [...r.children].map((c) => c.textContent.trim()).filter(Boolean).join(' ')));
-  ok(/^5 h 38% .*em 2 h 1\d min ?· ?14:08$/.test(rowsTxt[0]) && /^Semanal 62% .*em 4 d 21 h ?· ?09:00 - seg$/.test(rowsTxt[1]), `Conta compacta com tempo restante e horário: ${rowsTxt.join(' | ')}`);
+  ok(/^5 h 38% .*em 2 h 1\d min ?· ?14:08$/.test(rowsTxt[0]) && /^Semanal 62% .*em 4 d 21 h ?· ?09:00 - 23\/11$/.test(rowsTxt[1]), `Conta compacta com tempo restante e horário: ${rowsTxt.join(' | ')}`);
   ok(k.acc.mini.length === 2 && k.acc.mini.every((h) => h === 3), 'Conta compacta: mini-barras de 3 px');
   ok(k.acc.h < openH.acc * 0.55 && k.acc.h <= 89, `Conta compacta mais baixa, sem crescer (${openH.acc} → ${k.acc.h} px; antes 89 px)`);
   await p.click('[data-card="ctx"] .cbtn'); k = await cs();
@@ -105,6 +105,22 @@ try {
   ok(k.acc.compact === 'true' && k.ctx.compact === 'true' && k.acc.rows === 1 && /30 dias/.test(k.acc.text), 'estado mantido após troca de cenário (30 dias em uma linha)');
   const r30 = await p.evaluate(() => [...document.querySelector('.mini-row.acc').children].map((c) => c.textContent.trim()).filter(Boolean).join(' '));
   ok(/^30 dias 5% .*em 14 d 12 h ?· ?00:00 - 03\/12$/.test(r30), `30 dias no mesmo padrão: ${r30}`);
+  // Formato hora - data: hoje só a hora; outro dia "hh:mm - dd/mm"; nunca dia da semana nem "amanhã".
+  const fmt = await p.evaluate(() => { const T = (d, h, m) => new Date(2026, 10, d, h, m).getTime(); return [resetShort({ minutes: 300, resetsAt: T(18, 14, 8) }), resetShort({ minutes: 300, resetsAt: T(20, 14, 8) }), resetShort({ minutes: 300, resetsAt: T(19, 0, 30) }), resetShort({ minutes: 10080, resetsAt: T(19, 9, 0) }), resetShort({ minutes: 43200, resetsAt: new Date(2026, 11, 3, 0, 0).getTime() })]; });
+  ok(fmt.join('|') === '14:08|14:08 - 20/11|00:30 - 19/11|09:00 - 19/11|00:00 - 03/12', `formato hora - data: ${fmt.join(' | ')}`);
+  // Pior caso de largura em 319 px: "14:08 - 20/11" e "09:00 - 19/11" não cortam.
+  const worst = await p.evaluate(() => ['14:08 - 20/11', '09:00 - 19/11'].map((t) => { const el = document.querySelector('.mini-row.acc .at'), old = el.textContent; el.textContent = t; const okW = el.scrollWidth <= el.clientWidth + 0.5 && el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8; el.textContent = old; return okW; }));
+  ok(worst.every(Boolean) && (await p.evaluate(() => document.getElementById('side').getBoundingClientRect().width)) === 319, 'em 319 px cabem "14:08 - 20/11" e "09:00 - 19/11" sem corte');
+  // Sem janela de 5 h: uma linha só, alinhada, card menor.
+  const twoRowsH = await p.evaluate(() => { const s = document.getElementById('scenario'); s.value = '1'; s.dispatchEvent(new Event('change')); return Math.round(document.querySelector('[data-card="acc"]').getBoundingClientRect().height); });
+  const ref = await p.evaluate(() => { const r = document.querySelector('[data-card="acc"] .mini-row'), R = (sel) => r.querySelector(sel).getBoundingClientRect(); return { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').left }; });
+  for (const sc of ['9', '2']) {
+    await p.selectOption('#scenario', sc);
+    const one = await p.evaluate(() => { const card = document.querySelector('[data-card="acc"]'), rows = card.querySelectorAll('.mini-row'), r = rows[0], R = (sel) => r.querySelector(sel).getBoundingClientRect(), ctx = document.querySelector('[data-card="ctx"] .mini-row .track').getBoundingClientRect(); return { n: rows.length, h: Math.round(card.getBoundingClientRect().height), text: [...r.children].map((c) => c.textContent.trim()).filter(Boolean).join(' '), pos: { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').left }, ctxBar: ctx.left, cut: [...r.children].some((c) => c.scrollWidth > c.clientWidth + 0.5) }; });
+    const d = Math.max(...Object.keys(ref).map((k) => Math.abs(one.pos[k] - ref[k])), Math.abs(one.ctxBar - one.pos.bar));
+    ok(one.n === 1 && one.h < twoRowsH - 10 && d <= 1 && !one.cut, `sem 5 h (cenário ${sc}): uma linha "${one.text}", card ${twoRowsH} → ${one.h} px, colunas Δ ${d.toFixed(1)} px`);
+  }
+  await p.selectOption('#scenario', '2');
   ok((await p.evaluate(() => document.documentElement.dataset.overflow)) === 'false', 'compacto sem overflow');
   await p.selectOption('#scenario', '1');
   await p.click('[data-card="acc"] .cbtn'); await p.click('[data-card="ctx"] .cbtn'); k = await cs();
@@ -153,6 +169,9 @@ try {
   await shoot('?s=1&w=319&t=light&motion=reduced', 'painel-319-claro.png');
   await shoot('?s=1&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto.png');
   await shoot('?s=1&w=319&t=light&compact=acc,ctx&motion=reduced', 'painel-319-claro-compacto.png');
+  await shoot('?s=9&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto-so-semanal.png');
+  await shoot('?s=9&w=319&t=light&compact=acc,ctx&motion=reduced', 'painel-319-claro-compacto-so-semanal.png');
+  await shoot('?s=2&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto-30-dias.png');
   await shoot('?s=1&w=360&t=dark&motion=reduced', 'painel-360-escuro.png');
   await shoot('?s=1&w=420&t=dark&motion=reduced', 'painel-420-escuro.png');
   await shoot('?s=8&w=319&t=dark&motion=reduced', 'painel-319-subagentes.png');

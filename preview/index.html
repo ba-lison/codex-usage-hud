@@ -257,15 +257,11 @@ function resetText(t) {
   if (days < 7) return 'Renova ' + WEEK[d.getDay()] + ', ' + hm(t);
   return 'Renova ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm(t);
 }
-// Horário curto para a linha compacta, hora primeiro: semanal → '09:00 - seg';
-// mesmo dia → '14:08'; amanhã → '14:08 - amanhã'; outros → '00:00 - 03/12'.
-const WEEK3 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+// Horário curto para a linha compacta, hora primeiro: hoje → '14:08';
+// qualquer outro dia (5 h, semanal ou 30 dias) → '09:00 - 23/11'.
 function resetShort(w) {
   const t = w.resetsAt, d = new Date(t), n = new Date(now());
-  const days = Math.round((new Date(d.toDateString()) - new Date(n.toDateString())) / 864e5);
-  if (w.minutes === 10080) return hm(t) + ' - ' + WEEK3[d.getDay()];
-  if (days === 0) return hm(t);
-  if (days === 1) return hm(t) + ' - amanhã';
+  if (d.toDateString() === n.toDateString()) return hm(t);
   return hm(t) + ' - ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
 function countdown(t) {
@@ -306,6 +302,7 @@ const SCENARIOS = [
   { id: 6, name: 'Concluído', windows: [{ ...W5, used: 41 }, { ...WK, used: 63 }], ctx: [147250, LIMIT], act: 'done', turnN: 23, agents: [] },
   { id: 7, name: 'Interrompido', windows: [W5, WK], ctx: [209000, LIMIT], act: 'interrupted', turnN: 27, agents: [{ ...agentsBase[0], state: 'interrupted', t: 233, ended: true }] },
   { id: 8, name: 'Subagentes', conv: { title: 'Revisão em paralelo' }, windows: [W5, WK], ctx: [118000, LIMIT], act: 'agents', turnN: 9, agents: [0, 1, 2, 3] },
+  { id: 9, name: 'Só janela semanal (sem 5 h)', windows: [WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, agents: [0, 1] },
 ];
 
 // ── Estado da prévia ──
