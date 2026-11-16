@@ -1,99 +1,147 @@
 ok   cenário 1 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 1 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 319px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 319px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 319px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 1 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 360px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 360px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 360px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 1 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 1 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 2 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 2 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 3 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 3 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 4 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 4 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 5 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 5 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 6 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 6 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 7 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 7 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 420px · dark · subagentes abertos: sem overflow
 ok   cenário 8 · 420px · dark · subagentes fechados: sem overflow
+ok   cenário 8 · 420px · dark · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 1 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 319px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 319px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 319px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 1 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 360px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 360px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 360px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 1 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 1 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 1 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 2 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 2 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 2 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 3 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 3 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 3 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 4 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 4 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 4 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 5 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 5 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 5 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 6 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 6 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 6 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 7 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 7 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 7 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   cenário 8 · 420px · light · subagentes abertos: sem overflow
 ok   cenário 8 · 420px · light · subagentes fechados: sem overflow
+ok   cenário 8 · 420px · light · subagentes abertos · conta e contexto comprimidos: sem overflow
 ok   ordem "subagentes primeiro" · 319px · dark: sem overflow
 ok   ordem "subagentes primeiro" · 319px · light: sem overflow
 ok   cartões: Conta, Contexto, Subagentes
@@ -108,6 +156,21 @@ ok   chevron fecha Subagentes
 ok   chevron reabre Subagentes
 ok   acc: sempre visível, sem chevron
 ok   ctx: sempre visível, sem chevron
+ok   Conta e Contexto abertos por padrão
+ok   botões com title, aria-expanded e aria-controls
+ok   Conta comprimida pelo botão
+ok   estado independente: Contexto continua aberto
+ok   Conta compacta: 5 h e Semanal com percentual, sem "Renova"
+ok   Conta compacta: mini-barras de 3 px
+ok   Conta compacta mais baixa (203 → 89 px)
+ok   Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"
+ok   Contexto compacto mais baixo (130 → 65 px)
+ok   compacto mantém fundo, borda e raio do cartão
+ok   estado mantido após atualização
+ok   estado mantido após o ciclo real de 5 s
+ok   estado mantido após troca de cenário (30 dias em uma linha)
+ok   compacto sem overflow
+ok   expandir volta ao detalhe completo
 ok   ordem alternativa: subagentes primeiro
 ok   cenário 2: "Janela de 30 dias", sem semanal
 ok   troca de cenário sem recarregar

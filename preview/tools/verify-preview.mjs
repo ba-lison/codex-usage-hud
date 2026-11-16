@@ -27,11 +27,11 @@ async function page(viewport) {
 try {
   const p = await page({ width: 1280, height: 900 });
   // Larguras, temas, cenários, subagentes aberto/fechado.
-  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 8; s++) for (const open of ['crew', '']) {
-    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced`));
+  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 8; s++) for (const [open, comp] of [['crew', ''], ['', ''], ['crew', 'acc,ctx']]) {
+    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced` + (comp ? `&compact=${comp}` : '')));
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
-    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}: sem overflow`);
+    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}: sem overflow`);
   }
   for (const t of ['dark', 'light']) {
     await p.goto(url('index.html', `?s=8&w=319&t=${t}&order=agy&motion=reduced`));
@@ -59,6 +59,33 @@ try {
   await p.click('[data-toggle="crew"]'); c = await crew(); ok(c.exp === 'false' && !c.vis, 'chevron fecha Subagentes');
   await p.click('[data-toggle="crew"]'); c = await crew(); ok(c.exp === 'true' && c.vis, 'chevron reabre Subagentes');
   for (const id of ['acc', 'ctx']) ok((await p.locator(`[data-card="${id}"] button.card-h`).count()) === 0 && (await p.locator(`[data-card="${id}"] .card-b`).isVisible()), `${id}: sempre visível, sem chevron`);
+  // Comprimir/expandir Conta e Contexto: botões independentes, padrão aberto.
+  const cs = () => p.evaluate(() => Object.fromEntries(['acc', 'ctx'].map((id) => { const card = document.querySelector(`[data-card="${id}"]`), b = card.querySelector('.cbtn'); return [id, { compact: card.dataset.compact, exp: b.getAttribute('aria-expanded'), ctl: b.getAttribute('aria-controls'), title: b.title, h: Math.round(card.getBoundingClientRect().height), text: card.innerText, rows: card.querySelectorAll('.mini-row').length, mini: [...card.querySelectorAll('.track.mini')].map((t) => Math.round(t.getBoundingClientRect().height)) }]; })));
+  let k = await cs();
+  const openH = { acc: k.acc.h, ctx: k.ctx.h };
+  ok(k.acc.compact === 'false' && k.ctx.compact === 'false' && k.acc.exp === 'true' && k.ctx.exp === 'true', 'Conta e Contexto abertos por padrão');
+  ok(k.acc.title === 'Comprimir conta' && k.ctx.title === 'Comprimir contexto' && k.acc.ctl === 'b-acc' && k.ctx.ctl === 'b-ctx', 'botões com title, aria-expanded e aria-controls');
+  await p.click('[data-card="acc"] .cbtn'); k = await cs();
+  ok(k.acc.compact === 'true' && k.acc.exp === 'false' && k.acc.title === 'Expandir conta', 'Conta comprimida pelo botão');
+  ok(k.ctx.compact === 'false', 'estado independente: Contexto continua aberto');
+  ok(k.acc.rows === 2 && /5 h/.test(k.acc.text) && /38%/.test(k.acc.text) && /Semanal/.test(k.acc.text) && /62%/.test(k.acc.text) && !/Renova/.test(k.acc.text), 'Conta compacta: 5 h e Semanal com percentual, sem "Renova"');
+  ok(k.acc.mini.length === 2 && k.acc.mini.every((h) => h === 3), 'Conta compacta: mini-barras de 3 px');
+  ok(k.acc.h < openH.acc * 0.55, `Conta compacta mais baixa (${openH.acc} → ${k.acc.h} px)`);
+  await p.click('[data-card="ctx"] .cbtn'); k = await cs();
+  ok(k.ctx.compact === 'true' && k.ctx.title === 'Expandir contexto' && k.ctx.rows === 1 && /18%/.test(k.ctx.text) && /86k \/ 475k/.test(k.ctx.text) && !/livres/.test(k.ctx.text), 'Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"');
+  ok(k.ctx.mini.length === 1 && k.ctx.mini[0] === 3 && k.ctx.h < openH.ctx * 0.7, `Contexto compacto mais baixo (${openH.ctx} → ${k.ctx.h} px)`);
+  const look = await p.evaluate(() => { const a = getComputedStyle(document.querySelector('[data-card="acc"]')), b = getComputedStyle(document.querySelector('[data-card="crew"]')); return a.backgroundColor === b.backgroundColor && a.borderTopWidth === b.borderTopWidth && a.borderRadius === b.borderRadius; });
+  ok(look, 'compacto mantém fundo, borda e raio do cartão');
+  await p.evaluate(() => window.__previewRefresh()); k = await cs();
+  ok(k.acc.compact === 'true' && k.ctx.compact === 'true', 'estado mantido após atualização');
+  await p.waitForFunction(() => Number(document.documentElement.dataset.updates || 0) >= 2, null, { timeout: 7000 }); k = await cs();
+  ok(k.acc.compact === 'true' && k.ctx.compact === 'true', 'estado mantido após o ciclo real de 5 s');
+  await p.selectOption('#scenario', '2'); k = await cs();
+  ok(k.acc.compact === 'true' && k.ctx.compact === 'true' && k.acc.rows === 1 && /30 dias/.test(k.acc.text), 'estado mantido após troca de cenário (30 dias em uma linha)');
+  ok((await p.evaluate(() => document.documentElement.dataset.overflow)) === 'false', 'compacto sem overflow');
+  await p.selectOption('#scenario', '1');
+  await p.click('[data-card="acc"] .cbtn'); await p.click('[data-card="ctx"] .cbtn'); k = await cs();
+  ok(k.acc.compact === 'false' && k.ctx.compact === 'false' && /Renova/.test(k.acc.text) && /livres/.test(k.ctx.text) && Math.abs(k.acc.h - openH.acc) <= 1, 'expandir volta ao detalhe completo');
   await p.click('#orders [data-o=agy]'); ok((await order()) === 'crew,acc,ctx', 'ordem alternativa: subagentes primeiro'); await p.click('#orders [data-o=conta]');
 
   // Dados e cenários.
@@ -101,6 +128,8 @@ try {
   const shoot = async (q, name) => { await p.goto(url('index.html', q)); await p.addStyleTag({ content: '.bar{position:static}' }); await p.waitForTimeout(250); await p.locator('#side').screenshot({ path: path.join(shots, name) }); };
   await shoot('?s=1&w=319&t=dark&motion=reduced', 'painel-319-escuro.png');
   await shoot('?s=1&w=319&t=light&motion=reduced', 'painel-319-claro.png');
+  await shoot('?s=1&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto.png');
+  await shoot('?s=1&w=319&t=light&compact=acc,ctx&motion=reduced', 'painel-319-claro-compacto.png');
   await shoot('?s=1&w=360&t=dark&motion=reduced', 'painel-360-escuro.png');
   await shoot('?s=1&w=420&t=dark&motion=reduced', 'painel-420-escuro.png');
   await shoot('?s=8&w=319&t=dark&motion=reduced', 'painel-319-subagentes.png');

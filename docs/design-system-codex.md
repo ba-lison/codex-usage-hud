@@ -103,6 +103,7 @@ Casca do app, para referência (não usada como fallback):
 | Botão (ícone) | 28×28, raio `md`, fundo transparente, hover `--cp-hover` |
 | Seletor segmentado | fundo `--cp-track`, item ativo `--cp-bg` + `shadow-sm` + hairline |
 | Aviso | linha com ícone 14px; `warning`/`danger` com fundo 10%; nota discreta sem fundo em `--cp-text-3` |
+| Comprimir Conta/Contexto | botão de 26 px com chevron no cabeçalho (`aria-expanded`, `aria-controls`, title "Comprimir/Expandir conta|contexto"); estado por cartão, padrão aberto, guardado em variável e mantido na atualização de 5 s. Compacto: cabeçalho 36 px e linhas `rótulo · barra 3 px · %` (Conta) ou `rótulo · % · barra · usado/limite` (Contexto); mesmo fundo e borda |
 | Sem versão compacta | o painel é sempre completo. Um resumo só faria sentido acima da barra de contexto, o que o Codex não permite |
 | Controle indisponível | botão tracejado, `disabled`, cursor `not-allowed`, com texto "indisponível no plugin"; só existe na prévia |
 
