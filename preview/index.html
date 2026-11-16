@@ -81,8 +81,9 @@ button.card-h:hover{background:var(--cp-hover)}
 .mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
 /* Compacto alinhado: uma grade por cartão (width 100%), colunas iguais em Conta e Contexto.
    label 52 · % 30 (à direita) · barra minmax(36px, 1fr), com 4 px de folga antes · divisor 4+1+4
-   · contagem 64 · ponto 8 · horário 60 (largura do maior horário, "09:00 - 23/11"; à direita, colado no ponto
-   e terminando na borda do card). 60 px fixos nas duas grades para Conta e Contexto terem as mesmas colunas.
+   · contagem 64 · ponto 8 · horário 60 (largura do maior horário, "09:00 - 23/11"; alinhado à ESQUERDA, logo
+   depois do ponto: "14:08" e "09:00 - 23/11" começam no mesmo x). Os tokens do Contexto usam a mesma coluna,
+   também à esquerda. 60 px fixos nas duas grades para Conta e Contexto terem as mesmas colunas.
    A barra absorve a sobra; em 319 px a coluna dela fica com 37 px. */
 .mini-grid{display:grid;width:100%;grid-template-columns:52px 30px minmax(36px,1fr) 9px 64px 8px 60px;column-gap:0;row-gap:6px;align-items:center;min-width:0}
 .mini-grid .mini-row{display:contents}
@@ -92,10 +93,10 @@ button.card-h:hover{background:var(--cp-hover)}
 .mini-grid .vdiv{justify-self:center;width:1px;height:12px;background:var(--cp-border)}
 .mini-grid .cd,.mini-grid .at{font-size:10px;color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .mini-grid .cd{justify-self:start;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mini-grid .at{justify-self:end;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-grid .at{justify-self:start;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mini-grid .sep{justify-self:center;font-size:10px;color:var(--cp-text-3)}
 .mini-grid .none{grid-column:4 / -1;font-size:10px;color:var(--cp-text-3);justify-self:end}
-.mini-grid .tok{grid-column:4 / -1;justify-self:end;font-size:11px;color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-grid .tok{grid-column:7 / 8;justify-self:start;text-align:left;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .track.mini{height:3px}
 .card-b > * + *{margin-top:10px}
 .card[data-open=true] > button.card-h{border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -240,6 +241,8 @@ const atDec = (d, h, m) => new Date(2026, 11, d, h, m).getTime();
 const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const ok = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const tk = (v) => !ok(v) ? '—' : v >= 1000 ? nf.format(v / 1000) + 'k' : String(v);
+// Compacto: milhares inteiros (147k), para os tokens caberem na coluna de 60 px.
+const tkr = (v) => !ok(v) ? '—' : v >= 1000 ? Math.round(v / 1000) + 'k' : String(v);
 const pct = (v) => !ok(v) ? '—' : Math.round(v) + '%';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const WEEK = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -404,7 +407,7 @@ function contextHTML(s) {
   const warn = msg ? (msg[0] === 'note' ? `<div class="alert note">${ICON.info}<p>${msg[2]}</p></div>` : `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b>${msg[2]}</p></div>`) : '';
   const missing = p === null ? `<div class="alert note">${ICON.info}<p>O Codex não enviou telemetria desta conversa. A conta continua sendo lida.</p></div>` : '';
   if (ui.compact.ctx) return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
-    <div class="mini-grid"><div class="mini-row ctx"><span class="lbl">Ocupado</span><span class="val">${pct(p)}</span>${trackHTML(p, { label: 'Ocupação do contexto', thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="tok">${tk(used)} / ${tk(lim)}</span></div></div>
+    <div class="mini-grid"><div class="mini-row ctx"><span class="lbl">Ocupado</span><span class="val">${pct(p)}</span>${trackHTML(p, { label: 'Ocupação do contexto', thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="tok" title="${tk(used)} / ${tk(lim)} tokens">${tkr(used)} / ${tkr(lim)}</span></div></div>
     ${msg && msg[0] === 'warning' ? `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b></p></div>` : ''}`, { compactable: 'contexto' });
   return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
     <div class="ctx-top"><span class="big">${pct(p)}</span><span class="ctx-tokens"><b class="num">${tk(used)}</b> / <span class="num">${tk(lim)}</span> tokens</span></div>
