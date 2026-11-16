@@ -65,8 +65,15 @@
     if(initializePromise)return initializePromise;
     initializePromise=(async()=>{
       globalKeys=Object.keys(window.openai??{}).slice(0,80).map(key=>key.slice(0,100));
-      if(window.parent===window)throw new Error('Abra a aba Uso restante pelo plugin no Codex.');
-      bridge=typeof window.openai?.callTool==='function'?'openai':'mcp-apps';updateDiagnostics();
+      if(window.parent===window)throw new Error('Abra o painel pela lateral do Codex.');
+      // The direct host bridge exposes callTool and does not answer the MCP Apps
+      // ui/initialize request. Requiring it there would block every read.
+      if(typeof window.openai?.callTool==='function'){
+        bridge='openai';updateDiagnostics();
+        if(window.openai.hostContext&&typeof window.openai.hostContext==='object')syncHostContext(window.openai.hostContext);
+        return;
+      }
+      bridge='mcp-apps';updateDiagnostics();
       const result=await rpc('ui/initialize',{appInfo:{name:'usage-panel',version:VERSION},appCapabilities:{},protocolVersion:'2026-01-26'});
       syncHostContext(result?.hostContext);notify('ui/notifications/initialized',{});
     })().catch(error=>{initializePromise=null;throw error;});
@@ -221,7 +228,9 @@
   };
   const onGlobals=event=>{
     const globals=event.detail?.globals;if(!globals||typeof globals!=='object')return;
-    globalKeys=[...new Set([...globalKeys,...Object.keys(globals)])].slice(0,80);applyTheme();updateDiagnostics();
+    globalKeys=[...new Set([...globalKeys,...Object.keys(globals)])].slice(0,80);
+    if(globals.hostContext&&typeof globals.hostContext==='object')syncHostContext(globals.hostContext);
+    applyTheme();updateDiagnostics();
     if(globals.toolOutput)accept(globals.toolOutput);
   };
   const onVisibility=()=>{clearTimeout(pollTimer);clearTimeout(animationTimer);clearTimeout(clockTimer);$('panel').dataset.paused=String(isHidden());if(!isHidden()&&!disposed){animate();tickClock();update();}};
