@@ -33,7 +33,7 @@ try {
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
     ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}: sem overflow`);
     if (comp) {
-      const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const w = row.querySelector('.when'), lines = new Set([...row.children].map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))); return { cut: w.scrollWidth > w.clientWidth + 0.5, h: Math.round(row.getBoundingClientRect().height), oneLine: [...lines].every((y, _, a) => Math.abs(y - a[0]) <= 2) }; }));
+      const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const kids = [...row.children], rect = (c) => c.getBoundingClientRect(), mids = kids.map((c) => rect(c).top + rect(c).height / 2), top = Math.min(...kids.map((c) => rect(c).top)), bot = Math.max(...kids.map((c) => rect(c).bottom)); return { cut: kids.some((c) => c.scrollWidth > c.clientWidth + 0.5), h: Math.round(bot - top), oneLine: mids.every((y) => Math.abs(y - mids[0]) <= 2) }; }));
       ok(r.every((x) => !x.cut && x.oneLine && x.h <= 18), `cenário ${s} · ${w}px · ${t}: Conta compacta em uma linha, sem cortar "em … · hora"`);
     }
   }
@@ -73,13 +73,26 @@ try {
   ok(k.acc.compact === 'true' && k.acc.exp === 'false' && k.acc.title === 'Expandir conta', 'Conta comprimida pelo botão');
   ok(k.ctx.compact === 'false', 'estado independente: Contexto continua aberto');
   ok(k.acc.rows === 2 && /5 h/.test(k.acc.text) && /38%/.test(k.acc.text) && /Semanal/.test(k.acc.text) && /62%/.test(k.acc.text) && !/Renova/.test(k.acc.text), 'Conta compacta: 5 h e Semanal com percentual, sem "Renova"');
-  const rowsTxt = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
-  ok(/^5 h 38% .*em 2 h 1\d min ?· ?14:08$/.test(rowsTxt[0]) && /^Semanal 62% .*em 4 d 21 h ?· ?seg 09:00$/.test(rowsTxt[1]), `Conta compacta com tempo restante e horário: ${rowsTxt.join(' | ')}`);
-  const geo = await p.evaluate(() => { const r = document.querySelector('.mini-row.acc'); return { bar: Math.round(r.querySelector('.track').getBoundingClientRect().width), barH: Math.round(r.querySelector('.track').getBoundingClientRect().height), div: Math.round(r.querySelector('.vdiv').getBoundingClientRect().width), dot: r.querySelector('.when i').textContent, fs: parseFloat(getComputedStyle(r.querySelector('.when')).fontSize) }; });
-  ok(geo.bar >= 40 && geo.bar <= 56 && geo.barH === 3 && geo.div === 1 && geo.dot === '·' && geo.fs >= 10 && geo.fs <= 11, `barra curta ${geo.bar} px, divisor de ${geo.div} px, ponto separador, texto ${geo.fs} px`);
+  const rowsTxt = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((r) => [...r.children].map((c) => c.textContent.trim()).filter(Boolean).join(' ')));
+  ok(/^5 h 38% .*em 2 h 1\d min ?· ?14:08$/.test(rowsTxt[0]) && /^Semanal 62% .*em 4 d 21 h ?· ?09:00 - seg$/.test(rowsTxt[1]), `Conta compacta com tempo restante e horário: ${rowsTxt.join(' | ')}`);
   ok(k.acc.mini.length === 2 && k.acc.mini.every((h) => h === 3), 'Conta compacta: mini-barras de 3 px');
   ok(k.acc.h < openH.acc * 0.55 && k.acc.h <= 89, `Conta compacta mais baixa, sem crescer (${openH.acc} → ${k.acc.h} px; antes 89 px)`);
   await p.click('[data-card="ctx"] .cbtn'); k = await cs();
+  // Alinhamento: mesmas colunas nas duas linhas e no Contexto.
+  const geo = await p.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-card="acc"] .mini-row')], R = (row, sel) => row.querySelector(sel).getBoundingClientRect();
+    const cols = { label: (r) => R(r, '.lbl').left, pct: (r) => R(r, '.val').right, bar: (r) => R(r, '.track').left, divider: (r) => R(r, '.vdiv').left, contagem: (r) => R(r, '.cd').left, ponto: (r) => R(r, '.sep').left, horario: (r) => R(r, '.at').left };
+    const delta = Object.fromEntries(Object.entries(cols).map(([k, f]) => [k, Math.abs(f(rows[0]) - f(rows[1]))]));
+    const ctx = document.querySelector('[data-card="ctx"] .mini-row'), a = rows[0];
+    const ctxDelta = { label: Math.abs(R(ctx, '.lbl').left - R(a, '.lbl').left), pct: Math.abs(R(ctx, '.val').right - R(a, '.val').right), barra: Math.abs(R(ctx, '.track').left - R(a, '.track').left), larguraBarra: Math.abs(R(ctx, '.track').width - R(a, '.track').width) };
+    const t = R(a, '.track'), v = R(a, '.vdiv'), c = R(a, '.cd');
+    const tab = ['.val', '.at', '.cd'].every((sel) => getComputedStyle(a.querySelector(sel)).fontVariantNumeric.includes('tabular-nums')) && getComputedStyle(ctx.querySelector('.val')).fontVariantNumeric.includes('tabular-nums');
+    return { delta, ctxDelta, bar: Math.round(t.width), barH: Math.round(t.height), div: Math.round(v.width), padL: Math.round(v.left - t.right), padR: Math.round(c.left >= v.right ? 8 : -1), labelW: Math.round(R(a, '.lbl').width), dot: a.querySelector('.sep').textContent, fs: parseFloat(getComputedStyle(a.querySelector('.cd')).fontSize), tab };
+  });
+  ok(Object.values(geo.delta).every((d) => d <= 1), 'Conta compacta: colunas alinhadas nas duas linhas (Δ ≤ 1 px) — ' + Object.entries(geo.delta).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
+  ok(Object.values(geo.ctxDelta).every((d) => d <= 1), 'Contexto compacto alinhado com a Conta (rótulo, %, barra) — ' + Object.entries(geo.ctxDelta).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
+  ok(geo.tab, 'tabular-nums no percentual, na contagem e no horário');
+  ok(geo.bar >= 36 && geo.bar <= 40 && geo.barH === 3 && geo.div === 1 && geo.padL === 4 && geo.dot === '·' && geo.fs >= 10 && geo.fs <= 11 && geo.labelW === 52, `barra ${geo.bar} px, divisor de ${geo.div} px com ${geo.padL} px antes, rótulo ${geo.labelW} px, ponto separador, texto ${geo.fs} px`);
   ok(k.ctx.compact === 'true' && k.ctx.title === 'Expandir contexto' && k.ctx.rows === 1 && /18%/.test(k.ctx.text) && /86k \/ 475k/.test(k.ctx.text) && !/livres/.test(k.ctx.text), 'Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"');
   ok(k.ctx.mini.length === 1 && k.ctx.mini[0] === 3 && k.ctx.h < openH.ctx * 0.7, `Contexto compacto mais baixo (${openH.ctx} → ${k.ctx.h} px)`);
   const look = await p.evaluate(() => { const a = getComputedStyle(document.querySelector('[data-card="acc"]')), b = getComputedStyle(document.querySelector('[data-card="crew"]')); return a.backgroundColor === b.backgroundColor && a.borderTopWidth === b.borderTopWidth && a.borderRadius === b.borderRadius; });
@@ -90,8 +103,8 @@ try {
   ok(k.acc.compact === 'true' && k.ctx.compact === 'true', 'estado mantido após o ciclo real de 5 s');
   await p.selectOption('#scenario', '2'); k = await cs();
   ok(k.acc.compact === 'true' && k.ctx.compact === 'true' && k.acc.rows === 1 && /30 dias/.test(k.acc.text), 'estado mantido após troca de cenário (30 dias em uma linha)');
-  const r30 = await p.evaluate(() => document.querySelector('.mini-row.acc').innerText.replace(/\s+/g, ' ').trim());
-  ok(/^30 dias 5% .*em 14 d 12 h ?· ?03\/12 00:00$/.test(r30), `30 dias no mesmo padrão: ${r30}`);
+  const r30 = await p.evaluate(() => [...document.querySelector('.mini-row.acc').children].map((c) => c.textContent.trim()).filter(Boolean).join(' '));
+  ok(/^30 dias 5% .*em 14 d 12 h ?· ?00:00 - 03\/12$/.test(r30), `30 dias no mesmo padrão: ${r30}`);
   ok((await p.evaluate(() => document.documentElement.dataset.overflow)) === 'false', 'compacto sem overflow');
   await p.selectOption('#scenario', '1');
   await p.click('[data-card="acc"] .cbtn'); await p.click('[data-card="ctx"] .cbtn'); k = await cs();
