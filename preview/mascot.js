@@ -113,6 +113,44 @@
   }
 
   // ── Rig: base frontal e simétrica, separada em camadas ───────
+  // Cabeça de nuvem: a redução 4× apaga os lóbulos do original, então a silhueta é
+  // desenhada por círculos, simétrica: 3 lóbulos de cada lado, 3 no topo, base arredondada,
+  // mais larga que alta (40×31). Sombra por lóbulo (topo claro, baixo escuro) e tela grande.
+  const HEAD_W = 40, HEAD_H = 31, HEAD_DX = -2; // cabeça 4 px mais larga que o corpo (36)
+  function cloudHead() {
+    // Lóbulos distribuídos sobre uma elipse (contorno arredondado, não retangular):
+    // topo, dois de cada lado e base mais achatada. Ângulos em graus (0 = direita, 90 = topo).
+    const CX = HEAD_W / 2, CY = 15.4, A = 14.6, B = 10.2;
+    const ring = [[90, 5.6], [52, 5.6], [16, 5.0], [-20, 5.0], [-56, 4.8], [-90, 4.6]];
+    const lobes = ring.flatMap(([deg, r]) => { const t = deg * Math.PI / 180, x = A * Math.cos(t), y = CY - B * Math.sin(t); return x === 0 || Math.abs(x) < 1e-9 ? [[CX, y, r]] : [[CX + x, y, r], [CX - x, y, r]]; });
+    const inEllipse = (px, py) => ((px - CX) / (A - 0.6)) ** 2 + ((py - CY) / (B - 0.4)) ** 2 <= 1;
+    const g = grid(HEAD_W, HEAD_H);
+    for (let y = 0; y < HEAD_H; y++) for (let x = 0; x < HEAD_W; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      // lóbulo em que o pixel está mais fundo (ou o miolo)
+      let best = null, depth = -Infinity;
+      for (const [cx, cy, r] of lobes) { const d = r - Math.hypot(px - cx, py - cy); if (d >= 0 && d > depth) { depth = d; best = [cx, cy, r]; } }
+      const inCore = inEllipse(px, py);
+      if (!best && !inCore) continue;
+      // miolo liso (claro em cima, médio embaixo); só a borda de baixo de cada lóbulo escurece
+      let c = py < HEAD_H * 0.58 ? 's' : 'b';
+      if (best && !inCore && depth < 1.6 && (py - best[1]) / best[2] > 0.45) c = c === 's' ? 'b' : 'd';
+      if (py > HEAD_H - 3.5) c = 'd';
+      put(g, x, y, c);
+    }
+    outline(g);
+    // Tela grande e arredondada (22×14, cantos de raio 3), contorno escuro.
+    const S = { x0: 9, x1: 30, y0: 10, y1: 23 }, cut = [3, 1, 1];
+    for (let y = S.y0; y <= S.y1; y++) {
+      const k = Math.min(y - S.y0, S.y1 - y), inset = k < cut.length ? cut[k] : 0;
+      for (let x = S.x0 + inset; x <= S.x1 - inset; x++) {
+        const edge = y === S.y0 || y === S.y1 || x === S.x0 + inset || x === S.x1 - inset;
+        put(g, x, y, edge ? 'k' : 'n');
+      }
+    }
+    for (let x = S.x0 + 3; x <= S.x1 - 3; x++) put(g, x, S.y1 + 1, 'd'); // sombra sob a tela
+    return { g, screen: { x0: S.x0 + 1, x1: S.x1 - 1, y0: S.y0 + 1, y1: S.y1 - 1 } };
+  }
   const BASE_ROWS = STAND.map((r) => { const R = r.slice(r.length / 2); return [...R].reverse().join('') + R; });
   const BW = BASE_ROWS[0].length, BH = BASE_ROWS.length; // 36×43
   const ROW = { torso: 29, legs: 39 }, COL = { armL: 10, armR: 26 };
@@ -135,13 +173,13 @@
     // Peito: limpa e redesenha o ">-" do original, centrado.
     for (let y = 31; y <= 35; y++) for (let x = COL.armL + 1; x < COL.armR - 1; x++) if ('cs'.includes(at(base, x, y))) put(base, x, y, 'b');
     stamp(base, ['c.....', '.c.ccc', 'c.....'], 15, 32);
-    const head = outline(crop(base, 0, 0, BW, ROW.torso));
+    const cloud = cloudHead(), head = cloud.g;
     const torso = outline(crop(base, COL.armL, ROW.torso, COL.armR - COL.armL, ROW.legs - ROW.torso));
     const armL = outline(crop(base, 0, ROW.torso, COL.armL, ROW.legs - ROW.torso));
     const armR = outline(crop(base, COL.armR, ROW.torso, BW - COL.armR, ROW.legs - ROW.torso));
     const legs = crop(base, 0, ROW.legs, BW, BH - ROW.legs);
-    const top = bbox(crop(head, 0, 0, BW, 3));
-    return { head, torso, armL, armR, armLUp: flipV(armL), armRUp: flipV(armR), armLOut: outline(rot(bboxCrop(armL), false)), armROut: outline(rot(bboxCrop(armR), true)), legs, screen, headTopCx: (top.x0 + top.x1) / 2 };
+    const top = bbox(crop(head, 0, 0, HEAD_W, 3));
+    return { head, torso, armL, armR, armLUp: flipV(armL), armRUp: flipV(armR), armLOut: outline(rot(bboxCrop(armL), false)), armROut: outline(rot(bboxCrop(armR), true)), legs, screen: cloud.screen, headTopCx: HEAD_DX + (top.x0 + top.x1) / 2 };
   })();
   // Mão: ponto mais baixo do braço (ou mais alto, se erguido), em coordenadas do braço.
   const hand = (arm, up) => { const b = bbox(arm), y = up ? b.y0 : b.y1, xs = []; for (let x = 0; x < arm.w; x++) if (at(arm, x, y)) xs.push(x); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y }; };
@@ -362,17 +400,21 @@
   const SPARK_S = epx(fromRows(['.g.', 'gwg', '.g.']));
   const SPARK_L = epx(fromRows(['..g..', '..g..', 'ggwgg', '..g..', '..g..']));
   const PLUG = epx(fromRows(['kkkk.', 'kbbkk', 'kbbks', 'kbbk.', 'kbbks', 'kbbkk', 'kkkk.']));
-  const MINI = (() => { // o corpo frontal reduzido 3×, por maioria
-    const src = fromRows(BASE_ROWS), w = Math.ceil(BW / 3), h = Math.ceil(BH / 3), m = grid(w, h);
+  let MINI_CACHE = null;
+  function mini() { // o personagem montado (sem coroa) reduzido 3×, por maioria
+    if (MINI_CACHE) return MINI_CACHE;
+    const full = grid(W, H); full.a = compose('idle', 0, { crown: false, base: true }).g.a;
+    const b = bbox(full), src = crop(full, b.x0, b.y0, b.w, b.h), w = Math.ceil(b.w / 3), h = Math.ceil(b.h / 3), m = grid(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const votes = {};
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const c = at(src, x * 3 + i, y * 3 + j) || '.'; votes[c] = (votes[c] || 0) + 1; }
       const [c] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
       if (c !== '.' && (votes['.'] || 0) < 5) put(m, x, y, c);
     }
-    outline(m); put(m, 4, 5, 'c'); put(m, 7, 6, 'c'); put(m, 8, 6, 'c');
-    return m;
-  })();
+    outline(m);
+    const mx = Math.floor(w / 2); put(m, mx - 2, 5, 'c'); put(m, mx + 1, 6, 'c'); put(m, mx + 2, 6, 'c');
+    return (MINI_CACHE = m);
+  }
   const PAGE = fromRows(['kkkkkkkkkkkkkk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kkkkkkkkkkkkkk']);
 
   // ── Estados ──────────────────────────────────────────────────
@@ -451,8 +493,8 @@
     const behind = (a) => a && a.up === false && (a === aL ? Q.L : Q.R) === 'down';
     if (behind(aL)) blit(g, aL.g, ox + aL.x, oy + aL.y);
     if (behind(aR)) blit(g, aR.g, ox + aR.x, oy + aR.y);
-    blit(g, RIG.head, hx, oy);
-    const F = { x: hx + Math.round((RIG.screen.x0 + RIG.screen.x1) / 2) - 6, y: oy + Math.round((RIG.screen.y0 + RIG.screen.y1) / 2) - 3 };
+    blit(g, RIG.head, hx + HEAD_DX, oy);
+    const F = { x: hx + HEAD_DX + Math.round((RIG.screen.x0 + RIG.screen.x1 + 1) / 2) - 7, y: oy + Math.round((RIG.screen.y0 + RIG.screen.y1) / 2) - 3 };
     if (!opts.base) face(g, st.key, f, F, Q.blink);
     const headCx = hx + RIG.headTopCx;
     const prop = !opts.base && !opts.noProp;
@@ -506,8 +548,9 @@
         break;
       }
       case 'agents': {
-        blit(g, MINI, 41, H - MINI.h - (f % 2 === 0 ? 0 : 1));
-        blit(g, MINI, 52, H - MINI.h - (f % 2 === 0 ? 1 : 0));
+        const M1 = mini();
+        blit(g, M1, 41, H - M1.h - (f % 2 === 0 ? 0 : 1));
+        blit(g, M1, 52, H - M1.h - (f % 2 === 0 ? 1 : 0));
         break;
       }
       case 'interrupted': {

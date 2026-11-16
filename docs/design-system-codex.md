@@ -108,7 +108,9 @@ Casca do app, para referência (não usada como fallback):
 
 ## Mascote
 
-É o personagem do Codex, de frente e simétrico: cabeça de nuvem azul, tela grande com `>_`, braços e pernas pequenos, `>-` no peito. A silhueta vem da célula (0,0) do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208), reduzida 4× por média de área e quantizada por `preview/tools/derive-from-original.mjs`. Em `preview/mascot.js` a metade direita é espelhada, para tirar a leve rotação da célula; o contorno é uniformizado e a tela é limpa para o rosto ser redesenhado.
+É o personagem do Codex, de frente e simétrico: cabeça de nuvem azul, tela grande com `>_`, braços e pernas pequenos, `>-` no peito. A silhueta vem da célula (0,0) do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208), reduzida 4× por média de área e quantizada por `preview/tools/derive-from-original.mjs`. Em `preview/mascot.js` a metade direita é espelhada, para tirar a leve rotação da célula. O tronco, os braços e as pernas vêm dessa base.
+
+**Cabeça de nuvem:** a redução 4× apagava os lóbulos do original e deixava a cabeça com cara de retângulo arredondado. Por isso a cabeça é desenhada por círculos: lóbulos distribuídos sobre uma elipse (topo, dois de cada lado e base mais achatada), com entalhes de cerca de 2 px, simétrica e mais larga que alta (40×31, contra 36 px de corpo). O miolo é liso (claro em cima, médio embaixo) e só a borda de baixo de cada lóbulo escurece. A tela é grande e arredondada (22×14, cantos de raio 3). A âncora da coroa é recalculada a partir do topo da nova cabeça; a grade continua 64×56.
 
 **Rig em camadas** (substitui a pose estática com acessório flutuando):
 
