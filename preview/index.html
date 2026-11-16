@@ -70,6 +70,20 @@ button.card-h:hover{background:var(--cp-hover)}
 .card-h .chev{width:16px;height:16px;flex:0 0 auto;color:var(--cp-text-3);transition:transform .16s ease}
 .card-h[aria-expanded=false] .chev{transform:rotate(-90deg)}
 .card-b{padding:2px 12px 12px;min-width:0}
+/* comprimir/expandir Conta e Contexto */
+.cbtn{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:-6px;flex:0 0 auto;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
+.cbtn:hover{background:var(--cp-hover);color:var(--cp-text)}
+.cbtn svg{width:16px;height:16px;transition:transform .16s ease}
+.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.card[data-compact=true] > .card-h{min-height:36px}
+.card[data-compact=true] > .card-b{padding:0 12px 10px}
+.card[data-compact=true] > .card-b > * + *{margin-top:6px}
+.mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
+.mini-row.ctx{grid-template-columns:52px 34px minmax(0,1fr) auto}
+.mini-row .lbl{color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-row .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-row .tok{color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track.mini{height:3px}
 .card-b > * + *{margin-top:10px}
 .card[data-open=true] > button.card-h{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .divider{height:1px;background:var(--cp-border-light);border:0;margin:12px 0}
@@ -283,6 +297,9 @@ const ui = {
   stop: params.get('stop') === '1',
   // Único cartão colapsável: Subagentes (aberto por padrão). Conta e Contexto ficam sempre visíveis.
   open: { crew: openParam === null ? true : openParam.split(',').includes('crew') },
+  // Conta e Contexto: comprimir/expandir independentes; padrão aberto. Variável de página:
+  // sobrevive à atualização de 5 s e à troca de cenário.
+  compact: Object.fromEntries(['acc', 'ctx'].map((k) => [k, (params.get('compact') || '').split(',').includes(k)])),
 };
 const mascots = [];
 let lastAct = null;
@@ -308,10 +325,14 @@ function trackHTML(v, { label, sevKey, thin, ticks } = {}) {
 }
 
 // Cartão: fixo (sempre visível) ou colapsável (botão com chevron).
-function card(id, icon, title, meta, body, { collapsible = false, extraHead = '' } = {}) {
-  if (!collapsible) return `<section class="card" data-card="${id}" aria-labelledby="h-${id}">
-    <div class="card-h">${icon}<h3 id="h-${id}">${title}</h3>${extraHead}<span class="meta">${meta}</span></div>
-    <div class="card-b">${body}</div></section>`;
+function card(id, icon, title, meta, body, { collapsible = false, extraHead = '', compactable = '' } = {}) {
+  if (!collapsible) {
+    const c = !!ui.compact[id];
+    const btn = compactable ? `<button type="button" class="cbtn" data-compact="${id}" aria-expanded="${!c}" aria-controls="b-${id}" title="${c ? 'Expandir' : 'Comprimir'} ${compactable}" aria-label="${c ? 'Expandir' : 'Comprimir'} ${compactable}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>` : '';
+    return `<section class="card" data-card="${id}"${compactable ? ` data-compact="${c}"` : ''} aria-labelledby="h-${id}">
+    <div class="card-h">${icon}<h3 id="h-${id}">${title}</h3>${extraHead}<span class="meta">${meta}</span>${btn}</div>
+    <div class="card-b" id="b-${id}">${body}</div></section>`;
+  }
   const open = !!ui.open[id];
   return `<section class="card" data-card="${id}" data-open="${open}" aria-labelledby="h-${id}">
     <button type="button" class="card-h" data-toggle="${id}" aria-expanded="${open}" aria-controls="b-${id}">${icon}<h3 id="h-${id}">${title}</h3>${extraHead}<span class="meta">${meta}</span>${ICON.chev}</button>
@@ -342,14 +363,17 @@ function activityHTML(s) {
 }
 
 function accountHTML(s) {
-  if (s.accountError) return card('acc', ICON.clock, 'Conta', 'Limites de uso', `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b>${esc(s.accountError)} Os demais blocos seguem válidos.</p></div>`);
+  if (s.accountError) return card('acc', ICON.clock, 'Conta', 'Limites de uso', ui.compact.acc ? `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b></p></div>` : `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b>${esc(s.accountError)} Os demais blocos seguem válidos.</p></div>`, { compactable: 'conta' });
+  const short = (m) => (m === 300 ? '5 h' : m === 10080 ? 'Semanal' : m === 43200 ? '30 dias' : windowLabel(m).replace('Janela de ', ''));
+  if (ui.compact.acc) return card('acc', ICON.clock, 'Conta', 'Limites de uso', s.windows.map((w) => `
+    <div class="mini-row" title="${windowLabel(w.minutes)} · ${resetText(w.resetsAt)}"><span class="lbl">${short(w.minutes)}</span>${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase(), thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="val">${pct(w.used)}</span></div>`).join(''), { compactable: 'conta' });
   const rows = s.windows.map((w) => `
     <div class="win">
       <div class="win-top"><span class="win-label">${windowLabel(w.minutes)}</span><span class="win-val"><b class="num">${pct(w.used)}</b> usado</span></div>
       ${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase() })}
       <div class="win-foot"><span>${resetText(w.resetsAt)}</span><span class="cd num" data-cd="${w.resetsAt}">${countdown(w.resetsAt)}</span></div>
     </div>`);
-  return card('acc', ICON.clock, 'Conta', 'Limites de uso', rows.join('<hr class="divider">'));
+  return card('acc', ICON.clock, 'Conta', 'Limites de uso', rows.join('<hr class="divider">'), { compactable: 'conta' });
 }
 
 function contextHTML(s) {
@@ -358,11 +382,14 @@ function contextHTML(s) {
   const msg = { constant: ['warning', 'Contexto alto', 'Vale continuar em uma nova sessão para não perder detalhes.'], suggest: ['warning', 'Metade do contexto ocupada', 'Vale preparar uma nova sessão.'], early: ['note', '', 'O contexto está crescendo.'] }[lvl];
   const warn = msg ? (msg[0] === 'note' ? `<div class="alert note">${ICON.info}<p>${msg[2]}</p></div>` : `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b>${msg[2]}</p></div>`) : '';
   const missing = p === null ? `<div class="alert note">${ICON.info}<p>O Codex não enviou telemetria desta conversa. A conta continua sendo lida.</p></div>` : '';
+  if (ui.compact.ctx) return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
+    <div class="mini-row ctx"><span class="lbl">Ocupado</span><span class="val">${pct(p)}</span>${trackHTML(p, { label: 'Ocupação do contexto', thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="tok">${tk(used)} / ${tk(lim)}</span></div>
+    ${msg && msg[0] === 'warning' ? `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b></p></div>` : ''}`, { compactable: 'contexto' });
   return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
     <div class="ctx-top"><span class="big">${pct(p)}</span><span class="ctx-tokens"><b class="num">${tk(used)}</b> / <span class="num">${tk(lim)}</span> tokens</span></div>
     ${trackHTML(p, { label: 'Ocupação do contexto', ticks: [50, 75] })}
     <div class="ctx-foot"><span>${ok(used) && ok(lim) ? tk(lim - used) + ' livres' : 'Livre: não informado'}</span><span class="num">${p === null ? '—' : Math.round(100 - p) + '% livre'}</span></div>
-    ${warn}${missing}`);
+    ${warn}${missing}`, { compactable: 'contexto' });
 }
 
 function agentHTML(a) {
@@ -415,6 +442,33 @@ function render() {
   requestAnimationFrame(measure);
 }
 
+// Atualização de 5 s, como o polling do plugin: refaz só Conta e Contexto com os dados
+// atuais. O estado comprimido vem de ui.compact, então não volta ao padrão.
+let updates = 0;
+function refreshUsage() {
+  const s = scenario(), fresh = { acc: accountHTML(s), ctx: contextHTML(s) };
+  for (const id of ['acc', 'ctx']) {
+    const el = document.querySelector(`[data-card="${id}"]`); if (!el) continue;
+    const had = document.activeElement?.dataset?.compact === id;
+    el.outerHTML = fresh[id];
+    if (had) document.querySelector(`[data-compact="${id}"]`)?.focus({ preventScroll: true });
+  }
+  updates++; document.documentElement.dataset.updates = String(updates);
+  requestAnimationFrame(measure);
+}
+window.__previewRefresh = refreshUsage;
+$('panel').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-compact]');
+  if (!b || b.tagName !== 'BUTTON') return;
+  const id = b.dataset.compact;
+  ui.compact[id] = !ui.compact[id];
+  const s = scenario(), el = document.querySelector(`[data-card="${id}"]`);
+  el.outerHTML = id === 'acc' ? accountHTML(s) : contextHTML(s);
+  document.querySelector(`[data-compact="${id}"]`)?.focus({ preventScroll: true });
+  syncControls();
+  requestAnimationFrame(measure);
+});
+
 // Abrir/fechar sem redesenhar o painel (o mascote continua no mesmo quadro).
 $('panel').addEventListener('click', (e) => {
   const b = e.target.closest('[data-toggle]');
@@ -452,6 +506,8 @@ function syncControls() {
   if (ui.order === 'agy') q.set('order', 'agy');
   if (ui.stop) q.set('stop', '1');
   q.set('open', Object.keys(ui.open).filter((k) => ui.open[k]).join(','));
+  const comp = Object.keys(ui.compact).filter((k) => ui.compact[k]).join(',');
+  if (comp) q.set('compact', comp);
   if (document.documentElement.dataset.motion === 'reduced') q.set('motion', 'reduced');
   history.replaceState(null, '', '?' + q);
 }
@@ -464,6 +520,7 @@ $('orders').addEventListener('click', (e) => { const b = e.target.closest('butto
 $('stop').addEventListener('change', (e) => { ui.stop = e.target.checked; render(); });
 $('motion').addEventListener('change', (e) => { M.setReducedMotion(e.target.checked); syncControls(); });
 addEventListener('resize', () => requestAnimationFrame(measure));
+setInterval(refreshUsage, 5000);
 setInterval(() => document.querySelectorAll('[data-cd]').forEach((el) => { el.textContent = countdown(Number(el.dataset.cd)); }), 1000);
 
 M.setReducedMotion(params.get('motion') === 'reduced');

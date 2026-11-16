@@ -16,7 +16,9 @@ Abra direto no navegador (duplo clique). Não precisa de servidor nem de interne
 - [ ] Painel curto: cabeçalho da conversa, atividade, **Conta**, **Contexto** e **Subagentes**. Último turno, Ferramentas MCP e Outras sessões saíram.
 - [ ] Em **319 px**, nada corta nem rola para o lado (a barra mostra "sem overflow horizontal").
 - [ ] Claro e escuro parecem do Codex.
-- [ ] Subagentes fecha e abre pelo chevron; Conta e Contexto ficam sempre visíveis.
+- [ ] Subagentes fecha e abre pelo chevron.
+- [ ] **Comprimir Conta e Contexto:** cada cartão tem um chevron próprio no cabeçalho (padrão aberto). Comprimido, a Conta mostra duas linhas (5 h / Semanal, percentual e barra de 3 px, sem "Renova") e o Contexto mostra uma linha (percentual, barra e 86k / 475k, sem "livres"). O cartão continua com o mesmo fundo e borda, só menor (`shots\painel-319-escuro-compacto.png`, `shots\painel-319-claro-compacto.png`).
+- [ ] A escolha de comprimir continua após a atualização de 5 s e após trocar de cenário.
 - [ ] Cenários: 5 h + semanal, 30 dias, contexto alto, sem telemetria, erro de conta, concluído, interrompido e subagentes. Ao trocar, o mascote faz uma transição curta.
 - [ ] Falta de dado aparece como "—" ou aviso, nunca como zero.
 - [ ] Botão "Ordem": recomendo "Conta primeiro".
