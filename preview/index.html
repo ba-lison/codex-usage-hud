@@ -80,6 +80,12 @@ button.card-h:hover{background:var(--cp-hover)}
 .card[data-compact=true] > .card-b > * + *{margin-top:6px}
 .mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
 .mini-row.ctx{grid-template-columns:52px 34px minmax(0,1fr) auto}
+/* Conta compacta: rótulo · % · barra curta │ em … · hora, tudo numa linha */
+.mini-row.acc{grid-template-columns:44px 30px 44px 1px minmax(0,1fr);gap:5px;font-size:11px}
+.mini-row.acc .lbl{font-size:11px}
+.mini-row.acc .vdiv{width:1px;height:12px;background:var(--cp-border)}
+.mini-row.acc .when{font-size:10.5px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mini-row.acc .when i{font-style:normal;color:var(--cp-text-3);padding:0 4px}
 .mini-row .lbl{color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-row .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mini-row .tok{color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -246,6 +252,17 @@ function resetText(t) {
   if (days < 7) return 'Renova ' + WEEK[d.getDay()] + ', ' + hm(t);
   return 'Renova ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm(t);
 }
+// Horário curto para a linha compacta: semanal → 'seg 09:00'; mesmo dia → '14:08';
+// amanhã → 'amanhã 14:08'; outros → '18/11 14:08'.
+const WEEK3 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+function resetShort(w) {
+  const t = w.resetsAt, d = new Date(t), n = new Date(now());
+  const days = Math.round((new Date(d.toDateString()) - new Date(n.toDateString())) / 864e5);
+  if (w.minutes === 10080) return WEEK3[d.getDay()] + ' ' + hm(t);
+  if (days === 0) return hm(t);
+  if (days === 1) return 'amanhã ' + hm(t);
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + hm(t);
+}
 function countdown(t) {
   if (!ok(t)) return '';
   const min = Math.ceil((t - now()) / 60000);
@@ -366,7 +383,7 @@ function accountHTML(s) {
   if (s.accountError) return card('acc', ICON.clock, 'Conta', 'Limites de uso', ui.compact.acc ? `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b></p></div>` : `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b>${esc(s.accountError)} Os demais blocos seguem válidos.</p></div>`, { compactable: 'conta' });
   const short = (m) => (m === 300 ? '5 h' : m === 10080 ? 'Semanal' : m === 43200 ? '30 dias' : windowLabel(m).replace('Janela de ', ''));
   if (ui.compact.acc) return card('acc', ICON.clock, 'Conta', 'Limites de uso', s.windows.map((w) => `
-    <div class="mini-row" title="${windowLabel(w.minutes)} · ${resetText(w.resetsAt)}"><span class="lbl">${short(w.minutes)}</span>${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase(), thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="val">${pct(w.used)}</span></div>`).join(''), { compactable: 'conta' });
+    <div class="mini-row acc" title="${windowLabel(w.minutes)} · ${resetText(w.resetsAt)}"><span class="lbl">${short(w.minutes)}</span><span class="val">${pct(w.used)}</span>${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase(), thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="vdiv" aria-hidden="true"></span><span class="when">${ok(w.resetsAt) ? `<span class="cd" data-cd="${w.resetsAt}">${countdown(w.resetsAt)}</span><i aria-hidden="true">·</i><span class="at">${resetShort(w)}</span>` : 'Renovação não informada'}</span></div>`).join(''), { compactable: 'conta' });
   const rows = s.windows.map((w) => `
     <div class="win">
       <div class="win-top"><span class="win-label">${windowLabel(w.minutes)}</span><span class="win-val"><b class="num">${pct(w.used)}</b> usado</span></div>
