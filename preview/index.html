@@ -79,16 +79,21 @@ button.card-h:hover{background:var(--cp-hover)}
 .card[data-compact=true] > .card-b{padding:0 12px 10px}
 .card[data-compact=true] > .card-b > * + *{margin-top:6px}
 .mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
-.mini-row.ctx{grid-template-columns:52px 34px minmax(0,1fr) auto}
-/* Conta compacta: rótulo · % · barra curta │ em … · hora, tudo numa linha */
-.mini-row.acc{grid-template-columns:44px 30px 44px 1px minmax(0,1fr);gap:5px;font-size:11px}
-.mini-row.acc .lbl{font-size:11px}
-.mini-row.acc .vdiv{width:1px;height:12px;background:var(--cp-border)}
-.mini-row.acc .when{font-size:10.5px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.mini-row.acc .when i{font-style:normal;color:var(--cp-text-3);padding:0 4px}
-.mini-row .lbl{color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini-row .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mini-row .tok{color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Compacto alinhado: uma grade por cartão, colunas fixas e iguais em Conta e Contexto.
+   label 52 · % 30 (à direita) · barra 36 (+4 de espaço) · divisor 4+1+4 · contagem 64 (à esquerda)
+   · ponto 10 · horário (à esquerda, pode estender à direita). Em 319 px sobra ~4 px no "00:00 - 03/12". */
+.mini-grid{display:grid;grid-template-columns:52px 30px 40px 9px 64px 10px minmax(0,1fr);column-gap:0;row-gap:6px;align-items:center;min-width:0}
+.mini-grid .mini-row{display:contents}
+.mini-grid .lbl{font-size:11px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini-grid .val{font-size:11px;font-weight:600;justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-grid .track.mini{height:3px;width:36px;justify-self:end}
+.mini-grid .vdiv{justify-self:center;width:1px;height:12px;background:var(--cp-border)}
+.mini-grid .cd,.mini-grid .at{font-size:10px;color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini-grid .cd{justify-self:start;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-grid .at{justify-self:start;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-grid .sep{justify-self:center;font-size:10px;color:var(--cp-text-3)}
+.mini-grid .none{grid-column:4 / -1;font-size:10px;color:var(--cp-text-3);justify-self:end}
+.mini-grid .tok{grid-column:4 / -1;justify-self:end;font-size:11px;color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .track.mini{height:3px}
 .card-b > * + *{margin-top:10px}
 .card[data-open=true] > button.card-h{border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -252,16 +257,12 @@ function resetText(t) {
   if (days < 7) return 'Renova ' + WEEK[d.getDay()] + ', ' + hm(t);
   return 'Renova ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm(t);
 }
-// Horário curto para a linha compacta: semanal → 'seg 09:00'; mesmo dia → '14:08';
-// amanhã → 'amanhã 14:08'; outros → '18/11 14:08'.
-const WEEK3 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+// Horário curto para a linha compacta, hora primeiro: hoje → '14:08';
+// qualquer outro dia (5 h, semanal ou 30 dias) → '09:00 - 23/11'.
 function resetShort(w) {
   const t = w.resetsAt, d = new Date(t), n = new Date(now());
-  const days = Math.round((new Date(d.toDateString()) - new Date(n.toDateString())) / 864e5);
-  if (w.minutes === 10080) return WEEK3[d.getDay()] + ' ' + hm(t);
-  if (days === 0) return hm(t);
-  if (days === 1) return 'amanhã ' + hm(t);
-  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + hm(t);
+  if (d.toDateString() === n.toDateString()) return hm(t);
+  return hm(t) + ' - ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
 function countdown(t) {
   if (!ok(t)) return '';
@@ -301,6 +302,7 @@ const SCENARIOS = [
   { id: 6, name: 'Concluído', windows: [{ ...W5, used: 41 }, { ...WK, used: 63 }], ctx: [147250, LIMIT], act: 'done', turnN: 23, agents: [] },
   { id: 7, name: 'Interrompido', windows: [W5, WK], ctx: [209000, LIMIT], act: 'interrupted', turnN: 27, agents: [{ ...agentsBase[0], state: 'interrupted', t: 233, ended: true }] },
   { id: 8, name: 'Subagentes', conv: { title: 'Revisão em paralelo' }, windows: [W5, WK], ctx: [118000, LIMIT], act: 'agents', turnN: 9, agents: [0, 1, 2, 3] },
+  { id: 9, name: 'Só janela semanal (sem 5 h)', windows: [WK], ctx: [86000, LIMIT], act: 'editing', turnN: 14, agents: [0, 1] },
 ];
 
 // ── Estado da prévia ──
@@ -382,8 +384,8 @@ function activityHTML(s) {
 function accountHTML(s) {
   if (s.accountError) return card('acc', ICON.clock, 'Conta', 'Limites de uso', ui.compact.acc ? `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b></p></div>` : `<div class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b>${esc(s.accountError)} Os demais blocos seguem válidos.</p></div>`, { compactable: 'conta' });
   const short = (m) => (m === 300 ? '5 h' : m === 10080 ? 'Semanal' : m === 43200 ? '30 dias' : windowLabel(m).replace('Janela de ', ''));
-  if (ui.compact.acc) return card('acc', ICON.clock, 'Conta', 'Limites de uso', s.windows.map((w) => `
-    <div class="mini-row acc" title="${windowLabel(w.minutes)} · ${resetText(w.resetsAt)}"><span class="lbl">${short(w.minutes)}</span><span class="val">${pct(w.used)}</span>${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase(), thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="vdiv" aria-hidden="true"></span><span class="when">${ok(w.resetsAt) ? `<span class="cd" data-cd="${w.resetsAt}">${countdown(w.resetsAt)}</span><i aria-hidden="true">·</i><span class="at">${resetShort(w)}</span>` : 'Renovação não informada'}</span></div>`).join(''), { compactable: 'conta' });
+  if (ui.compact.acc) return card('acc', ICON.clock, 'Conta', 'Limites de uso', `<div class="mini-grid">${s.windows.map((w) => `
+    <div class="mini-row acc"><span class="lbl" title="${windowLabel(w.minutes)} · ${resetText(w.resetsAt)}">${short(w.minutes)}</span><span class="val">${pct(w.used)}</span>${trackHTML(w.used, { label: 'Consumo na ' + windowLabel(w.minutes).toLowerCase(), thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="vdiv" aria-hidden="true"></span>${ok(w.resetsAt) ? `<span class="cd" data-cd="${w.resetsAt}">${countdown(w.resetsAt)}</span><span class="sep" aria-hidden="true">·</span><span class="at">${resetShort(w)}</span>` : '<span class="none">Renovação não informada</span>'}</div>`).join('')}</div>`, { compactable: 'conta' });
   const rows = s.windows.map((w) => `
     <div class="win">
       <div class="win-top"><span class="win-label">${windowLabel(w.minutes)}</span><span class="win-val"><b class="num">${pct(w.used)}</b> usado</span></div>
@@ -400,7 +402,7 @@ function contextHTML(s) {
   const warn = msg ? (msg[0] === 'note' ? `<div class="alert note">${ICON.info}<p>${msg[2]}</p></div>` : `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b>${msg[2]}</p></div>`) : '';
   const missing = p === null ? `<div class="alert note">${ICON.info}<p>O Codex não enviou telemetria desta conversa. A conta continua sendo lida.</p></div>` : '';
   if (ui.compact.ctx) return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
-    <div class="mini-row ctx"><span class="lbl">Ocupado</span><span class="val">${pct(p)}</span>${trackHTML(p, { label: 'Ocupação do contexto', thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="tok">${tk(used)} / ${tk(lim)}</span></div>
+    <div class="mini-grid"><div class="mini-row ctx"><span class="lbl">Ocupado</span><span class="val">${pct(p)}</span>${trackHTML(p, { label: 'Ocupação do contexto', thin: true }).replace('class="track thin"', 'class="track mini"')}<span class="tok">${tk(used)} / ${tk(lim)}</span></div></div>
     ${msg && msg[0] === 'warning' ? `<div class="alert warning" role="note">${ICON.alert}<p><b>${msg[1]}</b></p></div>` : ''}`, { compactable: 'contexto' });
   return card('ctx', ICON.layers, 'Contexto', 'Esta conversa', `
     <div class="ctx-top"><span class="big">${pct(p)}</span><span class="ctx-tokens"><b class="num">${tk(used)}</b> / <span class="num">${tk(lim)}</span> tokens</span></div>
