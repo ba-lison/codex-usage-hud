@@ -27,11 +27,11 @@ async function page(viewport) {
 try {
   const p = await page({ width: 1280, height: 900 });
   // Larguras, temas, cenários, subagentes aberto/fechado.
-  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 9; s++) for (const [open, comp] of [['crew', ''], ['', ''], ['crew', 'acc,ctx']]) {
-    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced` + (comp ? `&compact=${comp}` : '')));
+  for (const t of ['dark', 'light']) for (const w of [319, 360, 420]) for (let s = 1; s <= 9; s++) for (const [open, comp, ag] of [['crew', '', ''], ['', '', ''], ['crew', 'acc,ctx', ''], ['crew', '', 'a1,a2,a3,a4']]) {
+    await p.goto(url('index.html', `?s=${s}&w=${w}&t=${t}&open=${open}&motion=reduced` + (comp ? `&compact=${comp}` : '') + (ag ? `&agents=${ag}` : '')));
     await p.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
-    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}: sem overflow`);
+    ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}${ag ? ' · subagentes com detalhes' : ''}: sem overflow`);
     if (comp) {
       const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const kids = [...row.children], rect = (c) => c.getBoundingClientRect(), mids = kids.map((c) => rect(c).top + rect(c).height / 2), top = Math.min(...kids.map((c) => rect(c).top)), bot = Math.max(...kids.map((c) => rect(c).bottom)); const card = row.closest('.card').getBoundingClientRect(), at = row.querySelector('.at'); return { cut: kids.some((c) => c.scrollWidth > c.clientWidth + 0.5), h: Math.round(bot - top), oneLine: mids.every((y) => Math.abs(y - mids[0]) <= 2), edge: at ? Math.abs(at.getBoundingClientRect().left - (card.right - 13 - 60)) <= 1 : true }; }));
       const tk = await p.evaluate(() => { const t = document.querySelector('[data-card="ctx"] .tok'), at = document.querySelector('[data-card="acc"] .at'); return t ? { cut: t.scrollWidth > t.clientWidth + 0.5, start: at ? Math.abs(t.getBoundingClientRect().left - at.getBoundingClientRect().left) : 0, text: t.textContent } : null; });
@@ -134,6 +134,32 @@ try {
   await p.selectOption('#scenario', '1');
   await p.click('[data-card="acc"] .cbtn'); await p.click('[data-card="ctx"] .cbtn'); k = await cs();
   ok(k.acc.compact === 'false' && k.ctx.compact === 'false' && /Renova/.test(k.acc.text) && /livres/.test(k.ctx.text) && Math.abs(k.acc.h - openH.acc) <= 1, 'expandir volta ao detalhe completo');
+  // Subagentes compactos: uma linha por subagente, detalhes sob demanda.
+  await p.selectOption('#scenario', '8');
+  const ag = () => p.evaluate(() => { const R = (el) => el.getBoundingClientRect(); return [...document.querySelectorAll('.agent')].map((a) => { const b = a.querySelector('[data-agent-toggle]'), d = document.getElementById(b.getAttribute('aria-controls')); return { id: a.dataset.agent, exp: b.getAttribute('aria-expanded'), title: b.title, vis: !d.hidden && R(d).height > 0, detail: d.innerText, row: Math.round(R(a.querySelector('.agent-row')).height), idH: Math.round(R(a.querySelector('.agent-id')).height), av: R(a.querySelector('.agent-av')).left, name: R(a.querySelector('.agent-name')).left, ctx: R(a.querySelector('.agent-ctx')).right, time: R(a.querySelector('.agent-time')).right, tog: R(b).left, ctxT: a.querySelector('.agent-ctx').textContent, timeT: a.querySelector('.agent-time').textContent, canvases: a.querySelectorAll('canvas').length }; }); });
+  let A = await ag();
+  ok(A.length === 4 && A.every((x) => x.exp === 'false' && !x.vis && /^Mostrar detalhes de /.test(x.title)), 'subagentes começam compactos, detalhes fechados');
+  ok(A.every((x) => x.row <= 50 && x.idH <= 36), `linha compacta baixa (até ${Math.max(...A.map((x) => x.row))} px, no máximo duas linhas de texto)`);
+  const alignAg = Object.fromEntries(['av', 'name', 'ctx', 'time', 'tog'].map((k) => [k, Math.max(...A.map((x) => x[k])) - Math.min(...A.map((x) => x[k]))]));
+  ok(Object.values(alignAg).every((d) => d <= 1), 'subagentes alinhados entre as linhas (Δ ≤ 1 px) — ' + Object.entries(alignAg).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
+  ok(A.every((x) => /^\d+%$/.test(x.ctxT) && /^\d+:\d\d$/.test(x.timeT) && x.canvases === 1), 'linha mostra contexto %, tempo e o sprite');
+  await p.click('[data-agent-toggle="a2"]'); A = await ag();
+  const a2 = A.find((x) => x.id === 'a2');
+  ok(a2.exp === 'true' && a2.vis && /Rodar a suíte do painel/.test(a2.detail) && /tokens/.test(a2.detail) && /gpt-5\.5-codex-mini/.test(a2.detail) && a2.title.startsWith('Ocultar'), 'chevron abre os detalhes do subagente (tarefa, tokens, modelo)');
+  ok(A.filter((x) => x.id !== 'a2').every((x) => x.exp === 'false' && !x.vis), 'os outros continuam compactos');
+  ok((await p.locator('#ad-a2 .track').count()) === 1, 'detalhes com a barra de contexto');
+  await p.evaluate(() => window.__previewRefresh()); A = await ag();
+  ok(A.find((x) => x.id === 'a2').vis && A.filter((x) => x.vis).length === 1 && (await p.locator('.agent canvas').count()) === 4, 'detalhes abertos sobrevivem à atualização (e os sprites são remontados sem duplicar)');
+  const u0 = await p.evaluate(() => Number(document.documentElement.dataset.updates || 0));
+  await p.waitForFunction((n) => Number(document.documentElement.dataset.updates || 0) > n, u0, { timeout: 7000 }); A = await ag();
+  ok(A.find((x) => x.id === 'a2').vis, 'detalhes abertos sobrevivem ao ciclo real de 5 s');
+  await p.click('[data-toggle="crew"]');
+  ok(!(await p.locator('#b-crew').isVisible()), 'cabeçalho Subagentes ainda recolhe a lista inteira');
+  await p.click('[data-toggle="crew"]'); A = await ag();
+  ok(A.find((x) => x.id === 'a2').vis, 'ao reabrir a lista, o subagente continua expandido');
+  await p.click('[data-agent-toggle="a2"]'); A = await ag();
+  ok(A.every((x) => !x.vis), 'chevron fecha os detalhes');
+  await p.selectOption('#scenario', '1');
   await p.click('#orders [data-o=agy]'); ok((await order()) === 'crew,acc,ctx', 'ordem alternativa: subagentes primeiro'); await p.click('#orders [data-o=conta]');
 
   // Dados e cenários.
@@ -187,6 +213,9 @@ try {
   await shoot('?s=1&w=420&t=dark&motion=reduced', 'painel-420-escuro.png');
   await shoot('?s=8&w=319&t=dark&motion=reduced', 'painel-319-subagentes.png');
   await shoot('?s=8&w=319&t=dark&open=&motion=reduced', 'painel-319-subagentes-fechado.png');
+  await shoot('?s=8&w=319&t=dark&agents=a2&motion=reduced', 'painel-319-subagentes-expandido.png');
+  await shoot('?s=8&w=319&t=light&motion=reduced', 'painel-319-subagentes-claro.png');
+  await shoot('?s=8&w=420&t=dark&agents=a1&motion=reduced', 'painel-420-subagentes-expandido.png');
   await shoot('?s=3&w=360&t=light&motion=reduced', 'painel-360-contexto-alto-claro.png');
   await shoot('?s=5&w=319&t=light&motion=reduced', 'painel-319-erro-conta.png');
   await shoot('?s=6&w=319&t=dark&motion=reduced', 'painel-319-concluido.png');

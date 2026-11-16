@@ -157,20 +157,33 @@ button.card-h:hover{background:var(--cp-hover)}
 
 /* subagentes (linhas, como no AGY) */
 .crew-b{padding:0 0 4px}
-.agent{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--cp-border-light);min-width:0}
+.agent{border-top:1px solid var(--cp-border-light);min-width:0}
 .agent[data-ended=true]{opacity:.78}
-.agent .m-stage{--scale:1;margin-top:-4px}
-.agent .m-stage::after{left:6px;width:28px;height:3px}
-.agent-main{flex:1;min-width:0}
-.agent-top{display:flex;align-items:baseline;gap:8px;min-width:0}
-.agent-name{margin:0;flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Linha compacta: colunas fixas (só o nome é flexível), iguais em todas as linhas.
+   avatar 40 · nome/atividade 1fr · contexto 34 (à direita) · tempo 34 (à direita) · chevron 24, espaço 6 */
+.agent-row{display:grid;grid-template-columns:40px minmax(0,1fr) 34px 34px 24px;column-gap:6px;align-items:center;padding:7px 8px 7px 12px;min-height:48px}
+.agent-av{position:relative;width:40px;height:34px;overflow:hidden}
+/* recorte da cabeça do sprite 1× (64×56): a cabeça fica em x 3–42; topo em y 10–13 com o balanço */
+.agent-av .px-mascot{--scale:1;position:absolute;left:-3px;top:-10px}
+.agent-av::after{display:none}
+.agent-id{min-width:0}
+.agent-name{margin:0;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agent-name .role{font-weight:400;color:var(--cp-text-3)}
-.agent-top time{font-size:12px;color:var(--cp-text-2);font-variant-numeric:tabular-nums}
-.agent-task{margin:1px 0 0;font-size:12px;color:var(--cp-text-2);overflow-wrap:anywhere}
-.agent-meta{display:flex;align-items:center;gap:6px;margin:3px 0 0;font-size:11.5px;color:var(--cp-text-3);min-width:0}
+.agent-meta{display:flex;align-items:center;gap:6px;margin:1px 0 0;font-size:11.5px;color:var(--cp-text-2);min-width:0}
 .agent-meta span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agent-nums{margin:1px 0 0;font-size:11.5px;color:var(--cp-text-3);font-variant-numeric:tabular-nums}
-.agent-model{margin:2px 0 6px;font-size:11px;color:var(--cp-text-3);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-ctx,.agent-time{justify-self:end;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agent-ctx{color:var(--cp-text-2)}
+.agent-time{color:var(--cp-text)}
+.agent-toggle{display:inline-grid;place-items:center;width:24px;height:24px;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
+.agent-toggle:hover{background:var(--cp-hover);color:var(--cp-text)}
+.agent-toggle svg{width:16px;height:16px;transition:transform .16s ease}
+.agent-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.agent-detail{padding:0 12px 10px 60px;min-width:0}
+.agent-detail > * + *{margin-top:3px}
+.agent-task{margin:0;font-size:12px;color:var(--cp-text-2);overflow-wrap:anywhere}
+.agent-nums{margin:0;font-size:11.5px;color:var(--cp-text-3);font-variant-numeric:tabular-nums}
+.agent-model{margin:0;font-size:11px;color:var(--cp-text-3);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-detail .track{margin-top:6px}
 .stop-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .stop-preview button{height:24px;padding:0 10px;border:1px dashed var(--cp-border);border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:not-allowed;font-size:12px}
 .stop-preview span{font-size:11px;color:var(--cp-text-3)}
@@ -324,6 +337,8 @@ const ui = {
   // Conta e Contexto: comprimir/expandir independentes; padrão aberto. Variável de página:
   // sobrevive à atualização de 5 s e à troca de cenário.
   compact: Object.fromEntries(['acc', 'ctx'].map((k) => [k, (params.get('compact') || '').split(',').includes(k)])),
+  // Subagentes: linha compacta por padrão; detalhes abertos por id (sobrevive à atualização de 5 s).
+  agentOpen: new Set((params.get('agents') || '').split(',').filter(Boolean)),
 };
 const mascots = [];
 let lastAct = null;
@@ -420,13 +435,18 @@ function agentHTML(a) {
   const p = a.ctx ? a.ctx[0] / a.ctx[1] * 100 : null;
   const st = M.byKey[a.state] || M.byKey.idle;
   const dot = a.state === 'interrupted' || a.state === 'error' ? 'bad' : a.ended ? '' : 'work';
-  return `<article class="agent" data-ended="${!!a.ended}">
-    <div class="m-stage" data-mount="${a.state}" data-crown="false" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
-    <div class="agent-main">
-      <div class="agent-top"><p class="agent-name" title="${esc(a.name)}">${esc(a.name)} <span class="role">· ${esc(a.role)}</span></p><time class="num" title="Tempo de execução">${elapsed(a.t)}</time></div>
+  const open = ui.agentOpen.has(a.id), did = 'ad-' + a.id;
+  return `<article class="agent" data-agent="${esc(a.id)}" data-ended="${!!a.ended}">
+    <div class="agent-row">
+      <div class="agent-av m-stage" data-mount="${a.state}" data-crown="false" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
+      <div class="agent-id"><p class="agent-name" title="${esc(a.name)} · ${esc(a.role)}">${esc(a.name)} <span class="role">· ${esc(a.role)}</span></p><p class="agent-meta"><span class="dot ${dot}"></span><span>${st.label}</span></p></div>
+      <span class="agent-ctx" title="Contexto do subagente">${pct(p)}</span>
+      <time class="agent-time" title="Tempo de execução">${elapsed(a.t)}</time>
+      <button type="button" class="agent-toggle" data-agent-toggle="${esc(a.id)}" aria-expanded="${open}" aria-controls="${did}" title="${open ? 'Ocultar' : 'Mostrar'} detalhes de ${esc(a.name)}" aria-label="${open ? 'Ocultar' : 'Mostrar'} detalhes de ${esc(a.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+    </div>
+    <div class="agent-detail" id="${did}" ${open ? '' : 'hidden'}>
       <p class="agent-task">${esc(a.task || 'Tarefa não informada')}</p>
-      <p class="agent-meta"><span class="dot ${dot}"></span><span>${st.label}</span></p>
-      <p class="agent-nums">${tk(a.used)} tokens · contexto ${pct(p)}</p>
+      <p class="agent-nums">${tk(a.used)} tokens · contexto ${tk(a.ctx?.[0])} / ${tk(a.ctx?.[1])}</p>
       <p class="agent-model">${esc(a.model || 'Modelo não informado')}</p>
       ${trackHTML(p, { label: 'Contexto do subagente', thin: true })}
       ${ui.stop ? `<div class="stop-preview"><span>Prévia · indisponível no plugin</span><button type="button" disabled aria-disabled="true" title="O plugin não terá controle de parada">Parar</button></div>` : ''}
@@ -477,10 +497,36 @@ function refreshUsage() {
     el.outerHTML = fresh[id];
     if (had) document.querySelector(`[data-compact="${id}"]`)?.focus({ preventScroll: true });
   }
+  const crew = document.querySelector('[data-card="crew"]');
+  if (crew) {
+    const focused = document.activeElement?.dataset?.agentToggle;
+    const present = new Set(s.agentList.map((a) => a.id));
+    for (const id of [...ui.agentOpen]) if (!present.has(id)) ui.agentOpen.delete(id); // subagente que saiu
+    crew.outerHTML = crewHTML(s);
+    remountDetached();
+    if (focused) document.querySelector(`[data-agent-toggle="${focused}"]`)?.focus({ preventScroll: true });
+  }
   updates++; document.documentElement.dataset.updates = String(updates);
   requestAnimationFrame(measure);
 }
 window.__previewRefresh = refreshUsage;
+// Mascotes de elementos trocados: destrói os soltos e monta os novos.
+function remountDetached() {
+  for (let i = mascots.length - 1; i >= 0; i--) if (!mascots[i].el.isConnected) { mascots[i].destroy(); mascots.splice(i, 1); }
+  $('panel').querySelectorAll('[data-mount]').forEach((el) => { if (!el.querySelector('canvas')) mascots.push(M.mount(el, { state: el.dataset.mount, crown: el.dataset.crown !== 'false' })); });
+}
+// Detalhes de um subagente: abre/fecha sem redesenhar (o mascote continua no quadro).
+$('panel').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-agent-toggle]');
+  if (!b) return;
+  const id = b.dataset.agentToggle, open = !ui.agentOpen.has(id), name = b.closest('.agent').querySelector('.agent-name').childNodes[0].textContent.trim();
+  open ? ui.agentOpen.add(id) : ui.agentOpen.delete(id);
+  b.setAttribute('aria-expanded', String(open));
+  b.title = (open ? 'Ocultar' : 'Mostrar') + ' detalhes de ' + name; b.setAttribute('aria-label', b.title);
+  document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  syncControls();
+  requestAnimationFrame(measure);
+});
 $('panel').addEventListener('click', (e) => {
   const b = e.target.closest('[data-compact]');
   if (!b || b.tagName !== 'BUTTON') return;
@@ -532,6 +578,7 @@ function syncControls() {
   q.set('open', Object.keys(ui.open).filter((k) => ui.open[k]).join(','));
   const comp = Object.keys(ui.compact).filter((k) => ui.compact[k]).join(',');
   if (comp) q.set('compact', comp);
+  if (ui.agentOpen.size) q.set('agents', [...ui.agentOpen].join(','));
   if (document.documentElement.dataset.motion === 'reduced') q.set('motion', 'reduced');
   history.replaceState(null, '', '?' + q);
 }

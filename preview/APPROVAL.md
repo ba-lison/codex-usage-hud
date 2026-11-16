@@ -16,7 +16,8 @@ Abra direto no navegador (duplo clique). Não precisa de servidor nem de interne
 - [ ] Painel curto: cabeçalho da conversa, atividade, **Conta**, **Contexto** e **Subagentes**. Último turno, Ferramentas MCP e Outras sessões saíram.
 - [ ] Em **319 px**, nada corta nem rola para o lado (a barra mostra "sem overflow horizontal").
 - [ ] Claro e escuro parecem do Codex.
-- [ ] Subagentes fecha e abre pelo chevron.
+- [ ] Subagentes fecha e abre pelo chevron do cabeçalho.
+- [ ] Cada subagente começa numa linha compacta (sprite, nome · papel, ponto + atividade, contexto %, tempo), alinhada com as outras. O chevron da linha abre tarefa, tokens, modelo e barra; continua aberto após a atualização de 5 s (`shots\painel-319-subagentes.png`, `shots\painel-319-subagentes-expandido.png`).
 - [ ] **Comprimir Conta e Contexto:** cada cartão tem um chevron próprio no cabeçalho (padrão aberto). Comprimido, a Conta mostra uma linha por janela: rótulo, percentual, barra curta de 3 px, divisor e "em 2 h 13 min · 14:08" / "em 4 d 21 h · 09:00 - 23/11" (hora - data; hoje só a hora; 30 dias: "em 14 d 12 h · 00:00 - 03/12"), com todas as colunas no mesmo x nas duas linhas, a barra crescendo para ocupar a largura (sem vazio à direita), os horários começando no mesmo x logo depois do ponto (14:08 em cima de 09:00 - 23/11) e a barra e os tokens do Contexto alinhados aos da Conta (`shots\painel-420-escuro-compacto.png`) e o Contexto mostra uma linha (percentual, barra e 86k / 475k, sem "livres"). O cartão continua com o mesmo fundo e borda, só menor (`shots\painel-319-escuro-compacto.png`, `shots\painel-319-claro-compacto.png`).
 - [ ] Sem janela de 5 h (cenário 9, só semanal; cenário 2, só 30 dias): uma linha só, alinhada, e o cartão encolhe (`shots\painel-319-escuro-compacto-so-semanal.png`).
 - [ ] A escolha de comprimir continua após a atualização de 5 s e após trocar de cenário.
