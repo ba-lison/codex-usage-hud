@@ -33,8 +33,8 @@ try {
     const o = await p.evaluate(() => ({ over: document.documentElement.dataset.overflow, side: document.getElementById('side').getBoundingClientRect().width, doc: document.documentElement.scrollWidth > innerWidth }));
     ok(o.over === 'false' && Math.round(o.side) === w && !o.doc, `cenário ${s} · ${w}px · ${t} · subagentes ${open ? 'abertos' : 'fechados'}${comp ? ' · conta e contexto comprimidos' : ''}: sem overflow`);
     if (comp) {
-      const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const kids = [...row.children], rect = (c) => c.getBoundingClientRect(), mids = kids.map((c) => rect(c).top + rect(c).height / 2), top = Math.min(...kids.map((c) => rect(c).top)), bot = Math.max(...kids.map((c) => rect(c).bottom)); return { cut: kids.some((c) => c.scrollWidth > c.clientWidth + 0.5), h: Math.round(bot - top), oneLine: mids.every((y) => Math.abs(y - mids[0]) <= 2) }; }));
-      ok(r.every((x) => !x.cut && x.oneLine && x.h <= 18), `cenário ${s} · ${w}px · ${t}: Conta compacta em uma linha, sem cortar "em … · hora"`);
+      const r = await p.evaluate(() => [...document.querySelectorAll('.mini-row.acc')].map((row) => { const kids = [...row.children], rect = (c) => c.getBoundingClientRect(), mids = kids.map((c) => rect(c).top + rect(c).height / 2), top = Math.min(...kids.map((c) => rect(c).top)), bot = Math.max(...kids.map((c) => rect(c).bottom)); const card = row.closest('.card').getBoundingClientRect(), at = row.querySelector('.at'); return { cut: kids.some((c) => c.scrollWidth > c.clientWidth + 0.5), h: Math.round(bot - top), oneLine: mids.every((y) => Math.abs(y - mids[0]) <= 2), edge: at ? Math.abs(at.getBoundingClientRect().right - (card.right - 13)) <= 1 : true }; }));
+      ok(r.every((x) => !x.cut && x.oneLine && x.h <= 18 && x.edge), `cenário ${s} · ${w}px · ${t}: Conta compacta em uma linha, sem corte, horário na borda direita`);
     }
   }
   for (const t of ['dark', 'light']) {
@@ -81,18 +81,21 @@ try {
   // Alinhamento: mesmas colunas nas duas linhas e no Contexto.
   const geo = await p.evaluate(() => {
     const rows = [...document.querySelectorAll('[data-card="acc"] .mini-row')], R = (row, sel) => row.querySelector(sel).getBoundingClientRect();
-    const cols = { label: (r) => R(r, '.lbl').left, pct: (r) => R(r, '.val').right, bar: (r) => R(r, '.track').left, divider: (r) => R(r, '.vdiv').left, contagem: (r) => R(r, '.cd').left, ponto: (r) => R(r, '.sep').left, horario: (r) => R(r, '.at').left };
+    const cols = { label: (r) => R(r, '.lbl').left, pct: (r) => R(r, '.val').right, bar: (r) => R(r, '.track').left, barFim: (r) => R(r, '.track').right, divider: (r) => R(r, '.vdiv').left, contagem: (r) => R(r, '.cd').left, ponto: (r) => R(r, '.sep').left, horario: (r) => R(r, '.at').right };
     const delta = Object.fromEntries(Object.entries(cols).map(([k, f]) => [k, Math.abs(f(rows[0]) - f(rows[1]))]));
     const ctx = document.querySelector('[data-card="ctx"] .mini-row'), a = rows[0];
-    const ctxDelta = { label: Math.abs(R(ctx, '.lbl').left - R(a, '.lbl').left), pct: Math.abs(R(ctx, '.val').right - R(a, '.val').right), barra: Math.abs(R(ctx, '.track').left - R(a, '.track').left), larguraBarra: Math.abs(R(ctx, '.track').width - R(a, '.track').width) };
+    const ctxDelta = { label: Math.abs(R(ctx, '.lbl').left - R(a, '.lbl').left), pct: Math.abs(R(ctx, '.val').right - R(a, '.val').right), barra: Math.abs(R(ctx, '.track').left - R(a, '.track').left), barraFim: Math.abs(R(ctx, '.track').right - R(a, '.track').right), tokensVsHorario: Math.abs(R(ctx, '.tok').right - R(a, '.at').right) };
+    const card = document.querySelector('[data-card="acc"]').getBoundingClientRect(), inner = card.right - 1 - 12, grid = document.querySelector('[data-card="acc"] .mini-grid').getBoundingClientRect();
+    const edge = { horarioNaBorda: Math.abs(R(a, '.at').right - inner), gradeLargura: Math.abs(grid.width - (card.width - 2 - 24)) };
     const t = R(a, '.track'), v = R(a, '.vdiv'), c = R(a, '.cd');
     const tab = ['.val', '.at', '.cd'].every((sel) => getComputedStyle(a.querySelector(sel)).fontVariantNumeric.includes('tabular-nums')) && getComputedStyle(ctx.querySelector('.val')).fontVariantNumeric.includes('tabular-nums');
-    return { delta, ctxDelta, bar: Math.round(t.width), barH: Math.round(t.height), div: Math.round(v.width), padL: Math.round(v.left - t.right), padR: Math.round(c.left >= v.right ? 8 : -1), labelW: Math.round(R(a, '.lbl').width), dot: a.querySelector('.sep').textContent, fs: parseFloat(getComputedStyle(a.querySelector('.cd')).fontSize), tab };
+    return { delta, ctxDelta, edge, bar: Math.round(t.width), barH: Math.round(t.height), div: Math.round(v.width), padL: Math.round(v.left - t.right), padBar: Math.round(t.left - R(a, '.val').right) >= 4 ? 4 : 0, padR: Math.round(c.left >= v.right ? 8 : -1), labelW: Math.round(R(a, '.lbl').width), dot: a.querySelector('.sep').textContent, fs: parseFloat(getComputedStyle(a.querySelector('.cd')).fontSize), tab };
   });
   ok(Object.values(geo.delta).every((d) => d <= 1), 'Conta compacta: colunas alinhadas nas duas linhas (Δ ≤ 1 px) — ' + Object.entries(geo.delta).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
-  ok(Object.values(geo.ctxDelta).every((d) => d <= 1), 'Contexto compacto alinhado com a Conta (rótulo, %, barra) — ' + Object.entries(geo.ctxDelta).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
+  ok(Object.values(geo.ctxDelta).every((d) => d <= 1), 'Contexto compacto alinhado com a Conta (rótulo, %, barra início/fim, tokens no x do horário) — ' + Object.entries(geo.ctxDelta).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(', '));
+  ok(Object.values(geo.edge).every((d) => d <= 1), `grade ocupa a largura do cartão e o horário termina na borda (Δ ${geo.edge.horarioNaBorda.toFixed(1)} px, largura Δ ${geo.edge.gradeLargura.toFixed(1)} px)`);
   ok(geo.tab, 'tabular-nums no percentual, na contagem e no horário');
-  ok(geo.bar >= 36 && geo.bar <= 40 && geo.barH === 3 && geo.div === 1 && geo.padL === 4 && geo.dot === '·' && geo.fs >= 10 && geo.fs <= 11 && geo.labelW === 52, `barra ${geo.bar} px, divisor de ${geo.div} px com ${geo.padL} px antes, rótulo ${geo.labelW} px, ponto separador, texto ${geo.fs} px`);
+  ok(geo.bar + geo.padBar >= 36 && geo.barH === 3 && geo.div === 1 && geo.padL === 4 && geo.dot === '·' && geo.fs >= 10 && geo.fs <= 11 && geo.labelW === 52, `barra flexível ${geo.bar} px em 319 (coluna ≥ 36 px com 4 px de folga), divisor de ${geo.div} px com ${geo.padL} px antes, rótulo ${geo.labelW} px, ponto separador, texto ${geo.fs} px`);
   ok(k.ctx.compact === 'true' && k.ctx.title === 'Expandir contexto' && k.ctx.rows === 1 && /18%/.test(k.ctx.text) && /86k \/ 475k/.test(k.ctx.text) && !/livres/.test(k.ctx.text), 'Contexto compacto: uma linha com 18%, mini-barra e 86k / 475k, sem "livres"');
   ok(k.ctx.mini.length === 1 && k.ctx.mini[0] === 3 && k.ctx.h < openH.ctx * 0.7, `Contexto compacto mais baixo (${openH.ctx} → ${k.ctx.h} px)`);
   const look = await p.evaluate(() => { const a = getComputedStyle(document.querySelector('[data-card="acc"]')), b = getComputedStyle(document.querySelector('[data-card="crew"]')); return a.backgroundColor === b.backgroundColor && a.borderTopWidth === b.borderTopWidth && a.borderRadius === b.borderRadius; });
@@ -109,14 +112,14 @@ try {
   const fmt = await p.evaluate(() => { const T = (d, h, m) => new Date(2026, 10, d, h, m).getTime(); return [resetShort({ minutes: 300, resetsAt: T(18, 14, 8) }), resetShort({ minutes: 300, resetsAt: T(20, 14, 8) }), resetShort({ minutes: 300, resetsAt: T(19, 0, 30) }), resetShort({ minutes: 10080, resetsAt: T(19, 9, 0) }), resetShort({ minutes: 43200, resetsAt: new Date(2026, 11, 3, 0, 0).getTime() })]; });
   ok(fmt.join('|') === '14:08|14:08 - 20/11|00:30 - 19/11|09:00 - 19/11|00:00 - 03/12', `formato hora - data: ${fmt.join(' | ')}`);
   // Pior caso de largura em 319 px: "14:08 - 20/11" e "09:00 - 19/11" não cortam.
-  const worst = await p.evaluate(() => ['14:08 - 20/11', '09:00 - 19/11'].map((t) => { const el = document.querySelector('.mini-row.acc .at'), old = el.textContent; el.textContent = t; const okW = el.scrollWidth <= el.clientWidth + 0.5 && el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8; el.textContent = old; return okW; }));
-  ok(worst.every(Boolean) && (await p.evaluate(() => document.getElementById('side').getBoundingClientRect().width)) === 319, 'em 319 px cabem "14:08 - 20/11" e "09:00 - 19/11" sem corte');
+  const worst = await p.evaluate(() => ['14:08 - 20/11', '09:00 - 23/11', '09:00 - 19/11', '00:00 - 03/12'].map((t) => { const el = document.querySelector('.mini-row.acc .at'), old = el.textContent; el.textContent = t; const okW = el.scrollWidth <= el.clientWidth + 0.5 && el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8; el.textContent = old; return okW; }));
+  ok(worst.every(Boolean) && (await p.evaluate(() => document.getElementById('side').getBoundingClientRect().width)) === 319, 'em 319 px cabem "14:08 - 20/11", "09:00 - 23/11" e "00:00 - 03/12" na coluna de 68 px');
   // Sem janela de 5 h: uma linha só, alinhada, card menor.
   const twoRowsH = await p.evaluate(() => { const s = document.getElementById('scenario'); s.value = '1'; s.dispatchEvent(new Event('change')); return Math.round(document.querySelector('[data-card="acc"]').getBoundingClientRect().height); });
-  const ref = await p.evaluate(() => { const r = document.querySelector('[data-card="acc"] .mini-row'), R = (sel) => r.querySelector(sel).getBoundingClientRect(); return { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').left }; });
+  const ref = await p.evaluate(() => { const r = document.querySelector('[data-card="acc"] .mini-row'), R = (sel) => r.querySelector(sel).getBoundingClientRect(); return { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').right }; });
   for (const sc of ['9', '2']) {
     await p.selectOption('#scenario', sc);
-    const one = await p.evaluate(() => { const card = document.querySelector('[data-card="acc"]'), rows = card.querySelectorAll('.mini-row'), r = rows[0], R = (sel) => r.querySelector(sel).getBoundingClientRect(), ctx = document.querySelector('[data-card="ctx"] .mini-row .track').getBoundingClientRect(); return { n: rows.length, h: Math.round(card.getBoundingClientRect().height), text: [...r.children].map((c) => c.textContent.trim()).filter(Boolean).join(' '), pos: { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').left }, ctxBar: ctx.left, cut: [...r.children].some((c) => c.scrollWidth > c.clientWidth + 0.5) }; });
+    const one = await p.evaluate(() => { const card = document.querySelector('[data-card="acc"]'), rows = card.querySelectorAll('.mini-row'), r = rows[0], R = (sel) => r.querySelector(sel).getBoundingClientRect(), ctx = document.querySelector('[data-card="ctx"] .mini-row .track').getBoundingClientRect(); return { n: rows.length, h: Math.round(card.getBoundingClientRect().height), text: [...r.children].map((c) => c.textContent.trim()).filter(Boolean).join(' '), pos: { lbl: R('.lbl').left, val: R('.val').right, bar: R('.track').left, div: R('.vdiv').left, cd: R('.cd').left, at: R('.at').right }, ctxBar: ctx.left, cut: [...r.children].some((c) => c.scrollWidth > c.clientWidth + 0.5) }; });
     const d = Math.max(...Object.keys(ref).map((k) => Math.abs(one.pos[k] - ref[k])), Math.abs(one.ctxBar - one.pos.bar));
     ok(one.n === 1 && one.h < twoRowsH - 10 && d <= 1 && !one.cut, `sem 5 h (cenário ${sc}): uma linha "${one.text}", card ${twoRowsH} → ${one.h} px, colunas Δ ${d.toFixed(1)} px`);
   }
@@ -170,6 +173,8 @@ try {
   await shoot('?s=1&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto.png');
   await shoot('?s=1&w=319&t=light&compact=acc,ctx&motion=reduced', 'painel-319-claro-compacto.png');
   await shoot('?s=9&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto-so-semanal.png');
+  await shoot('?s=1&w=420&t=dark&compact=acc,ctx&motion=reduced', 'painel-420-escuro-compacto.png');
+  await shoot('?s=1&w=360&t=light&compact=acc,ctx&motion=reduced', 'painel-360-claro-compacto.png');
   await shoot('?s=9&w=319&t=light&compact=acc,ctx&motion=reduced', 'painel-319-claro-compacto-so-semanal.png');
   await shoot('?s=2&w=319&t=dark&compact=acc,ctx&motion=reduced', 'painel-319-escuro-compacto-30-dias.png');
   await shoot('?s=1&w=360&t=dark&motion=reduced', 'painel-360-escuro.png');
