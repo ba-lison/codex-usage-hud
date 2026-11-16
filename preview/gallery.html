@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codex Pulse — galeria do mascote</title>
+<title>Codex Usage HUD — galeria do mascote</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box}
@@ -45,18 +45,29 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
 .pair{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
 .pair figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .pair figcaption{font-size:12px;color:var(--cp-text-2)}
+/* Contorno claro no escuro: halo de 1 pixel lógico, só como opção de comparação. */
+:root{--ol:#9a9a9a}
+.ol-light .px-mascot,html[data-theme=dark][data-outline=light] :is(#grid,#bases) .px-mascot{filter:drop-shadow(calc(1px * var(--scale,2)) 0 0 var(--ol)) drop-shadow(calc(-1px * var(--scale,2)) 0 0 var(--ol)) drop-shadow(0 calc(1px * var(--scale,2)) 0 var(--ol)) drop-shadow(0 calc(-1px * var(--scale,2)) 0 var(--ol))}
+.cmp{background:#212121;color:#cdcdcd;border-radius:var(--cp-radius-lg);padding:16px;display:grid;grid-template-columns:auto repeat(4,auto);gap:14px 22px;align-items:end;justify-content:start;overflow-x:auto}
+.cmp .lbl{font-size:12px;color:#afafaf;align-self:center;white-space:nowrap}
+.cmp .head{font-size:11px;color:#8f8f8f;white-space:nowrap}
+.cmp .m::after{background:#fff}
+.cmp-note{margin:8px 0 0;font-size:12px;color:var(--cp-text-2)}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 [data-motion=reduced] *{animation:none !important;transition:none !important}
 </style>
 </head>
 <body>
 <div class="bar">
-  <h1>Codex Pulse <span>· galeria do mascote</span></h1>
+  <h1>Codex Usage HUD <span>· galeria do mascote</span></h1>
   <div class="ctl" role="group" aria-label="Tema">Tema
     <div class="seg" id="themes"><button type="button" data-t="light">Claro</button><button type="button" data-t="dark">Escuro</button></div>
   </div>
   <div class="ctl" role="group" aria-label="Variante">Variante
     <div class="seg" id="variant"><button type="button" data-c="1">Coordenador (coroa)</button><button type="button" data-c="0">Subagente</button></div>
+  </div>
+  <div class="ctl" role="group" aria-label="Contorno no escuro">Contorno no escuro
+    <div class="seg" id="outline"><button type="button" data-o="original">Original</button><button type="button" data-o="light">Claro</button></div>
   </div>
   <label class="chk"><input type="checkbox" id="motion"> Movimento reduzido</label>
   <a href="index.html">← Prévia do painel</a>
@@ -64,6 +75,10 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
 <main>
   <p class="intro">Pixel art original em grade de 32×32, ampliada só por múltiplos inteiros (1×, 2× e 3×). Cada estado tem expressão na tela e acessório próprios. Flutuação de 1 pixel lógico, piscada no repouso e troca curta ao mudar de estado; movimento reduzido congela no primeiro quadro.</p>
   <div class="grid" id="grid"></div>
+
+  <h3>Contorno no escuro: comparativo sobre #212121</h3>
+  <div class="cmp" id="cmp"></div>
+  <p class="cmp-note">Mesmas poses, sem redesenho. "Claro" só acrescenta um halo de 1 pixel lógico em #9a9a9a quando o tema é escuro. O padrão continua o original.</p>
 
   <h3>Base, coroa e variante</h3>
   <div class="pair" id="bases"></div>
@@ -76,7 +91,8 @@ h3{margin:28px 0 10px;font-size:var(--cp-fs-caps);letter-spacing:var(--codex-cap
 'use strict';
 const M = window.CodexPulseMascot;
 const params = new URLSearchParams(location.search);
-const ui = { t: params.get('t') === 'light' ? 'light' : 'dark', crown: params.get('c') !== '0' };
+const ui = { t: params.get('t') === 'light' ? 'light' : 'dark', crown: params.get('c') !== '0', ol: params.get('ol') === 'light' ? 'light' : 'original' };
+const CMP = ['waiting', 'terminal', 'timer', 'error'];
 const names = { k: 'Azul escuro (contorno)', b: 'Azul médio', s: 'Azul claro', c: 'Ciano da tela', n: 'Quase-preto da tela', w: 'Branco de brilho', g: 'Dourado da coroa' };
 let mounted = [];
 
@@ -93,6 +109,8 @@ function render() {
     ['Coordenador', true], ['Subagente (sem coroa)', false],
   ].map(([l, c]) => `<figure><div class="m" style="--scale:3" data-mount="idle" data-crown="${c}"></div><figcaption>${l}</figcaption></figure>`).join('') +
     `<figure><canvas id="crown" width="32" height="32" class="px-mascot" style="--scale:3"></canvas><figcaption>Coroa isolada</figcaption></figure>`;
+  document.getElementById('cmp').innerHTML = '<span></span>' + CMP.map((k) => `<span class="head">${M.byKey[k].label}</span>`).join('') +
+    [['Original', ''], ['Claro', 'ol-light']].map(([l, c]) => `<span class="lbl">${l}</span>` + CMP.map((k) => `<div class="m ${c}" style="--scale:3" data-mount="${k}" data-crown="true"></div>`).join('')).join('');
   document.querySelectorAll('[data-mount]').forEach((el) => mounted.push(M.mount(el, { state: el.dataset.mount, crown: el.dataset.crown ? el.dataset.crown === 'true' : ui.crown })));
   const cv = document.getElementById('crown'), ctx = cv.getContext('2d'), img = ctx.createImageData(32, 32);
   img.data.set(M.toRGBA(M.crownGrid())); ctx.putImageData(img, 0, 0);
@@ -101,12 +119,15 @@ function render() {
 }
 function sync() {
   document.documentElement.dataset.theme = ui.t;
+  document.documentElement.dataset.outline = ui.ol;
+  document.querySelectorAll('#outline button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.o === ui.ol)));
   document.querySelectorAll('#themes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === ui.t)));
   document.querySelectorAll('#variant button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.c === '1') === ui.crown)));
   document.getElementById('motion').checked = M.isReduced();
 }
 document.getElementById('themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.t = b.dataset.t; sync(); } });
 document.getElementById('variant').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.crown = b.dataset.c === '1'; render(); } });
+document.getElementById('outline').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ui.ol = b.dataset.o; sync(); } });
 document.getElementById('motion').addEventListener('change', (e) => { M.setReducedMotion(e.target.checked); sync(); });
 M.setReducedMotion(params.get('motion') === 'reduced');
 render();

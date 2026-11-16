@@ -1,4 +1,4 @@
-/* Codex Pulse — mascote em pixel art 32×32.
+/* Codex Usage HUD — mascote em pixel art 32×32.
    Fonte única: a prévia, a galeria e sprites/build-sprites.mjs desenham a partir daqui.
    Script clássico (funciona por file://) e também carregável no Node via vm. */
 (function (root) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codex Pulse — prévia</title>
+<title>Codex Usage HUD — prévia</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box}
@@ -192,7 +192,7 @@ button,select,input{font:inherit;color:inherit}
 </head>
 <body>
 <div class="bar" role="region" aria-label="Controles da prévia">
-  <h1>Codex Pulse <span>· prévia visual</span></h1>
+  <h1>Codex Usage HUD <span>· prévia visual</span></h1>
   <span class="fake">DADOS FICTÍCIOS</span>
   <label class="ctl">Cenário
     <select id="scenario"></select>
@@ -220,7 +220,7 @@ button,select,input{font:inherit;color:inherit}
     </div>
     <aside class="side" id="side" aria-label="Painel lateral do Codex (simulado)">
       <div class="tabs">
-        <span class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="2"/><path d="m5 6 2 1.5L5 9M8.5 9H11"/></svg>Codex Pulse</span>
+        <span class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="2"/><path d="m5 6 2 1.5L5 9M8.5 9H11"/></svg>Codex Usage HUD</span>
         <span class="tab" role="tab" aria-selected="false">Arquivos</span>
         <span class="sp"></span>
         <button class="icon-btn" id="collapse" type="button" aria-expanded="true" aria-controls="panel" title="Recolher painel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 10 4-4 4 4"/></svg></button>
@@ -386,10 +386,10 @@ function mcpHTML(s) {
   const tools = s.mcp.reduce((a, m) => a + m.tools, 0), schema = s.mcp.reduce((a, m) => a + m.schema, 0);
   return `<div class="card">
     <div>
-      <div class="mcp-row head"><span>Servidor</span><span class="n">Ferram.</span><span class="sz">Schema</span></div>
-      ${s.mcp.map((m) => `<div class="mcp-row"><span class="name" title="${esc(m.name)}">${esc(m.name)}</span><span class="n">${m.tools}</span><span class="sz">${tk(m.schema)}</span></div>`).join('')}
+      <div class="mcp-row head"><span>Servidor</span><span class="n">Ferram.</span><span class="sz" title="Estimativa de tokens do schema">Schema (est.)</span></div>
+      ${s.mcp.map((m) => `<div class="mcp-row"><span class="name" title="${esc(m.name)}">${esc(m.name)}</span><span class="n">${m.tools}</span><span class="sz" title="Estimativa">≈${tk(m.schema)}</span></div>`).join('')}
     </div>
-    <p class="foot-note">${tools} ferramentas · ${tk(schema)} tokens de schema enviados a cada turno.</p>
+    <p class="foot-note">${tools} ferramentas · ≈${tk(schema)} tokens de schema (estimativa). O host não informa a contagem exata.</p>
   </div>`;
 }
 
@@ -465,7 +465,7 @@ function render() {
   const collapsed = ui.collapsed ?? !!s.collapsed;
   mascots.splice(0).forEach((m) => m.destroy());
   const panel = $('panel');
-  panel.innerHTML = collapsed ? compactHTML(s) : `<main class="panel" aria-label="Codex Pulse">
+  panel.innerHTML = collapsed ? compactHTML(s) : `<main class="panel" aria-label="Codex Usage HUD">
     ${activityHTML(s)}
     <section class="sec" aria-labelledby="h-acc"><header class="sec-h"><h3 id="h-acc">Conta</h3><span class="sec-meta">Limites de uso</span></header>${accountHTML(s)}</section>
     <section class="sec" aria-labelledby="h-ctx"><header class="sec-h"><h3 id="h-ctx">Contexto</h3><span class="sec-meta">Esta conversa</span></header>${contextHTML(s)}</section>
@@ -473,7 +473,7 @@ function render() {
     <section class="sec" aria-labelledby="h-mcp"><header class="sec-h"><h3 id="h-mcp">Ferramentas MCP</h3><span class="sec-meta">Carregadas na sessão</span></header>${mcpHTML(s)}</section>
     ${crewHTML(s)}
     ${sessionsHTML(s)}
-    <footer class="panel-foot"><span>Somente leitura · atualiza a cada 15 s</span><span>Dados fictícios</span></footer>
+    <footer class="panel-foot"><span>Somente leitura · atualiza a cada 5 s</span><span>Dados fictícios</span></footer>
   </main>`;
   panel.querySelectorAll('[data-mount]').forEach((el) => mascots.push(M.mount(el, { state: el.dataset.mount, crown: el.dataset.crown !== 'false' })));
   $('crew-toggle')?.addEventListener('click', () => { ui.crewOpen = !ui.crewOpen; render(); });
@@ -487,7 +487,7 @@ function measure() {
   const body = $('side-body'), side = $('side');
   const r = side.getBoundingClientRect();
   let worst = body.scrollWidth - body.clientWidth;
-  body.querySelectorAll('*').forEach((el) => { const b = el.getBoundingClientRect(); if (b.width) worst = Math.max(worst, Math.ceil(b.right - r.right)); });
+  side.querySelectorAll('*').forEach((el) => { const b = el.getBoundingClientRect(); if (b.width) worst = Math.max(worst, Math.ceil(b.right - r.right)); });
   const bad = worst > 0;
   $('readout').dataset.bad = String(bad);
   $('readout').textContent = `painel ${Math.round(r.width)} px · ` + (bad ? `overflow ${worst} px` : 'sem overflow horizontal');

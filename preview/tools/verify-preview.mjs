@@ -54,6 +54,21 @@ try {
   await p.click('#collapse');
   ok((await p.locator('.panel').count()) === 1, 'expandir pelo botão');
   ok(!(await p.content()).includes('#90b7f5'), 'sem o azul #90b7f5');
+  ok((await p.title()).startsWith('Codex Usage HUD') && (await p.locator('.bar h1').innerText()).startsWith('Codex Usage HUD') && (await p.locator('.tab[aria-selected=true]').innerText()) === 'Codex Usage HUD', 'nome Codex Usage HUD no título, cabeçalho e aba');
+  ok(!(await p.content()).includes('Codex Pulse'), 'nenhum "Codex Pulse" na prévia');
+  ok((await p.locator('.panel-foot').innerText()).includes('atualiza a cada 5 s'), 'rodapé: atualiza a cada 5 s');
+  const mcpNote = await p.locator('#h-mcp').locator('xpath=../..').locator('.foot-note').innerText();
+  ok(mcpNote.includes('≈21,6k') && mcpNote.includes('estimativa'), 'schema MCP marcado como estimativa');
+  ok((await p.locator('.mcp-row:not(.head) .sz').allInnerTexts()).every((t) => t.startsWith('≈')), 'valores por servidor com ≈');
+  // Cabeçalho da aba e página inteira em tela estreita (319 px de painel).
+  const n = await page({ width: 360, height: 800 });
+  for (const t of ['dark', 'light']) {
+    await n.goto(url('index.html', `?s=1&w=319&t=${t}&motion=reduced`));
+    await n.waitForFunction(() => document.documentElement.dataset.overflow !== undefined);
+    const o = await n.evaluate(() => { const side = document.getElementById('side').getBoundingClientRect(); return { over: document.documentElement.dataset.overflow, doc: document.documentElement.scrollWidth > innerWidth, tabs: [...document.querySelectorAll('.tabs > *')].every((el) => el.getBoundingClientRect().right <= side.right) }; });
+    ok(o.over === 'false' && !o.doc && o.tabs, `viewport 360 · painel 319 · ${t}: cabeçalho e página sem overflow`);
+  }
+  await n.close();
 
   // Capturas
   const shoot = async (q, name) => { await p.goto(url('index.html', q)); await p.addStyleTag({ content: '.bar{position:static}' }); await p.waitForTimeout(250); await p.locator('#side').screenshot({ path: path.join(shots, name) }); };
@@ -80,8 +95,19 @@ try {
   const anim = await g.evaluate(() => getComputedStyle(document.querySelector('#grid .px-mascot')).animationName);
   ok(anim === 'none', 'movimento reduzido remove a flutuação CSS');
   await g.uncheck('#motion');
+  const filt = () => g.evaluate(() => getComputedStyle(document.querySelector('#grid .px-mascot')).filter);
+  ok((await filt()) === 'none', 'contorno no escuro: padrão original');
+  ok((await g.locator('#cmp canvas').count()) === 8, 'comparativo lado a lado com 4 poses × 2 contornos');
+  ok((await g.evaluate(() => getComputedStyle(document.querySelector('#cmp .ol-light .px-mascot')).filter)) !== 'none', 'comparativo: coluna clara com halo');
+  await g.click('#outline [data-o=light]');
+  ok((await filt()) !== 'none', 'contorno claro aplicado no escuro');
+  await g.click('#themes [data-t=light]');
+  ok((await filt()) === 'none', 'contorno claro não afeta o tema claro');
   await g.goto(url('gallery.html', '?t=dark&motion=reduced')); await g.waitForTimeout(200);
   await g.screenshot({ path: path.join(shots, 'galeria-escuro.png'), fullPage: true });
+  await g.locator('#cmp').screenshot({ path: path.join(shots, 'galeria-contorno-comparativo.png') });
+  await g.goto(url('gallery.html', '?t=dark&ol=light&motion=reduced')); await g.waitForTimeout(200);
+  await g.screenshot({ path: path.join(shots, 'galeria-escuro-contorno-claro.png'), fullPage: true });
   await g.goto(url('gallery.html', '?t=light&motion=reduced')); await g.waitForTimeout(200);
   await g.screenshot({ path: path.join(shots, 'galeria-claro.png'), fullPage: true });
   await g.setViewportSize({ width: 360, height: 800 });

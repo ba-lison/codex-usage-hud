@@ -63,11 +63,23 @@ ok   controle de parada só desabilitado, na opção de prévia
 ok   recolher pelo botão
 ok   expandir pelo botão
 ok   sem o azul #90b7f5
+ok   nome Codex Usage HUD no título, cabeçalho e aba
+ok   nenhum "Codex Pulse" na prévia
+ok   rodapé: atualiza a cada 5 s
+ok   schema MCP marcado como estimativa
+ok   valores por servidor com ≈
+ok   viewport 360 · painel 319 · dark: cabeçalho e página sem overflow
+ok   viewport 360 · painel 319 · light: cabeçalho e página sem overflow
 ok   galeria: sprites 3× dentro dos cartões (1180 px)
 ok   galeria com 19 poses
 ok   poses animam com movimento normal
 ok   movimento reduzido congela as poses
 ok   movimento reduzido remove a flutuação CSS
+ok   contorno no escuro: padrão original
+ok   comparativo lado a lado com 4 poses × 2 contornos
+ok   comparativo: coluna clara com halo
+ok   contorno claro aplicado no escuro
+ok   contorno claro não afeta o tema claro
 ok   galeria sem overflow em 360 px
 ok   galeria: sprites dentro dos cartões (360 px)
 ok   console sem erros/avisos

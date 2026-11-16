@@ -1,4 +1,4 @@
-# Design system do Codex para o Codex Pulse
+# Design system do Codex para o Codex Usage HUD
 
 **Fonte:** CSS do renderer do Codex Desktop **26.1111.2228.0** (Windows, `app.asar`), extraído em **2026-11-16** com `preview/tools/extract-codex-css.mjs`. O CSS bruto fica em `preview/.codex-css/` (ignorado pelo Git) e não é redistribuído. Só os valores estão em `preview/tokens.css`.
 
@@ -99,13 +99,14 @@ Casca do app, para referência (não usada como fallback):
 | Botão (ícone) | 28×28, raio `md`, fundo transparente, hover `--cp-hover` |
 | Seletor segmentado | fundo `--cp-track`, item ativo `--cp-bg` + `shadow-sm` + hairline |
 | Aviso | linha com ícone 14px; `warning`/`danger` com fundo 10%; nota discreta sem fundo em `--cp-text-3` |
+| Estimativa | valor com `≈` e a palavra "estimativa" (ex.: schema MCP `≈21,6k tokens (estimativa)`); o host não entrega a contagem exata de tokens do schema |
 | Controle indisponível | botão tracejado, `disabled`, cursor `not-allowed`, com texto "indisponível no plugin"; só existe na prévia |
 
 ## Mascote
 
 Paleta fixa de 7 cores, independente do tema: `#1b2470` contorno, `#3d5ce0` azul médio, `#86a6ff` azul claro, `#62f0e6` ciano, `#0c1022` tela, `#ffffff` brilho, `#f0be4a` coroa. Grade 32×32, ampliação inteira com `image-rendering: pixelated`. Fonte única: `preview/mascot.js`. PNGs em `sprites/` (gerados por `node sprites/build-sprites.mjs`).
 
-**Limite conhecido:** no tema escuro, o contorno `#1b2470` some contra o fundo `#212121`. A cabeça continua legível pelo azul médio; acessórios finos (ampulheta, moldura do terminal) perdem a borda. Alternativa a decidir: contorno 1px claro só no tema escuro (CSS `drop-shadow`) ou contorno mais claro na paleta.
+**Limite conhecido:** no tema escuro, o contorno `#1b2470` some contra o fundo `#212121`. A cabeça continua legível pelo azul médio; acessórios finos (ampulheta, moldura do terminal) perdem a borda. A galeria tem o controle **Contorno no escuro: Original / Claro** e um comparativo lado a lado sobre `#212121` (ampulheta, terminal, cronômetro, erro). "Claro" acrescenta um halo de 1 pixel lógico em `#9a9a9a` via `drop-shadow`, sem mudar a paleta nem as poses. O padrão continua o original; a decisão fica com o Bali.
 
 ## O que foi extraído e o que foi inferido
 
