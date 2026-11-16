@@ -1,242 +1,975 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uso restante</title><style>
-:root {color-scheme:dark;font:13px/1.5 var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);color:#ededed;background:#18181b;--panel-text:#ededed;--panel-muted:#8f8f99;--panel-line:#ffffff12;--panel-track:#ffffff12;}
-*{box-sizing:border-box}body{margin:0;min-width:0}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #90b7f5;outline-offset:4px}
-  .companion { display:flex; align-items:center; gap:13px; padding:15px 0 18px; }
-  .mascot-stage { position:relative; isolation:isolate; flex:0 0 116px; width:116px; height:126px; }
-  .mascot-stage .mascot { position:absolute; left:5px; bottom:4px; width:72px; height:78px; z-index:3; transform-origin:50% 90%; }
-  .principal-crown { position:absolute; left:0; top:0; width:22px; height:15px; z-index:3; color:#d7bd83; transform:translate(25.75px,.38px); filter:drop-shadow(0 1px 1px #11111480); pointer-events:none; }
-  .mascot-ground { position:absolute; left:15px; bottom:3px; width:51px; height:5px; border-radius:50%; background:#09090b; opacity:.45; }
-  .activity-prop { position:absolute; left:55px; top:0; width:75px; height:53px; z-index:2; color:#b7cef3; transform:scale(.62); transform-origin:top left; opacity:.82; pointer-events:none; }
-  .prop-bubble { position:relative; width:75px; height:49px; display:flex; align-items:center; justify-content:center; border:1px solid #44444c; border-radius:9px; background:#202024; box-shadow:0 2px 5px #10101230; }
-  .prop-bubble::after { content:''; position:absolute; bottom:-4px; left:13px; width:7px; height:7px; transform:rotate(45deg); background:#202024; border-right:1px solid #44444c; border-bottom:1px solid #44444c; }
-  .prop-bubble svg { display:block; overflow:visible; }
-  .thought-cloud { position:relative; width:75px; height:49px; }
-  .thought-cloud > svg { width:75px; height:49px; color:#6b6b77; overflow:visible; }
-  .thought-dots { position:absolute; display:flex; gap:5px; left:27px; top:19px; }
-  .thought-dots i { width:4px; height:4px; background:#b7cef3; border-radius:50%; animation:thought 1.8s ease-in-out infinite; }
-  .thought-dots i:nth-child(2) { animation-delay:.22s; }
-  .thought-dots i:nth-child(3) { animation-delay:.44s; }
-  .waiting-sign { position:absolute; top:9px; left:6px; display:flex; align-items:center; justify-content:center; gap:5px; width:68px; height:31px; border:1px solid #be9c64; border-radius:5px; background:#343024; color:#efd29e; font-size:11px; font-weight:500; transform-origin:17px 54px; animation:raise-sign 2.8s ease-in-out infinite; }
-  .waiting-sign::after { content:''; position:absolute; width:4px; height:26px; top:29px; left:15px; border-radius:0 0 2px 2px; background:#96794c; z-index:-1; }
-  .waiting-sign svg { width:13px; height:13px; }
-  .terminal-prop { display:block; padding:6px 7px; align-items:initial; color:#b7d8c8; }
-  .terminal-top { display:flex; align-items:center; gap:3px; height:6px; margin-bottom:5px; }
-  .terminal-top i { width:3px; height:3px; border-radius:50%; background:#7d8e85; }
-  .terminal-top span { height:2px; width:27px; background:#50545a; margin-left:auto; }
-  .terminal-code { display:flex; align-items:center; gap:4px; height:10px; font:11px/1 ui-monospace,Consolas,monospace; }
-  .terminal-type { display:inline-block; width:30px; height:3px; transform-origin:left; background:repeating-linear-gradient(to right,#b7d8c8 0 3px,transparent 3px 5px); animation:type-command 2.4s steps(6,end) infinite; }
-  .terminal-caret { display:inline-block; width:4px; height:9px; background:#b7d8c8; animation:caret .9s steps(1) infinite; }
-  .terminal-output { display:block; height:2px; margin:4px 0 0 10px; width:33px; background:#727d78; transform-origin:left; animation:terminal-output 2.4s ease infinite; }
-  .terminal-output.short { width:23px; margin-top:3px; animation-delay:.15s; }
-  .web-globe { transform-origin:29px 25px; animation:globe-turn 3.6s ease-in-out infinite; }
-  .web-search { animation:search-web 2.4s ease-in-out infinite; }
-  .web-dot { transform-origin:29px 25px; animation:orbit-web 4s linear infinite; }
-  .book-scan { animation:scan-book 2.8s ease-in-out infinite; }
-  .reading-prop { align-items:flex-start; padding-top:3px; }
-  .editor-pen { animation:write-file 1.9s ease-in-out infinite; }
-  .editor-line { transform-origin:19px 0; animation:write-line 2.8s ease-in-out infinite; }
-  .compress-paper { transform-origin:12px 15px; animation:compact-paper 2.6s ease-in-out infinite; }
-  .compress-paper.second { animation-delay:.2s; }
-  .compact-summary { animation:compact-summary 2.6s ease-in-out infinite; }
-  .compact-caption { position:absolute; left:0; bottom:4px; width:100%; text-align:center; font-size:9px; color:#aaaab4; }
-  .compact-prop { align-items:flex-start; padding-top:4px; }
-  .node-a { animation:node-work 2.4s ease-in-out infinite; }
-  .node-b { animation:node-work 2.4s .8s ease-in-out infinite; }
-  .node-c { animation:node-work 2.4s 1.6s ease-in-out infinite; }
-  .done-prop { color:#a8d8bb; }
-  .done-check { stroke-dasharray:24; stroke-dashoffset:0; animation:draw-check .5s ease-out both; }
-  .stop-prop { color:#e4a2a2; }
-  .stop-prop svg { animation:stop-arrival .3s ease-out both; }
-  .error-prop { color:#e1b87c; }
-  .mascot-stage[data-state=waiting] .mascot { animation:attention-body 2.8s ease-in-out infinite; }
-  .mascot-stage[data-state=idle] .mascot { animation:rest-breathe 4s ease-in-out infinite; }
-  .mascot-stage[data-state=interrupted] .mascot { animation:stop-body .35s ease-out both; }
-  .mascot-stage[data-state=compacting] .mascot { animation:compact-body 2.6s ease-in-out infinite; }
-  @keyframes thought { 0%,65%,100% { opacity:.35; transform:translateY(0); } 25% { opacity:1; transform:translateY(-2px); } }
-  @keyframes raise-sign { 0%,100% { transform:translateY(1px) rotate(-5deg); } 45%,65% { transform:translateY(-4px) rotate(0); } }
-  @keyframes attention-body { 0%,100% { transform:rotate(-1deg); } 50% { transform:rotate(2deg); } }
-  @keyframes type-command { 0%,10% { transform:scaleX(0); } 55%,85% { transform:scaleX(1); } 100% { transform:scaleX(0); } }
-  @keyframes caret { 50% { opacity:0; } }
-  @keyframes terminal-output { 0%,45%,100% { opacity:.15; transform:scaleX(.5); } 65%,85% { opacity:.8; transform:scaleX(1); } }
-  @keyframes globe-turn { 0%,100% { transform:scaleX(1); } 50% { transform:scaleX(.6); } }
-  @keyframes search-web { 0%,100% { transform:translate(0,0); } 50% { transform:translate(-4px,-3px); } }
-  @keyframes orbit-web { to { transform:rotate(360deg); } }
-  @keyframes scan-book { 0%,100% { transform:translateY(0); opacity:.3; } 50% { transform:translateY(12px); opacity:.9; } }
-  @keyframes write-file { 0%,100% { transform:translate(0,0); } 35% { transform:translate(-4px,3px); } 65% { transform:translate(1px,5px); } }
-  @keyframes write-line { 0%,100% { transform:scaleX(.25); } 75% { transform:scaleX(1); } }
-  @keyframes compact-paper { 0%,15%,100% { transform:translateX(0) scaleX(1); opacity:1; } 55%,80% { transform:translateX(15px) scaleX(.4); opacity:.2; } }
-  @keyframes compact-summary { 0%,20%,100% { opacity:.45; } 60%,85% { opacity:1; } }
-  @keyframes compact-body { 0%,100% { transform:translateY(0); } 55% { transform:translateY(2px) scaleY(.97); } }
-  @keyframes node-work { 0%,100% { opacity:.35; } 35% { opacity:1; } }
-  @keyframes draw-check { from { stroke-dashoffset:24; } to { stroke-dashoffset:0; } }
-  @keyframes stop-arrival { from { transform:scale(.8); opacity:.3; } to { transform:scale(1); opacity:1; } }
-  @keyframes stop-body { 0% { transform:translateX(2px) rotate(3deg); } 55% { transform:translateX(-1px) rotate(-2deg); } 100% { transform:none; } }
-  @keyframes rest-breathe { 0%,100% { transform:translateY(1px) scaleY(.98); } 50% { transform:translateY(-1px) scaleY(1); } }
-  .mascot { flex:0 0 64px; width:64px; height:69.3333px; background-image:url('__CODEX_SPRITE__'); background-size:800% 1100%; background-position:0 0; background-repeat:no-repeat; }
-  .activity { min-width:0; }
-  .activity-title { font-size:13px; font-weight:500; margin:0 0 3px; }
-  .activity-detail { margin:0; color:#8f8f99; font-size:11px; text-wrap:pretty; }
-  .meter { border-top:1px solid #ffffff12; padding:19px 0 23px; }
-  .meter-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
-  .meter h3 { margin:0; font-size:12px; font-weight:500; color:#d3d3d9; }
-  .values { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-variant-numeric:tabular-nums; margin-bottom:12px; }
-  .large { font-size:29px; font-weight:600; letter-spacing:-1px; line-height:1.15; }
-  .suffix { font-size:11px; color:#91919a; margin-left:5px; }
-  .available { font-size:11px; color:#a0a0aa; white-space:nowrap; }
-  .track { height:5px; background:#ffffff12; border-radius:3px; overflow:hidden; }
-  .fill { width:100%; height:100%; border-radius:inherit; background:#90b7f5; transform-origin:left; transform:scaleX(.14); transition:transform .45s ease,background .2s; }
-  .context-fill { background:#90b7f5; }
-  .context[data-severity=warning] .context-fill { background:#dfb474; }
-  .context[data-severity=danger] .context-fill { background:#ee9393; }
-  .reset { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px 12px; margin:13px 0 0; color:#9696a0; font-size:11px; font-variant-numeric:tabular-nums; }
-  .reset strong { color:#d1d1d7; font-weight:400; }
-  .tokens-line { margin:13px 0 0; font-size:15px; font-weight:500; text-align:right; color:#b9b9c3; font-variant-numeric:tabular-nums; }
-  .tokens-line .used { color:#ededf2; }
-  .tokens-line .slash { margin:0 5px; color:#8e8e99; }
-  .warning[hidden],.error[hidden] { display:none; }
-  .warning { margin:15px 0 0; padding-left:9px; border-left:1px solid #ffffff20; color:#9898a3; font-size:11px; line-height:1.65; text-wrap:pretty; }
-  .warning[data-level=suggest],.warning[data-level=constant] { border-left-color:#b8a17a70; color:#c0ad8e; }
-  .crew-controls { margin-top:26px; padding-top:20px; border-top:1px solid #ffffff12; }
-  .crew-controls .control { margin-bottom:12px; }
-  .crew[hidden],.crew-list[hidden] { display:none; }
-  .crew { border-top:1px solid #ffffff12; padding-top:19px; }
-  .crew-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .crew-heading h3 { margin:0; display:flex; align-items:center; gap:8px; font-size:12px; font-weight:500; color:#d3d3d9; }
-  .crew-count { min-width:18px; padding:1px 5px; background:#ffffff09; border-radius:4px; font-size:10px; text-align:center; color:#b8b8c3; font-variant-numeric:tabular-nums; }
-  .crew-toggle { display:flex; align-items:center; gap:4px; padding:4px 0 4px 6px; font-size:10px; color:#9696a1; background:transparent; border:0; border-radius:4px; }
-  .crew-toggle:hover { color:#ddddE5; }
-  .crew-toggle svg { width:12px; height:12px; transition:transform .15s; }
-  .crew-toggle[aria-expanded=false] svg { transform:rotate(-90deg); }
-  .crew-summary { margin:5px 0 0; font-size:11px; color:#898994; font-variant-numeric:tabular-nums; }
-  .agent { padding:19px 0 17px; border-bottom:1px solid #ffffff0c; }
-  .agent:last-child { border-bottom:0; padding-bottom:2px; }
-  .agent-heading { display:flex; align-items:center; gap:9px; min-width:0; }
-  .agent-mascot { position:relative; flex:0 0 42px; width:42px; height:45.5px; }
-  .agent-name-block { flex:1; min-width:0; }
-  .agent-name { display:block; margin:0; font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#dedee5; }
-  .agent-model { margin:2px 0 0; font-size:10px; color:#858591; }
-  .agent-stop { flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:5px 6px; margin-right:-6px; background:transparent; border:0; border-radius:5px; font-size:10px; color:#9999a4; }
-  .agent-stop svg { width:8px; height:8px; }
-  .agent-stop:hover { background:#ee93930b; color:#dfaaaa; }
-  .agent-stop:disabled { color:#777783; cursor:wait; }
-  .agent-outcome { margin-left:auto; color:#a0bfae; display:grid; place-items:center; }
-  .agent-outcome svg { width:15px; height:15px; }
-  .agent[data-state=interrupted] .agent-outcome,.agent[data-state=error] .agent-outcome { color:#c1a0a0; }
-  .agent-activity { display:flex; align-items:center; gap:6px; margin:10px 0 3px; font-size:11px; color:#b7b7c1; }
-  .agent-activity svg { width:12px; height:12px; flex:0 0 12px; color:#8b9bb7; }
-  .agent-target { margin:0 0 13px; color:#7f7f8b; font-size:10px; line-height:1.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .agent-metric { display:flex; justify-content:space-between; gap:10px; margin:11px 0 6px; font-size:10px; color:#858591; font-variant-numeric:tabular-nums; }
-  .agent-metric .metric-value { color:#b8b8c4; text-align:right; }
-  .agent-track { height:3px; background:#ffffff0c; border-radius:2px; overflow:hidden; }
-  .agent-track .fill { transition:transform .3s; }
-  .agent-track.context-track { height:2px; }
-  .context-track .fill { background:#899bb8; opacity:.65; }
-  .agent[data-state=done] .task-track .fill { background:#9abbab; }
-  .agent[data-state=interrupted] .task-track .fill,.agent[data-state=error] .task-track .fill { background:#a2949c; }
-  .agent-footer { display:flex; justify-content:space-between; gap:10px; margin-top:11px; font-size:10px; color:#777783; font-variant-numeric:tabular-nums; }
-  .agent-footer time { color:#93939f; }
-  .error { margin:0 0 17px; font-size:11px; color:#ceae82; }
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uso restante</title>
+<style>
+:root {
+  color-scheme: light dark;
 
-.panel{width:100%;max-width:480px;margin:0 auto;padding:20px;min-height:0;overflow-wrap:anywhere}
-[hidden]{display:none!important}.panel[data-paused=true] *{animation-play-state:paused!important}.fill{transform:scaleX(0)}.companion{padding-top:15px}.activity-detail{overflow-wrap:anywhere}.values>div{min-width:0}.available{white-space:normal;text-align:right}.agent-stop:disabled{cursor:default}.agent-model{overflow-wrap:anywhere}.agent-metric{flex-wrap:wrap}.agent-target{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.error{margin-top:14px}.track[data-unavailable=true]{opacity:.5}.agent-name{overflow-wrap:anywhere}.agent-footer{flex-wrap:wrap}
-:root[data-theme=light]{color-scheme:light;color:#242424;background:#fff;--panel-text:#242424;--panel-muted:#686873;--panel-line:#00000014;--panel-track:#00000012}
-:root[data-theme=light] .activity-title,:root[data-theme=light] .large,:root[data-theme=light] .tokens-line .used,:root[data-theme=light] .meter h3,:root[data-theme=light] .crew-heading h3,:root[data-theme=light] .agent-name{color:#242424}
-:root[data-theme=light] .activity-detail,:root[data-theme=light] .available,:root[data-theme=light] .suffix,:root[data-theme=light] .reset,:root[data-theme=light] .agent-activity,:root[data-theme=light] .agent-target,:root[data-theme=light] .agent-model,:root[data-theme=light] .agent-footer,:root[data-theme=light] .agent-metric,:root[data-theme=light] .crew-summary{color:#686873}
-:root[data-theme=light] .meter,:root[data-theme=light] .crew,:root[data-theme=light] .agent{border-color:#00000014}:root[data-theme=light] .track,:root[data-theme=light] .agent-track{background:#00000012}:root[data-theme=light] .tokens-line,:root[data-theme=light] .reset strong,:root[data-theme=light] .agent-metric .metric-value{color:#555563}
-:root[data-theme=light] .warning{color:#656571;border-left-color:#00000020}:root[data-theme=light] .warning[data-level=suggest],:root[data-theme=light] .warning[data-level=constant]{color:#856329;border-left-color:#96733b70}
-@media(max-width:360px){.panel{padding:17px}.mascot-stage{flex-basis:104px;width:104px}.companion{gap:9px}.large{font-size:27px}.reset{font-size:10px}}
-@media(max-width:260px){.panel{padding:12px}.companion{gap:4px}.mascot-stage{flex-basis:94px;width:94px}.activity-prop{left:48px;transform:scale(.56)}.values{flex-wrap:wrap}.available{margin-left:auto}.crew-heading{gap:5px}.agent-name{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-</style></head><body><main id="panel" class="panel" aria-busy="true">          <section class="companion" aria-label="Atividade da conversa">
-            <div id="mascot-stage" class="mascot-stage" data-state="unavailable">
-              <span class="mascot-ground" aria-hidden="true"></span>
-              <div id="mascot" class="mascot" role="img" aria-label="Codex principal: atividade indisponível"><svg id="principal-crown" class="principal-crown" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 6 5 5-8 5 8 6-5-2 11H6Z" fill="#8b703e"/><path d="M6 19h18"/><circle cx="4" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="2" r="1.2" fill="currentColor" stroke="none"/><circle cx="26" cy="5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
-              <div id="activity-prop" class="activity-prop" aria-hidden="true"></div>
-            </div>
-            <div class="activity"><p id="activity-title" class="activity-title" role="status">Atividade indisponível</p><p id="activity-detail" class="activity-detail">O host não forneceu eventos desta conversa.</p></div>
-          </section>
-          <section class="meter" aria-labelledby="five-title">
-            <div class="meter-heading"><h3 id="five-title">Janela de 5 horas</h3></div>
-            <div class="values"><div><strong id="five-value" class="large">—</strong><span class="suffix">usado</span></div><span id="five-rest" class="available">Sem leitura</span></div>
-            <div id="five-progress" class="track" role="progressbar" aria-label="Consumo na janela de 5 horas" aria-valuemin="0" aria-valuemax="100"><div id="five-fill" class="fill"></div></div>
-            <p class="reset"><span>Renova às <strong id="reset-time">—</strong></span><strong id="reset-countdown">Renovação não informada</strong></p>
-          </section>
-          <section id="context" class="meter context" aria-labelledby="context-title" data-severity="normal">
-            <div class="meter-heading"><h3 id="context-title">Contexto</h3></div>
-            <div class="values"><div><strong id="context-value" class="large">—</strong><span class="suffix">ocupado</span></div><span id="context-rest-percent" class="available">Não informado</span></div>
-            <div id="context-progress" class="track" role="progressbar" aria-label="Ocupação da janela de contexto" aria-valuemin="0" aria-valuemax="100"><div id="context-fill" class="fill context-fill"></div></div>
-            <p id="tokens-summary" class="tokens-line"><span id="tokens-used" class="used">—</span><span class="slash">/</span><span id="tokens-limit">—</span></p>
-            <p id="context-warning" class="warning" role="note" hidden></p>
-          </section>
-          <section id="crew" class="crew" aria-labelledby="crew-title" hidden>
-            <header class="crew-heading"><h3 id="crew-title">Subagentes <span id="crew-count" class="crew-count" aria-label="Agentes ativos">0</span></h3><button id="crew-toggle" class="crew-toggle" type="button" aria-expanded="true" aria-controls="crew-list"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg><span id="crew-toggle-label">Ocultar</span></button></header>
-            <p id="crew-summary" class="crew-summary" title="Consumo acumulado deste grupo; separado da ocupação da janela de contexto."></p>
-            <div id="crew-list" class="crew-list"></div>
-          </section>
-          <p id="read-error" class="error" hidden></p>
-</main><script>
-(()=>{
-  const svg=(content,extra='')=>'<svg viewBox="0 0 64 44" width="64" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '+extra+'>'+content+'</svg>';
-  const bubble=(content,kind='')=>'<div class="prop-bubble '+kind+'">'+content+'</div>';
-  const props={
-    thinking:'<div class="thought-cloud">'+svg('<path d="M18 33c-13 0-15-16-5-20 0-11 17-14 23-5 10-5 22 2 20 12 11 9 2 21-9 18H23" fill="#242429"/><circle cx="17" cy="41" r="3" fill="#242429"/><circle cx="10" cy="47" r="1.8" fill="#242429"/>','style="height:54px"')+'<span class="thought-dots"><i></i><i></i><i></i></span></div>',
-    waiting:'<div class="waiting-sign"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 2.5h10v7H8l-3 3v-3H3z"/><path d="M8 4.5v2m0 1v.5"/></svg><span>Sua vez</span></div>',
-    reading:bubble(svg('<path d="M16 5h22l8 8v25H16z" stroke="#727e93"/><path d="M22 9h19l8 8v24H22z" fill="#242429"/><path d="M41 9v8h8m-21 6h15m-15 6h15m-15 6h10"/><path class="book-scan" d="M26 20h19" stroke="#d9e6fb" stroke-width="2.5"/>','style="height:32px"')+'<span class="compact-caption">lendo arquivos</span>','reading-prop'),
-    editing:bubble(svg('<path d="M16 5h22l9 9v25H16z"/><path d="M38 5v9h9m-9 7 5 4-5 4m-13-8-5 4 5 4"/><path class="editor-line" d="M21 33h17" stroke="#c4d8f9"/><g class="editor-pen" stroke="#e0c18e"><path d="m40 28 13-14 4 4-13 14-6 2z"/><path d="m51 17 3 3"/></g>')),
-    terminal:bubble('<div class="terminal-top"><i></i><i></i><i></i><span></span></div><div class="terminal-code"><span>&gt;</span><span class="terminal-type"></span><i class="terminal-caret"></i></div><span class="terminal-output"></span><span class="terminal-output short"></span>','terminal-prop'),
-    web:bubble(svg('<path d="M8 8h48M11 4h1m4 0h1m4 0h1" stroke="#777783"/><circle cx="29" cy="25" r="13"/><path d="M16 25h26"/><g class="web-globe"><ellipse cx="29" cy="25" rx="7" ry="13"/><path d="M19 18c7 3 13 3 20 0m-20 14c7-3 13-3 20 0"/></g><g class="web-dot"><circle cx="29" cy="12" r="2" fill="#b7cef3" stroke="none"/></g><g class="web-search" stroke="#d1e0f7" stroke-width="2"><circle cx="45" cy="31" r="6" fill="#242429"/><path d="m49.5 35.5 6 6"/></g>')),
-    agents:bubble(svg('<path d="M32 10v12M13 33v-9h38v9" stroke="#777f90"/><rect x="25" y="4" width="14" height="12" rx="3"/><g class="node-a"><rect x="6" y="30" width="13" height="11" rx="3"/><path d="m10 34 2 2-2 2"/></g><g class="node-b"><rect x="26" y="30" width="13" height="11" rx="3"/><path d="m30 34 2 2-2 2"/></g><g class="node-c"><rect x="45" y="30" width="13" height="11" rx="3"/><path d="m49 34 2 2-2 2"/></g>')),
-    compacting:bubble(svg('<g class="compress-paper"><rect x="5" y="5" width="16" height="23" rx="2"/><path d="M9 11h8m-8 5h8m-8 5h5"/></g><g class="compress-paper second"><rect x="12" y="9" width="16" height="23" rx="2" fill="#242429"/><path d="M16 15h8m-8 5h8m-8 5h5"/></g><path d="M29 20h10m-4-4 4 4-4 4" stroke="#8b95a5"/><g class="compact-summary"><rect x="45" y="11" width="14" height="19" rx="2" fill="#2e3b50"/><path d="M49 17h6m-6 5h6" stroke="#d0e0f8"/></g>','style="height:34px"')+'<span class="compact-caption">resumindo</span>','compact-prop'),
-    done:bubble(svg('<circle cx="32" cy="22" r="14"/><path class="done-check" d="m24 22 6 6 11-12" stroke-width="2.5"/>'),'done-prop'),
-    interrupted:bubble(svg('<path d="m25 7 14 0 10 10v10L39 37H25L15 27V17z"/><rect x="26" y="16" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>'),'stop-prop'),
-    error:bubble(svg('<path d="m29 8-15 26c-1 2 0 4 3 4h30c3 0 4-2 3-4L35 8c-1-2-5-2-6 0z"/><path d="M32 17v9m0 5v1" stroke-width="2.5"/>'),'error-prop'),
-    idle:''
+  /* ── Valores do Codex (extraídos) ─────────────────────────── */
+  --codex-surface: light-dark(#fff, #212121);
+  --codex-surface-secondary: light-dark(#e8e8e8, #303030);
+  --codex-surface-tertiary: light-dark(#f3f3f3, #414141);
+  --codex-text: light-dark(#0d0d0d, #fff);
+  --codex-text-secondary: light-dark(#5d5d5d, #cdcdcd);
+  --codex-text-tertiary: light-dark(#8f8f8f, #afafaf);
+  --codex-text-info: light-dark(#3a83f7, #63a8f8);
+  --codex-border: light-dark(#0000001a, #ffffff26);
+  --codex-border-heavy: light-dark(#00000026, #fff3);
+  --codex-border-light: light-dark(#0000000d, #ffffff0d);
+  --codex-ring: light-dark(#00000026, #fff3);
+  --codex-ghost-hover: light-dark(#0000000d, #ffffff1a);
+
+  /* Status */
+  --codex-text-success: light-dark(#00a240, #40c977);
+  --codex-text-warning: light-dark(#e25507, #ff8549);
+  --codex-text-error: light-dark(#e02e2a, #ff6764);
+  --codex-accent: light-dark(#0285ff, #339cff);
+  --codex-caution: light-dark(#ffc300, #ffd240);
+
+  --codex-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --codex-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Tipografia */
+  --codex-text-2xs-size: .625rem;  --codex-text-2xs-lh: .875rem;
+  --codex-text-xs-size: .75rem;    --codex-text-xs-lh: 1rem;
+  --codex-text-sm-size: .875rem;   --codex-text-sm-lh: 1.25rem;
+  --codex-text-md-size: 1rem;      --codex-text-md-lh: 1.5rem;
+  --codex-heading-xs-size: 1rem;   --codex-heading-xs-lh: 1.5rem;
+  --codex-caps-md-size: .6875rem;  --codex-caps-md-lh: .9375rem; --codex-caps-md-tracking: .65px;
+  --codex-weight-normal: 400;
+  --codex-weight-medium: 500;
+  --codex-weight-semibold: 600;
+
+  /* Espaço, raio, sombra */
+  --codex-spacing: 4px;
+  --codex-radius-xs: .25rem;
+  --codex-radius-sm: .375rem;
+  --codex-radius-md: .5rem;
+  --codex-radius-lg: .625rem;
+  --codex-radius-xl: .75rem;
+  --codex-radius-2xl: 1rem;
+  --codex-radius-full: 9999px;
+  --codex-shadow-sm: 0px 1px 2px -1px #00000014;
+  --codex-shadow-md: 0px 2px 4px -1px #00000014;
+  --codex-shadow-lg: 0px 4px 8px -2px #0000001a;
+  --codex-shadow-hairline: 0 0 0 1px var(--codex-border-light);
+
+  /* ── Tokens do painel: host primeiro, Codex depois ─────────── */
+  --cp-bg: var(--color-background-primary, var(--codex-surface));
+  --cp-text: var(--color-text-primary, var(--codex-text));
+  --cp-text-2: var(--color-text-secondary, var(--codex-text-secondary));
+  --cp-text-3: var(--color-text-tertiary, var(--codex-text-tertiary));
+  --cp-border: var(--color-border-primary, var(--codex-border));
+  --cp-border-light: var(--color-border-secondary, var(--codex-border-light));
+  --cp-ring: var(--color-ring-primary, var(--codex-ring));
+  --cp-card: var(--color-background-secondary, color-mix(in srgb, var(--cp-text) 3.5%, var(--cp-bg)));
+  --cp-track: color-mix(in srgb, var(--cp-text) 10%, transparent);
+  --cp-fill: var(--cp-text-2);
+  --cp-hover: var(--codex-ghost-hover);
+  --cp-accent: var(--color-text-info, var(--codex-accent));
+  --cp-success: var(--color-text-success, var(--codex-text-success));
+  --cp-warning: var(--color-text-warning, var(--codex-text-warning));
+  --cp-danger: var(--color-text-danger, var(--codex-text-error));
+  --cp-warning-bg: color-mix(in srgb, var(--cp-warning) 10%, transparent);
+  --cp-danger-bg: color-mix(in srgb, var(--cp-danger) 10%, transparent);
+
+  --cp-font: var(--font-sans, var(--codex-font-sans));
+  --cp-mono: var(--font-mono, var(--codex-font-mono));
+  --cp-fs-2xs: var(--font-text-2xs-size, var(--codex-text-2xs-size));
+  --cp-fs-xs: var(--font-text-xs-size, var(--codex-text-xs-size));
+  --cp-fs-sm: var(--font-text-sm-size, var(--codex-text-sm-size));
+  --cp-fs-md: var(--font-text-md-size, var(--codex-text-md-size));
+  --cp-fs-caps: var(--codex-caps-md-size);
+
+  --cp-radius-sm: var(--border-radius-sm, var(--codex-radius-sm));
+  --cp-radius-md: var(--border-radius-md, var(--codex-radius-md));
+  --cp-radius-lg: var(--border-radius-lg, var(--codex-radius-lg));
+  --cp-radius-xl: var(--border-radius-xl, var(--codex-radius-xl));
+  --cp-radius-full: var(--border-radius-full, var(--codex-radius-full));
+  --cp-shadow-sm: var(--shadow-sm, var(--codex-shadow-sm));
+  --cp-shadow-hairline: var(--shadow-hairline, var(--codex-shadow-hairline));
+  --cp-space: var(--codex-spacing);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0;min-width:0}
+body{font:13px/1.45 var(--cp-font);color:var(--cp-text);background:var(--cp-bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}
+[hidden]{display:none !important}
+.panel[data-paused=true] *{animation-play-state:paused !important}
+
+/* ── Painel ── */
+.panel{width:100%;max-width:480px;margin:0 auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cp-text-3);flex:0 0 auto}
+.dot.live{background:var(--cp-success)}
+.dot.work{background:var(--cp-accent)}
+.dot.bad{background:var(--cp-danger)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:var(--cp-radius-full);background:var(--cp-track);font-size:11px;font-weight:600;color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* cabeçalho da conversa */
+.conv-h{display:flex;align-items:flex-start;gap:10px;padding:4px 4px 6px;min-width:0}
+.conv-h .dot{margin-top:7px}
+.conv-h div{min-width:0}
+.conv-title{margin:0;font-size:15px;line-height:20px;font-weight:600;overflow-wrap:anywhere}
+.conv-meta{margin:2px 0 0;font-size:12px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* cartão */
+.card{background:var(--cp-card);border:1px solid var(--cp-border-light);border-radius:var(--cp-radius-xl);min-width:0}
+.card-h{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:0 12px;border:0;background:none;text-align:left;min-width:0}
+button.card-h{cursor:pointer;border-radius:var(--cp-radius-xl)}
+button.card-h:hover{background:var(--cp-hover)}
+.card-h .ic{width:16px;height:16px;flex:0 0 auto;color:var(--cp-text-2)}
+.card-h h3{margin:0;font-size:13px;font-weight:600;white-space:nowrap}
+.card-h .meta{flex:1;min-width:0;text-align:right;font-size:11.5px;color:var(--cp-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-h .chev{width:16px;height:16px;flex:0 0 auto;color:var(--cp-text-3);transition:transform .16s ease}
+.card-h[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.card-b{padding:2px 12px 12px;min-width:0}
+/* comprimir/expandir Conta e Contexto */
+.cbtn{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:-6px;flex:0 0 auto;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
+.cbtn:hover{background:var(--cp-hover);color:var(--cp-text)}
+.cbtn svg{width:16px;height:16px;transition:transform .16s ease}
+.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.card[data-compact=true] > .card-h{min-height:36px}
+.card[data-compact=true] > .card-b{padding:0 12px 10px}
+.card[data-compact=true] > .card-b > * + *{margin-top:6px}
+.mini-row{display:grid;grid-template-columns:52px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:12px;min-width:0}
+/* Compacto alinhado: uma grade por cartão (width 100%), colunas iguais em Conta e Contexto. */
+.mini-grid{display:grid;width:100%;grid-template-columns:52px 30px minmax(36px,1fr) 9px 64px 8px 60px;column-gap:0;row-gap:6px;align-items:center;min-width:0}
+.mini-grid .mini-row{display:contents}
+.mini-grid .lbl{font-size:11px;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini-grid .val{font-size:11px;font-weight:600;justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-grid .track.mini{height:3px;width:auto;justify-self:stretch;margin-left:4px}
+.mini-grid .vdiv{justify-self:center;width:1px;height:12px;background:var(--cp-border)}
+.mini-grid .cd,.mini-grid .at{font-size:10px;color:var(--cp-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini-grid .cd{justify-self:start;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-grid .at{justify-self:start;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-grid .sep{justify-self:center;font-size:10px;color:var(--cp-text-3)}
+.mini-grid .none{grid-column:4 / -1;font-size:10px;color:var(--cp-text-3);justify-self:end}
+.mini-grid .tok{grid-column:7 / 8;justify-self:start;text-align:left;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--cp-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track.mini{height:3px}
+.card-b > * + *{margin-top:10px}
+.card[data-open=true] > button.card-h{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.divider{height:1px;background:var(--cp-border-light);border:0;margin:12px 0}
+
+/* trilha de progresso */
+.track{position:relative;height:6px;border-radius:var(--cp-radius-full);background:var(--cp-track);overflow:hidden}
+.track > i{position:absolute;inset:0;transform-origin:left;transform:scaleX(calc(var(--v,0)/100));background:var(--cp-fill);border-radius:inherit;transition:transform .3s ease}
+.track[data-sev=warning] > i{background:var(--cp-warning)}
+.track[data-sev=danger] > i{background:var(--cp-danger)}
+.track[data-empty=true]{background:repeating-linear-gradient(90deg,var(--cp-track) 0 4px,transparent 4px 7px)}
+.track .tick{position:absolute;top:0;bottom:0;width:1px;background:var(--cp-bg);opacity:.9}
+.track.thin{height:4px}
+
+/* atividade */
+.activity{display:flex;align-items:center;gap:12px;padding:12px;min-width:0}
+.m-stage{position:relative;flex:0 0 auto;width:calc(64px * var(--scale));height:calc(56px * var(--scale) + 3px)}
+.m-stage .px-mascot{position:absolute;left:0;top:0}
+.m-stage::after{content:"";position:absolute;left:calc(6px * var(--scale));bottom:0;width:calc(28px * var(--scale));height:4px;border-radius:50%;background:var(--cp-text);opacity:.12}
+.m-stage[data-state=unavailable] .px-mascot{filter:grayscale(1);opacity:.45}
+.act-text{min-width:0;flex:1}
+.eyebrow{margin:0 0 2px;font-size:11.5px;color:var(--cp-text-3)}
+.act-title{margin:0;font-size:15px;line-height:20px;font-weight:600;overflow-wrap:anywhere}
+.act-detail{margin:2px 0 0;font-size:12px;color:var(--cp-text-2);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-detail.prose{font-family:inherit;white-space:normal}
+.act-meta{margin:4px 0 0;font-size:11px;color:var(--cp-text-3)}
+
+/* pixel art */
+.px-mascot{display:block;width:calc(64px * var(--scale,2));height:calc(56px * var(--scale,2));image-rendering:crisp-edges;image-rendering:pixelated}
+.px-enter > .px-mascot{transform-origin:50% 100%;animation:px-enter .16s steps(4,end) 1}
+@keyframes px-enter{from{opacity:.4;transform:translateY(calc(3px * var(--scale,2))) scaleY(.88)}to{opacity:1;transform:none}}
+
+/* conta */
+.win-top,.win-foot,.ctx-top,.ctx-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.win-label{font-weight:500;color:var(--cp-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.win-val{white-space:nowrap;color:var(--cp-text-2);font-size:12px}
+.win-val b{color:var(--cp-text);font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.2px}
+.win-foot{font-size:12px;color:var(--cp-text-2)}
+.win-foot .cd{color:var(--cp-text-3);white-space:nowrap}
+.win > * + *{margin-top:6px}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--cp-radius-lg);font-size:12px;line-height:17px}
+.alert svg{flex:0 0 auto;width:14px;height:14px;margin-top:1.5px}
+.alert p{margin:0}
+.alert b{display:block;font-weight:600;margin-bottom:1px}
+.alert.danger{background:var(--cp-danger-bg);color:var(--cp-danger)}
+.alert.danger p{color:var(--cp-text-2)}
+.alert.warning{background:var(--cp-warning-bg);color:var(--cp-warning)}
+.alert.warning p{color:var(--cp-text-2)}
+.alert.note{padding:0;color:var(--cp-text-3)}
+.alert.info{border:1px dashed var(--cp-border);color:var(--cp-text-2)}
+
+/* contexto */
+.big{font-size:24px;line-height:28px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.ctx-tokens{font-size:12px;color:var(--cp-text-2);white-space:nowrap}
+.ctx-tokens b{color:var(--cp-text);font-weight:600}
+.ctx-foot{font-size:12px;color:var(--cp-text-3)}
+
+/* subagentes */
+.crew-b{padding:0 0 4px}
+.agent{border-top:1px solid var(--cp-border-light);min-width:0}
+.agent[data-ended=true]{opacity:.78}
+.agent-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 42px 22px;column-gap:5px;align-items:center;padding:6px 8px 6px 10px;min-height:48px}
+.agent-av{--scale:0.6875;position:relative;width:calc(64px * var(--scale));height:calc(56px * var(--scale))}
+.agent-av::after{display:none}
+.agent-id{min-width:0}
+.agent-name{margin:0;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-name .role{font-weight:400;color:var(--cp-text-3)}
+.agent-meta{display:flex;align-items:center;gap:5px;margin:1px 0 0;font-size:11px;color:var(--cp-text-2);min-width:0}
+.agent-meta span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-ctx,.agent-time{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;justify-self:end;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agent-ctx .ic,.agent-time .ic{width:12px;height:12px;flex:0 0 auto;color:var(--cp-text-3)}
+.agent-ctx{color:var(--cp-text-2)}
+.agent-time{color:var(--cp-text)}
+.agent-toggle{display:inline-grid;place-items:center;width:22px;height:22px;border:0;border-radius:var(--cp-radius-md);background:none;color:var(--cp-text-3);cursor:pointer}
+.agent-toggle:hover{background:var(--cp-hover);color:var(--cp-text)}
+.agent-toggle svg{width:15px;height:15px;transition:transform .16s ease}
+.agent-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.agent-detail{padding:0 12px 10px 59px;min-width:0}
+.agent-detail > * + *{margin-top:3px}
+.agent-task{margin:0;font-size:12px;color:var(--cp-text-2);overflow-wrap:anywhere}
+.agent-nums{margin:0;font-size:11.5px;color:var(--cp-text-3);font-variant-numeric:tabular-nums}
+.agent-model{margin:0;font-size:11px;color:var(--cp-text-3);font-family:var(--cp-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.agent-bar-lbl{font-size:11px;color:var(--cp-text-3);flex:0 0 auto;white-space:nowrap}
+.agent-bar .track{flex:1}
+.card-b.crew-b > * + *{margin-top:0}
+
+.panel-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--cp-text-3);padding:6px 4px 0}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+[data-motion=reduced] *,[data-motion=reduced] *::before,[data-motion=reduced] *::after{animation:none !important;transition:none !important}
+</style>
+</head>
+<body>
+<main id="panel" class="panel" aria-label="Codex Usage HUD" aria-busy="true">
+  <div id="conv-slot" hidden></div>
+  <section id="activity-card" class="card activity" aria-label="Atividade da conversa">
+    <div id="mascot-stage" class="m-stage" style="--scale:2" data-state="unavailable" role="img" aria-label="Codex: Atividade indisponível"></div>
+    <div class="act-text">
+      <p class="eyebrow">Atividade da conversa</p>
+      <h2 id="activity-title" class="act-title" role="status">Atividade indisponível</h2>
+      <p id="activity-detail" class="act-detail prose">O host não forneceu eventos desta conversa.</p>
+      <p id="activity-meta" class="act-meta">Sem eventos recebidos</p>
+    </div>
+  </section>
+  <section id="acc-card" class="card" data-card="acc" data-compact="false" aria-labelledby="h-acc"></section>
+  <section id="ctx-card" class="card" data-card="ctx" data-compact="false" aria-labelledby="h-ctx"></section>
+  <section id="crew-card" class="card" data-card="crew" data-open="true" aria-labelledby="h-crew" hidden></section>
+  <div id="read-error" class="alert danger" role="status" hidden></div>
+  <footer class="panel-foot"><span>Somente leitura · atualiza a cada 5 s</span><span id="panel-plan">v0.5.0</span></footer>
+</main>
+<script>
+/* __MASCOT_START__ */
+/* Codex Usage HUD — mascote em pixel art, montado em camadas.
+   Fonte única baseada em preview/mascot.js (rig aprovado com 20 estados + unavailable).
+   Script clássico incorporável em main.html pelo build-ui.mjs. */
+(function (root) {
+  'use strict';
+
+  const W = 64, H = 56;
+  const PALETTE = {
+    k: '#101c3a', // contorno
+    n: '#203060', // tela e sombras profundas
+    d: '#3e5ece', // azul sombra
+    b: '#527cf0', // azul médio
+    s: '#72a0ff', // azul claro (nuvem)
+    c: '#6ee6f5', // ciano do rosto
+    w: '#ffffff', // brilho
+    g: '#f0be4a', // dourado da coroa
   };
-  const states = {
-    idle:{title:'Em repouso',detail:'Nenhuma tarefa em andamento',row:0,count:6,start:0,speed:1000},
-    thinking:{title:'Pensando',detail:'Preparando a próxima etapa',row:6,count:6,speed:220},
-    reading:{title:'Lendo arquivos',detail:'Consultando o projeto',row:7,count:6,speed:300},
-    editing:{title:'Editando arquivos',detail:'Refinando a interface',row:7,count:6,speed:180},
-    terminal:{title:'Executando no terminal',detail:'Verificando as alterações',row:7,count:6,speed:150},
-    web:{title:'Pesquisando na web',detail:'Consultando referências',row:7,count:6,speed:220},
-    agents:{title:'Coordenando agentes',detail:'Acompanhando tarefas em paralelo',row:7,count:6,speed:240},
-    waiting:{title:'Esperando você',detail:'Sua resposta é o próximo passo',row:3,count:4,speed:550},
-    compacting:{title:'Compactando contexto',detail:'Resumindo a conversa',row:8,count:6,speed:200},
-    done:{title:'Concluído',detail:'A etapa foi finalizada',row:4,count:5,speed:160},
-    interrupted:{title:'Interrompido',detail:'A execução foi interrompida',row:5,count:1,start:2,speed:1000},
-    error:{title:'Leitura indisponível',detail:'Últimos valores preservados',row:5,count:8,speed:200}
+  const SOURCE = { stand: [0, 0] };
+
+  const STAND = [
+    '.............kkkk...................',
+    '...........kndddddnk..kkk...........',
+    '..........nbsssssssdkddddnk.........',
+    '.........nssssssssssbssssssn........',
+    '........nsssssssssssssssssssn.......',
+    '........dssssssssssssssssssssk......',
+    '.......ksssssssssssssssssssssdk.....',
+    '.....kknbsssssssssssssssssssssn.....',
+    '....ndssssssssssssssssssssssssnk....',
+    '...dsssssssssssssssssssssssssssbn...',
+    '..nsssssssssssssssssssssssssssssbn..',
+    '.kdsssssssssdddddddddddddbbssssssbk.',
+    '.nbbssssssdnnnnnnnnnnnnnkkkndsssssn.',
+    'kdbbbbsssdnnnnnnnnnnnnnnnnnnkdssssbk',
+    'nbbbbbbssnnnnnnnnnnnnnnnnnnnnnbssssk',
+    'ndbbbbbbsknnnbnnnnnnnnnnnnnnnkdssssk',
+    'ndbbbbbbbknnnccnnnnnnnnnnnnnnkdbbbbk',
+    'kdbbbbbbbknnndccnnnnnnnnnnnnnkdbbbbk',
+    'kddbbbbbbknnnnnccnnnnnnnnnnnnkdbbbbk',
+    'knddbbbbbknnnnncsnnnnnnnnnnnnkdbbbdk',
+    '.kndbbbbbknnndcsnnnnndccccsnnkdbbbn.',
+    '..nbbbbbbknnncbnnnnnnnddddnnnkdbbbn.',
+    '..kdbbbbbnnnnnnnnnnnnnnnnnnnnkdbbbn.',
+    '..kdbbbbbdnnnnnnnnnnnnnnnnnnnnbbbbk.',
+    '..kddbbbbbnnnnnnnnnnnnnnnnnnnbbbbnk.',
+    '...kdddbbbbdnnkkkkkkkkkkknndbbbbdk..',
+    '....nddddbbbbbbbbbbbbbbbbbbbbbbdk...',
+    '....knddddbbbbbbbbbbbbbbbbbbbdnk....',
+    '......knnnddddbbbbbbbbbbbddnnk......',
+    '........knnkknkkkkkkkkknnknk........',
+    '.......kdddndddddddddddddnndk.......',
+    '......kdbbdndbbbssbbbbbbbdkddk......',
+    '.....knbbbnnbbbbscsbssssbbndbdk.....',
+    '.....kdbbbndbbbbbcsbsccsbbndbbn.....',
+    '.....ndbbbnddbbbssbbbbbbbbndbbbk....',
+    '....kddbbdkdddbbbbbbbbbbbdkdbbbk....',
+    '....kndbbdknddddddddbbbbdkkddbbk....',
+    '.....kdddk.kdddddddddddnnk.kddn.....',
+    '......kkk..kdddnnknnnnnddk..kkk.....',
+    '...........kdbbbdk.kddbbdk..........',
+    '...........kdbbbdk.kdbbbn...........',
+    '...........kndbbn..kddddk...........',
+    '............kkkkk..kkkkkk...........',
+  ];
+  const CROWN = ['g...gg...g', 'gg.gggg.gg', 'gggggggggg', 'ggwggggwgg', 'gggggggggg'];
+
+  const grid = (w, h) => ({ w, h, a: new Array(w * h).fill(null) });
+  const at = (g, x, y) => (x >= 0 && y >= 0 && x < g.w && y < g.h ? g.a[y * g.w + x] : null);
+  function put(g, x, y, c) { if (x >= 0 && y >= 0 && x < g.w && y < g.h) g.a[y * g.w + x] = c; }
+  function stamp(g, rows, x0, y0, map) {
+    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+      const ch = rows[y][x];
+      if (ch !== '.') put(g, x0 + x, y0 + y, map ? map(ch, x, y) : ch);
+    }
+  }
+  function blit(dst, src, x0, y0) { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const c = at(src, x, y); if (c) put(dst, x0 + x, y0 + y, c); } }
+  const fromRows = (rows) => { const g = grid(rows[0].length, rows.length); stamp(g, rows, 0, 0); return g; };
+  function crop(src, x0, y0, w, h) { const g = grid(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(g, x, y, at(src, x0 + x, y0 + y)); return g; }
+  function rot(src, ccw) { const g = grid(src.h, src.w); for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { if (ccw) put(g, y, src.w - 1 - x, at(src, x, y)); else put(g, src.h - 1 - y, x, at(src, x, y)); } return g; }
+  function flipV(src) { const g = grid(src.w, src.h); for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) put(g, x, src.h - 1 - y, at(src, x, y)); return g; }
+  function outline(g) {
+    const edge = [];
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (at(g, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !at(g, x + dx, y + dy))) edge.push([x, y]);
+    edge.forEach(([x, y]) => put(g, x, y, 'k'));
+    return g;
+  }
+  function bbox(g) {
+    let x0 = g.w, y0 = g.h, x1 = -1, y1 = -1;
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (at(g, x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
+  const bboxCrop = (g) => { const b = bbox(g); return crop(g, b.x0, b.y0, b.w, b.h); };
+  function epx(src) {
+    const out = grid(src.w * 2, src.h * 2);
+    for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+      const P = at(src, x, y), A = at(src, x, y - 1), B = at(src, x + 1, y), C = at(src, x - 1, y), D = at(src, x, y + 1);
+      put(out, 2 * x, 2 * y, C === A && C !== D && A !== B ? A : P);
+      put(out, 2 * x + 1, 2 * y, A === B && A !== C && B !== D ? B : P);
+      put(out, 2 * x, 2 * y + 1, D === C && D !== B && C !== A ? C : P);
+      put(out, 2 * x + 1, 2 * y + 1, B === D && B !== A && D !== C ? D : P);
+    }
+    return out;
+  }
+
+  const HEAD_W = 40, HEAD_H = 31, HEAD_DX = -2;
+  function cloudHead() {
+    const CX = HEAD_W / 2, CY = 15.4, A = 14.6, B = 10.2;
+    const ring = [[90, 5.6], [52, 5.6], [16, 5.0], [-20, 5.0], [-56, 4.8], [-90, 4.6]];
+    const lobes = ring.flatMap(([deg, r]) => { const t = deg * Math.PI / 180, x = A * Math.cos(t), y = CY - B * Math.sin(t); return x === 0 || Math.abs(x) < 1e-9 ? [[CX, y, r]] : [[CX + x, y, r], [CX - x, y, r]]; });
+    const inEllipse = (px, py) => ((px - CX) / (A - 0.6)) ** 2 + ((py - CY) / (B - 0.4)) ** 2 <= 1;
+    const g = grid(HEAD_W, HEAD_H);
+    for (let y = 0; y < HEAD_H; y++) for (let x = 0; x < HEAD_W; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      let best = null, depth = -Infinity;
+      for (const [cx, cy, r] of lobes) { const d = r - Math.hypot(px - cx, py - cy); if (d >= 0 && d > depth) { depth = d; best = [cx, cy, r]; } }
+      const inCore = inEllipse(px, py);
+      if (!best && !inCore) continue;
+      let c = py < HEAD_H * 0.58 ? 's' : 'b';
+      if (best && !inCore && depth < 1.6 && (py - best[1]) / best[2] > 0.45) c = c === 's' ? 'b' : 'd';
+      if (py > HEAD_H - 3.5) c = 'd';
+      put(g, x, y, c);
+    }
+    outline(g);
+    const S = { x0: 9, x1: 30, y0: 10, y1: 23 }, cut = [3, 1, 1];
+    for (let y = S.y0; y <= S.y1; y++) {
+      const k = Math.min(y - S.y0, S.y1 - y), inset = k < cut.length ? cut[k] : 0;
+      for (let x = S.x0 + inset; x <= S.x1 - inset; x++) {
+        const edge = y === S.y0 || y === S.y1 || x === S.x0 + inset || x === S.x1 - inset;
+        put(g, x, y, edge ? 'k' : 'n');
+      }
+    }
+    for (let x = S.x0 + 3; x <= S.x1 - 3; x++) put(g, x, S.y1 + 1, 'd');
+    return { g, screen: { x0: S.x0 + 1, x1: S.x1 - 1, y0: S.y0 + 1, y1: S.y1 - 1 } };
+  }
+  const BASE_ROWS = STAND.map((r) => { const R = r.slice(r.length / 2); return [...R].reverse().join('') + R; });
+  const BW = BASE_ROWS[0].length, BH = BASE_ROWS.length;
+  const ROW = { torso: 29, legs: 39 }, COL = { armL: 10, armR: 26 };
+  const RIG = (() => {
+    const base = outline(fromRows(BASE_ROWS));
+    const seen = new Set(); let best = [];
+    for (let y = 0; y < ROW.torso; y++) for (let x = 0; x < BW; x++) {
+      if (at(base, x, y) !== 'n' || seen.has(y * BW + x)) continue;
+      const comp = [], stack = [[x, y]]; seen.add(y * BW + x);
+      while (stack.length) {
+        const [cx, cy] = stack.pop(); comp.push([cx, cy]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy, k = ny * BW + nx; if (at(base, nx, ny) === 'n' && !seen.has(k)) { seen.add(k); stack.push([nx, ny]); } }
+      }
+      if (comp.length > best.length) best = comp;
+    }
+    const sy = best.map((p) => p[1]), sx = best.map((p) => p[0]);
+    const screen = { x0: Math.min(...sx), x1: Math.max(...sx), y0: Math.min(...sy), y1: Math.max(...sy) };
+    for (let y = screen.y0; y <= screen.y1; y++) { const row = best.filter((p) => p[1] === y).map((p) => p[0]); if (row.length) for (let x = Math.min(...row); x <= Math.max(...row); x++) put(base, x, y, 'n'); }
+    for (let y = 31; y <= 35; y++) for (let x = COL.armL + 1; x < COL.armR - 1; x++) if ('cs'.includes(at(base, x, y))) put(base, x, y, 'b');
+    stamp(base, ['c.....', '.c.ccc', 'c.....'], 15, 32);
+    const cloud = cloudHead(), head = cloud.g;
+    const torso = outline(crop(base, COL.armL, ROW.torso, COL.armR - COL.armL, ROW.legs - ROW.torso));
+    const armL = outline(crop(base, 0, ROW.torso, COL.armL, ROW.legs - ROW.torso));
+    const armR = outline(crop(base, COL.armR, ROW.torso, BW - COL.armR, ROW.legs - ROW.torso));
+    const legs = crop(base, 0, ROW.legs, BW, BH - ROW.legs);
+    const top = bbox(crop(head, 0, 0, HEAD_W, 3));
+    return { head, torso, armL, armR, armLUp: flipV(armL), armRUp: flipV(armR), armLOut: outline(rot(bboxCrop(armL), false)), armROut: outline(rot(bboxCrop(armR), true)), legs, screen: cloud.screen, headTopCx: HEAD_DX + (top.x0 + top.x1) / 2 };
+  })();
+  const hand = (arm, up) => { const b = bbox(arm), y = up ? b.y0 : b.y1, xs = []; for (let x = 0; x < arm.w; x++) if (at(arm, x, y)) xs.push(x); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y }; };
+  const HAND = { L: hand(RIG.armL, false), R: hand(RIG.armR, false), LUp: hand(RIG.armLUp, true), RUp: hand(RIG.armRUp, true), ROut: (() => { const b = bbox(RIG.armROut); return { x: b.x1, y: (b.y0 + b.y1) / 2 }; })() };
+
+  const OX = 5, OY = H - BH;
+
+  const EYES = {
+    chev: [0, 0, ['c...', 'cc..', '.cc.', '..cc', '.cc.', 'cc..', 'c...']],
+    blink: [0, 3, ['cccc']],
+    lid: [0, 3, ['cccc', '.cc.']],
+    o: [0, 1, ['.cc.', 'c..c', 'c..c', 'c..c', '.cc.']],
+    eq: [0, 2, ['cccc', '....', 'cccc']],
+    down: [0, 3, ['c..c', '.cc.']],
+    dot: [1, 2, ['cc', 'cc', 'cc']],
+    up: [0, 2, ['.cc.', 'c..c']],
+    x: [0, 1, ['c..c', '.cc.', '.cc.', 'c..c']],
+    star: [0, 1, ['..c..', '..c..', 'ccwcc', '..c..', '..c..']],
+    dollar: [0, 0, ['.ccc', 'c...', 'c...', '.cc.', '...c', '...c', 'ccc.']],
+    dchev: [-1, 1, ['c...c..', '.c...c.', '..c...c', '.c...c.', 'c...c..']],
+  };
+  const MOUTHS = {
+    cursor: [7, 6, ['cccccc']],
+    cursorR: [8, 6, ['ccccc']],
+    ibeam: [8, 0, ['ccc', '.c.', '.c.', '.c.', '.c.', '.c.', 'ccc']],
+    q: [8, 0, ['.cc.', 'c..c', '...c', '..c.', '.c..', '....', '.c..']],
+    smile: [7, 4, ['c....c', '.cccc.']],
+    lines: [7, 1, ['cccccc', '......', 'ccccc.', '......', 'cccc..']],
+    flat: [7, 4, ['ccccc']],
+    tilde: [7, 3, ['.cc..c', 'c..cc.']],
+    o2: [8, 1, ['.cc.', 'c..c', 'c..c', 'c..c', '.cc.']],
+    squeeze: [7, 3, ['cc..cc', '.cccc.']],
+  };
+  function face(g, key, f, F, blink) {
+    const glyph = (def, dx = 0, dy = 0) => stamp(g, def[2], F.x + def[0] + dx, F.y + def[1] + dy);
+    const E = EYES, M = MOUTHS, eye = (e) => glyph(blink ? E.blink : e);
+    switch (key) {
+      case 'idle': eye(E.chev); if (f % 2 === 0) glyph(M.cursor); break;
+      case 'thinking': eye(E.chev); for (let i = 0; i <= f % 3; i++) put(g, F.x + 7 + i * 2, F.y + 6, 'c'); break;
+      case 'web': eye(E.o); if (!blink) put(g, F.x + 2, F.y + 3, 'w'); glyph(M.cursor); break;
+      case 'browser': eye(E.eq); glyph(M.cursor); break;
+      case 'page': eye(E.down); glyph(M.cursor); break;
+      case 'file': eye(E.down); glyph(M.lines); break;
+      case 'search': { glyph(E.o); glyph(M.o2); const p = [1, 2, 2, 1][f % 4]; put(g, F.x + p, F.y + 3, 'w'); put(g, F.x + 8 + p, F.y + 3, 'w'); break; }
+      case 'editing': eye(E.chev); if (f % 2 === 0) glyph(M.ibeam); break;
+      case 'terminal': eye(E.dollar); if (f % 2 === 0) glyph(M.cursor); break;
+      case 'agents': eye(E.dchev); glyph(M.cursorR); break;
+      case 'question': eye(E.chev); glyph(M.q); break;
+      case 'image': eye(E.star); glyph(M.cursor); break;
+      case 'tool': eye(E.dot); glyph(M.flat); break;
+      case 'timer': eye(E.dot); if (f % 2 === 0) glyph(M.cursor); break;
+      case 'waiting': glyph(E.lid); if (f < 2) glyph(M.cursor); break;
+      case 'turnEnded': eye(E.up); glyph(M.cursor); break;
+      case 'done': glyph(E.up); glyph(M.smile); break;
+      case 'compacting': glyph(E.eq); glyph(M.squeeze); break;
+      case 'interrupted': stamp(g, Array(7).fill('cc...cc'), F.x + 3, F.y); break;
+      case 'error':
+        if (f === 3) { glyph(E.x, 1); glyph(M.tilde, -1); for (let x = 0; x < 14; x += 2) put(g, F.x + x, F.y + 8, 'b'); }
+        else { glyph(E.x); glyph(M.tilde); }
+        break;
+      case 'unavailable': glyph(E.blink); break;
+      default: eye(E.chev); glyph(M.cursor);
+    }
+  }
+
+  const P = {
+    cloud: ['.kkk.kkk.', 'kwwwkwwwk', 'kwwwwwwwk', 'kwwwwwwwk', '.kwwwwwk.', '..kkkkk..'],
+    globe: ['..kkkk..', '.kbbbbk.', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', '.kbbbbk.', '..kkkk..'],
+    browser: ['kkkkkkkkk', 'kwswssssk', 'kkkkkkkkk', 'kwwwwwwwk', 'kwssswwwk', 'kwwwwwwwk', 'kwsswwwwk', 'kkkkkkkkk'],
+    page: ['kkkkkkkk', 'kbbbbbbk', 'kwwwwwwk', 'kwsssswk', 'kwwwwwwk', 'kwssswwk', 'kwwwwwwk', 'kwsssswk', 'kwwwwwwk', 'kkkkkkkk'],
+    file: ['kkkkk...', 'kwwwkk..', 'kwwwksk.', 'kwwwkkkk', 'kwwwwwwk', 'kwbbcwwk', 'kwwwwwwk', 'kwcbbbwk', 'kwwwwwwk', 'kwbcwwwk', 'kkkkkkkk'],
+    lens: ['.kkkk....', 'kssssk...', 'kswwsk...', 'kswssk...', 'kssssk...', '.kkkkbk..', '.....kbk.', '......kbk', '.......k.'],
+    pencil: ['.....kk.', '....ksk.', '...kggk.', '..kggk..', '.kggk...', 'kwwk....', 'knk.....'],
+    term: ['kkkkkkkkk', 'ksssssssk', 'knnnnnnnk', 'knnnnnnnk', 'knnnnnnnk', 'knnnnnnnk', 'knnnnnnnk', 'kkkkkkkkk'],
+    mini: ['.kkkk.', 'kbbbbk', 'kbncbk', 'kbbbbk', '.kkkk.', '.k..k.'],
+    bubbleQ: ['.kkkkkkk.', 'kwwwwwwwk', 'kwwbbbwwk', 'kwwwwbwwk', 'kwwwbbwwk', 'kwwwbwwwk', 'kwwwwwwwk', 'kwwwbwwwk', '.kkkkkkk.', '.kk......', 'k........'],
+    picture: ['kkkkkkkkk', 'knnnnnggk', 'knnnnnggk', 'knnnnnnnk', 'knnnsnnnk', 'knnsssnnk', 'knsssssbk', 'kkkkkkkkk'],
+    watch: ['...kkk...', '....k....', '..kkkkk..', '.kwwwwwk.', 'kwwwwwwwk', 'kwwwwwwwk', 'kwwwnwwwk', 'kwwwwwwwk', '.kwwwwwk.', '..kkkkk..'],
+    hourglass: ['kkkkkkk', '.k...k.', '.k...k.', '..k.k..', '..k.k..', '.k...k.', '.k...k.', 'kkkkkkk'],
+    key: ['.kkkkkkk.', 'kwwwwwwwk', 'kwwwwwbwk', 'kwbwwwbwk', 'kbbbbbbwk', 'kwbwwwwwk', 'ksssssssk', '.kkkkkkk.'],
+    warn: ['....k....', '...kgk...', '...kgk...', '..kgkgk..', '..kgkgk..', '.kgggggk.', '.kggkggk.', 'kkkkkkkkk'],
+    plug: ['kkkk.', 'kbbkk', 'kbbks', 'kbbk.', 'kbbks', 'kbbkk', 'kkkk.'],
+    sparkS: ['.g.', 'gwg', '.g.'],
+    sparkL: ['..g..', '..g..', 'ggwgg', '..g..', '..g..'],
   };
 
+  function prop(g, key, f) {
+    switch (key) {
+      case 'thinking':
+        stamp(g, P.cloud, 23, 0);
+        for (let i = 0; i < 3; i++) put(g, 25 + i * 2, 3, i <= f % 3 ? 'b' : 's');
+        put(g, 22, 6, 's'); put(g, 21, 5 + (f % 2), null);
+        break;
+      case 'web': {
+        stamp(g, P.globe, 23, 12);
+        for (let x = 1; x < 7; x++) put(g, 23 + x, 16, 'c');
+        const m = [2, 3, 4, 5][f];
+        for (let y = 1; y < 7; y++) if (!(y === 1 || y === 6) || (m > 1 && m < 6)) put(g, 23 + m, 12 + y, 'c');
+        put(g, 25, 14, 'w');
+        break;
+      }
+      case 'browser': {
+        stamp(g, P.browser, 23, 11);
+        const [ax, ay] = [[27, 14], [29, 15], [25, 16]][f];
+        stamp(g, ['k..', 'kk.', 'kwk', 'kk.'], ax, ay);
+        break;
+      }
+      case 'page': {
+        stamp(g, P.page, 23, 10);
+        const row = [3, 5, 7][f];
+        for (let x = 2; x < 6; x++) if (g.a[(10 + row) * g.w + 23 + x] === 's') put(g, 23 + x, 10 + row, 'c');
+        put(g, 22, 10 + row, 'c');
+        break;
+      }
+      case 'file':
+        stamp(g, P.file, 23, 10 + (f < 2 ? 0 : 1));
+        break;
+      case 'search': {
+        const [x, y] = [[22, 13], [23, 12], [23, 14], [22, 14]][f];
+        stamp(g, P.lens, x, y);
+        break;
+      }
+      case 'editing': {
+        const o = f % 2;
+        stamp(g, P.pencil, 24, 12 + o);
+        for (let i = 0; i <= f; i++) put(g, 24 + i, 20, 'c');
+        break;
+      }
+      case 'terminal': {
+        stamp(g, P.term, 23, 12);
+        const lines = ['c.ccc', 'ccccc', 'c.cc', 'cccc'];
+        for (let i = 0; i < Math.min(f, 4); i++) stamp(g, [lines[i]], 24, 14 + i);
+        if (f < 4) put(g, 24, 14 + f, 'w');
+        break;
+      }
+      case 'agents':
+        stamp(g, P.mini, 24, 11 + (f === 0 ? 0 : 1));
+        stamp(g, P.mini, 25, 20 + (f === 0 ? 1 : 0));
+        put(g, 22, 18, 's'); put(g, 23, 18, 's');
+        break;
+      case 'question':
+        stamp(g, P.bubbleQ, 23, f === 0 ? 0 : 1);
+        break;
+      case 'image': {
+        stamp(g, P.picture, 23, 12);
+        const shown = f + 2;
+        for (let y = shown; y < 7; y++) for (let x = 1; x < 8; x++) put(g, 23 + x, 12 + y, 'n');
+        if (shown < 7) for (let x = 1; x < 8; x++) put(g, 23 + x, 12 + shown, 'c');
+        if (f % 2 === 0) stamp(g, P.sparkS, 29, 8); else put(g, 30, 9, 'w');
+        break;
+      }
+      case 'tool': gear(g, 23, 12, f % 2); break;
+      case 'timer': {
+        stamp(g, P.watch, 23, 11);
+        const hand = [[[4, 4], [4, 5]], [[5, 6], [6, 6]], [[4, 7], [4, 8]], [[2, 6], [3, 6]]][f];
+        for (const [x, y] of hand) put(g, 23 + x, 11 + y, 'b');
+        break;
+      }
+      case 'waiting': {
+        stamp(g, P.hourglass, 24, 11);
+        const row = (r, full) => { if (full) for (let x = 2; x < 5; x++) put(g, 24 + x, 11 + r, 'g'); else put(g, 27, 11 + r, 'g'); };
+        const top = [[1, 2, 3], [2, 3], [3], []][f];
+        for (const r of top) row(r, r !== 3);
+        if (f < 3) row(4, false);
+        const bottom = [[[6, false]], [[6, true]], [[6, true], [5, false]], [[6, true], [5, true]]][f];
+        for (const [r, full] of bottom) row(r, full);
+        break;
+      }
+      case 'turnEnded':
+        stamp(g, P.key, 23, 13 + (f === 1 ? 1 : 0));
+        break;
+      case 'done': {
+        const sets = [[['L', 25, 1], ['S', 1, 4], ['S', 28, 16]], [['S', 26, 2], ['L', 0, 2], ['S', 27, 14]], [['L', 25, 1], ['S', 1, 4], ['L', 27, 13]], [['S', 26, 2], ['S', 0, 3], ['S', 28, 16]]][f];
+        for (const [t, x, y] of sets) stamp(g, t === 'L' ? P.sparkL : P.sparkS, x, y);
+        break;
+      }
+      case 'interrupted': {
+        for (const [x, y] of [[19, 26], [20, 27], [21, 27], [22, 28], [23, 28]]) put(g, x, y, 'k');
+        const o = f === 0 ? 0 : 1;
+        stamp(g, P.plug, 24 + o, 25);
+        stamp(g, ['kk', 'kn', 'kk', 'kn', 'kk'], 30, 26);
+        break;
+      }
+      case 'error':
+        stamp(g, P.warn, 23, 10, (ch) => (ch === 'g' && f % 2 === 1 ? 'w' : ch));
+        break;
+      default: break;
+    }
+  }
+
+  function gear(g, x0, y0, rot) {
+    const cx = 4, cy = 4;
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+      const d = Math.hypot(x - cx, y - cy);
+      if (d <= 1.1) put(g, x0 + x, y0 + y, 'n');
+      else if (d <= 2.6) put(g, x0 + x, y0 + y, 's');
+      else if (d <= 3.4) put(g, x0 + x, y0 + y, 'k');
+    }
+    const teeth = rot === 0 ? [[4, 0], [4, 8], [0, 4], [8, 4]] : [[1, 1], [7, 1], [1, 7], [7, 7]];
+    for (const [x, y] of teeth) put(g, x0 + x, y0 + y, 'k');
+    put(g, x0 + 3, y0 + 2, 'w');
+  }
+
+  const LEGACY_FRAMES = { thinking: 3, web: 4, browser: 3, page: 3, file: 4, search: 4, terminal: 5, question: 2, image: 5, tool: 2, timer: 4, waiting: 4, turnEnded: 2, error: 4 };
+  const SPRITES = {};
+  function propSprite(key, f) {
+    const n = LEGACY_FRAMES[key] || 1, id = key + ':' + (f % n);
+    if (SPRITES[id]) return SPRITES[id];
+    const frames = Array.from({ length: n }, (_, i) => { const g = grid(32, 32); prop(g, key, i); return g; });
+    const u = frames.map(bbox).reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
+    for (let i = 0; i < n; i++) SPRITES[key + ':' + i] = epx(crop(frames[i], u.x0, u.y0, u.x1 - u.x0 + 1, u.y1 - u.y0 + 1));
+    return SPRITES[id];
+  }
+  const SPARK_S = epx(fromRows(['.g.', 'gwg', '.g.']));
+  const SPARK_L = epx(fromRows(['..g..', '..g..', 'ggwgg', '..g..', '..g..']));
+  const PLUG = epx(fromRows(['kkkk.', 'kbbkk', 'kbbks', 'kbbk.', 'kbbks', 'kbbkk', 'kkkk.']));
+  let MINI_CACHE = null;
+  function mini() {
+    if (MINI_CACHE) return MINI_CACHE;
+    const full = grid(W, H); full.a = compose('idle', 0, { crown: false, base: true }).g.a;
+    const b = bbox(full), src = crop(full, b.x0, b.y0, b.w, b.h), w = Math.ceil(b.w / 3), h = Math.ceil(b.h / 3), m = grid(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const votes = {};
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const c = at(src, x * 3 + i, y * 3 + j) || '.'; votes[c] = (votes[c] || 0) + 1; }
+      const [c] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+      if (c !== '.' && (votes['.'] || 0) < 5) put(m, x, y, c);
+    }
+    outline(m);
+    const mx = Math.floor(w / 2); put(m, mx - 2, 5, 'c'); put(m, mx + 1, 6, 'c'); put(m, mx + 2, 6, 'c');
+    return (MINI_CACHE = m);
+  }
+  const PAGE = fromRows(['kkkkkkkkkkkkkk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', 'kkkkkkkkkkkkkk']);
+
+  const fr = (o) => Object.assign({ bob: 0, tilt: 0, sway: 0, L: 'down', R: 'down', Ldy: 0, Rdy: 0, blink: false }, o);
+  const LOOPS = {
+    idle: [fr({}), fr({ bob: 1, sway: 1 }), fr({ bob: 2, Ldy: 1, Rdy: 1, sway: 1 }), fr({ bob: 2, tilt: 1, Ldy: 1, Rdy: 1 }), fr({ bob: 1, tilt: 1, sway: -1 }), fr({ bob: 0, blink: true, sway: -1 })],
+    hold: [fr({ R: 'hold' }), fr({ bob: 1, R: 'hold', Rdy: -1, Ldy: 1, sway: 1 }), fr({ bob: 2, tilt: 1, R: 'hold', Ldy: 1, sway: 1 }), fr({ bob: 1, R: 'hold', Rdy: 1, sway: -1 })],
+    calm: [fr({ R: 'hold' }), fr({ bob: 1, R: 'hold', sway: 1 }), fr({ bob: 1, tilt: -1, R: 'hold', Ldy: 1 }), fr({ R: 'hold', blink: true, sway: -1 })],
+    think: [fr({ R: 'chin', tilt: -1 }), fr({ bob: 1, R: 'chin', tilt: -1, sway: -1 }), fr({ bob: 1, R: 'chin', Rdy: -1, tilt: -2, Ldy: 1, sway: -1 }), fr({ R: 'chin', tilt: -1, sway: 1 })],
+    point: [fr({ R: 'hold', tilt: 1 }), fr({ bob: 1, R: 'hold', Rdy: -2, tilt: 1, sway: 1 }), fr({ bob: 2, R: 'hold', Rdy: -1, Ldy: 1 }), fr({ bob: 1, R: 'hold', tilt: 1, sway: -1 })],
+    wave: [fr({ R: 'out', Rdy: -3 }), fr({ bob: 1, R: 'out', Rdy: -5, tilt: 1, sway: 1 }), fr({ bob: 2, R: 'out', Rdy: -3, Ldy: 1, sway: 1 }), fr({ bob: 1, R: 'out', Rdy: -5, tilt: 1, sway: -1 })],
+    cheer: [fr({ L: 'out', R: 'out' }), fr({ bob: 2, L: 'out', R: 'out', Ldy: -2, Rdy: -2, sway: 1 }), fr({ bob: 3, L: 'out', R: 'out', Ldy: -4, Rdy: -4, sway: -1 }), fr({ bob: 1, L: 'out', R: 'out', Ldy: -1, Rdy: -1, sway: 1 })],
+    edit: [fr({ R: 'none' }), fr({ bob: 1, R: 'none', sway: 1, Ldy: 1 }), fr({ bob: 2, R: 'none', tilt: 1, sway: 1, Ldy: 1 }), fr({ bob: 1, R: 'none', sway: -1 })],
+    press: [fr({ L: 'hold', R: 'hold' }), fr({ bob: 1, L: 'hold', R: 'hold', Ldy: 1, Rdy: 1, sway: 1 }), fr({ bob: 2, L: 'hold', R: 'hold', Ldy: 2, Rdy: 2, tilt: 1 }), fr({ bob: 1, L: 'hold', R: 'hold', Ldy: 1, Rdy: 1, sway: -1 })],
+    slump: [fr({ tilt: 1, Ldy: 1, Rdy: 1, sway: 1 }), fr({ tilt: 2, Ldy: 2, Rdy: 1, sway: 1 }), fr({ tilt: 2, Ldy: 2, Rdy: 2, blink: true })],
+    distress: [fr({ L: 'head', R: 'head', tilt: -1, sway: -1 }), fr({ bob: 1, L: 'head', R: 'head', tilt: 1, sway: 1 }), fr({ L: 'head', R: 'head', tilt: -1, Ldy: 1, sway: -1 }), fr({ bob: 1, L: 'head', R: 'head', tilt: 1, Rdy: 1, sway: 1 })],
+  };
+
+  const STATES = [
+    { key: 'idle', label: 'À disposição', loop: 'idle', speed: 300 },
+    { key: 'thinking', label: 'Pensando', loop: 'think', speed: 320, bubble: true },
+    { key: 'web', label: 'Pesquisa na web', loop: 'hold', speed: 240 },
+    { key: 'browser', label: 'Usando o navegador', loop: 'hold', speed: 360 },
+    { key: 'page', label: 'Lendo uma página', loop: 'calm', speed: 380 },
+    { key: 'file', label: 'Lendo um arquivo', loop: 'calm', speed: 340 },
+    { key: 'search', label: 'Buscando no projeto', loop: 'hold', speed: 260 },
+    { key: 'editing', label: 'Editando arquivo', loop: 'edit', speed: 220 },
+    { key: 'terminal', label: 'Comando no terminal', loop: 'hold', speed: 280 },
+    { key: 'agents', label: 'Coordenando subagentes', loop: 'point', speed: 340 },
+    { key: 'question', label: 'Pergunta para você', loop: 'wave', speed: 320, bubble: true },
+    { key: 'image', label: 'Gerando imagem', loop: 'hold', speed: 260 },
+    { key: 'tool', label: 'Usando ferramenta', loop: 'hold', speed: 240 },
+    { key: 'timer', label: 'Timer em segundo plano', loop: 'calm', speed: 420 },
+    { key: 'waiting', label: 'Aguardando próxima ação', loop: 'calm', speed: 420 },
+    { key: 'turnEnded', label: 'Turno encerrado', loop: 'calm', speed: 480 },
+    { key: 'done', label: 'Concluído', loop: 'cheer', speed: 200 },
+    { key: 'compacting', label: 'Compactando contexto', loop: 'press', speed: 260 },
+    { key: 'interrupted', label: 'Interrompido', loop: 'slump', speed: 520 },
+    { key: 'error', label: 'Erro', loop: 'distress', speed: 220, bubble: true },
+  ];
+  STATES.forEach((s) => { s.frames = LOOPS[s.loop].length; s.float = false; });
+  const EXTRA = { unavailable: { key: 'unavailable', label: 'Atividade indisponível', loop: 'idle', frames: 1, speed: 1000, float: false } };
+  const byKey = Object.fromEntries(STATES.map((s) => [s.key, s]).concat(Object.entries(EXTRA)));
+
+  function armPlace(side, pose, dy) {
+    const L = side === 'L', bx = L ? 0 : COL.armR, by = ROW.torso;
+    switch (pose) {
+      case 'none': return null;
+      case 'hold': return { g: L ? RIG.armL : RIG.armR, x: bx + (L ? -1 : 1), y: by - 4 + dy, up: false };
+      case 'up': return { g: L ? RIG.armLUp : RIG.armRUp, x: bx + (L ? -5 : 5), y: by - 10 + dy, up: true };
+      case 'head': return { g: L ? RIG.armLUp : RIG.armRUp, x: bx + (L ? -3 : 3), y: by - 15 + dy, up: true };
+      case 'out': { const a = L ? RIG.armLOut : RIG.armROut; return { g: a, x: L ? COL.armL - a.w + 1 : COL.armR - 1, y: by + 1 + dy, up: false, out: true }; }
+      case 'chin': return { g: RIG.armRUp, x: bx - 6, y: by - 7 + dy, up: true };
+      default: return { g: L ? RIG.armL : RIG.armR, x: bx, y: by + dy, up: false };
+    }
+  }
+
+  function compose(key, frame, opts = {}) {
+    const st = byKey[key] || byKey.idle;
+    const loop = LOOPS[st.loop];
+    const i = ((frame % st.frames) + st.frames) % st.frames;
+    const Q = st.key === 'unavailable' ? fr({}) : loop[i];
+    const f = i, g = grid(W, H);
+    const bob = Q.bob, ox = OX, oy = OY - bob, hx = ox + Q.tilt;
+    blit(g, RIG.legs, ox, OY + ROW.legs);
+    for (let k = 1; k <= bob; k++) blit(g, crop(RIG.legs, 0, 0, BW, 1), ox, OY + ROW.legs - k);
+    blit(g, RIG.torso, ox + COL.armL, oy + ROW.torso);
+    const aL = armPlace('L', Q.L, Q.Ldy), aR = armPlace('R', Q.R, Q.Rdy);
+    const handOf = (a, side) => { const h = HAND[side + (a.out ? 'Out' : a.up ? 'Up' : '')]; return { x: ox + a.x + h.x, y: oy + a.y + h.y }; };
+    const hR = aR ? handOf(aR, 'R') : null;
+    const behind = (a) => a && a.up === false && (a === aL ? Q.L : Q.R) === 'down';
+    if (behind(aL)) blit(g, aL.g, ox + aL.x, oy + aL.y);
+    if (behind(aR)) blit(g, aR.g, ox + aR.x, oy + aR.y);
+    blit(g, RIG.head, hx + HEAD_DX, oy);
+    const F = { x: hx + HEAD_DX + Math.round((RIG.screen.x0 + RIG.screen.x1 + 1) / 2) - 7, y: oy + Math.round((RIG.screen.y0 + RIG.screen.y1) / 2) - 3 };
+    if (!opts.base) face(g, st.key, f, F, Q.blink);
+    const headCx = hx + RIG.headTopCx;
+    const prop = !opts.base && !opts.noProp;
+    if (prop && hR) heldProp(g, st.key, f, hR);
+    if (aL && !behind(aL)) blit(g, aL.g, ox + aL.x, oy + aL.y);
+    if (aR && !behind(aR)) blit(g, aR.g, ox + aR.x, oy + aR.y);
+    if (prop) frontProp(g, st.key, f, { ox, oy, headCx });
+    else if (st.key === 'editing') frontProp(g, 'editing-hand', f, { ox, oy, headCx });
+    let crownCx = null;
+    if (opts.crown !== false) {
+      const cx = Math.round(headCx - (CROWN[0].length - 1) / 2), cy = oy + 2 - CROWN.length;
+      CROWN.forEach((row, r) => stamp(g, [row], cx + (r < 2 ? Q.sway : 0), cy + r));
+      crownCx = cx + (CROWN[0].length - 1) / 2;
+    }
+    if (prop && st.bubble) bubbleProp(g, st.key, f, { headCx, oy });
+    return { g, info: { headCx, crownCx, bob, tilt: Q.tilt, sway: Q.sway, hand: hR } };
+  }
+
+  function heldProp(g, key, f, h) {
+    switch (key) {
+      case 'web': case 'browser': case 'page': case 'file': case 'search': case 'terminal':
+      case 'image': case 'tool': case 'timer': case 'waiting': case 'turnEnded': {
+        const s = propSprite(key, f);
+        blit(g, s, Math.round(h.x) - 2, h.y - s.h + 3);
+        break;
+      }
+      default: break;
+    }
+  }
+  function frontProp(g, key, f, o) {
+    switch (key) {
+      case 'editing': {
+        const px = o.ox + 17, py = OY + 33;
+        blit(g, PAGE, px, py);
+        for (const [x, y, len, c] of [[3, 2, 7, 'b'], [3, 4, 5, 'c'], [5, 6, 6, 'b']]) for (let k = 0; k < len; k++) put(g, px + x + k, py + y, c);
+        const tipX = px + 3 + [1, 3, 5, 7][f], tipY = py + 8;
+        for (let k = px + 3; k < tipX; k++) put(g, k, tipY, 'c');
+        for (let k = 0; k < 8; k++) { put(g, tipX + 1 + k, tipY - 1 - k, 'g'); put(g, tipX + 2 + k, tipY - 1 - k, 'g'); put(g, tipX + 3 + k, tipY - 1 - k, 'k'); put(g, tipX + k, tipY - 1 - k, 'k'); }
+        put(g, tipX, tipY, 'k'); put(g, tipX + 1, tipY - 1, 'w');
+        put(g, tipX + 9, tipY - 9, 's'); put(g, tipX + 10, tipY - 9, 's');
+        blit(g, RIG.armR, Math.round(tipX + 6 - HAND.R.x), tipY - 6 - HAND.R.y);
+        break;
+      }
+      case 'editing-hand': blit(g, RIG.armR, o.ox + COL.armR, o.oy + ROW.torso); break;
+      case 'compacting': {
+        const gap = [6, 4, 2, 4][f], cx = o.ox + 18, cy = OY + 34;
+        for (const [dy, c] of [[-gap, 'w'], [0, 'w'], [gap, 'w']]) { stamp(g, ['kkkkkkkkkkkk'], cx - 6, cy + dy - 1); stamp(g, ['k' + c.repeat(10) + 'k'], cx - 6, cy + dy); stamp(g, ['kkkkkkkkkkkk'], cx - 6, cy + dy + 1); for (let k = 0; k < 6; k++) put(g, cx - 4 + k, cy + dy, 'b'); }
+        break;
+      }
+      case 'agents': {
+        const M1 = mini();
+        blit(g, M1, 41, H - M1.h - (f % 2 === 0 ? 0 : 1));
+        blit(g, M1, 52, H - M1.h - (f % 2 === 0 ? 1 : 0));
+        break;
+      }
+      case 'interrupted': {
+        const sx = o.ox + COL.armR - 1, sy = o.oy + 36;
+        for (let k = 0; k < 10; k++) { const y = sy + Math.min(k, 6); put(g, sx + k, y, 'k'); put(g, sx + k, y + 1, 'k'); }
+        blit(g, PLUG, o.ox + COL.armR + 9 + (f === 1 ? 1 : 0), H - PLUG.h);
+        stamp(g, ['kkk', 'knn', 'kkk', 'knn', 'kkk'], 61, H - 10);
+        break;
+      }
+      case 'done': {
+        const S = [[['L', -22, -8], ['S', 16, -12], ['S', 20, 6]], [['S', -20, -10], ['L', 14, -14], ['S', 22, 2]], [['L', -21, -12], ['S', 18, -10], ['L', 18, 4]], [['S', -22, -6], ['S', 15, -14], ['S', 21, 6]]][f];
+        for (const [t, dx, dy] of S) { const s = t === 'L' ? SPARK_L : SPARK_S; blit(g, s, Math.round(o.headCx + dx), o.oy + 10 + dy); }
+        break;
+      }
+      default: break;
+    }
+  }
+  function bubbleProp(g, key, f, o) {
+    const s = propSprite(key, f);
+    blit(g, s, Math.round(o.headCx) + 12, Math.max(0, o.oy + 8 - s.h));
+  }
+
+  function render(key, frame = 0, opts = {}) { return compose(key, frame, opts).g.a; }
+  function renderInfo(key, frame = 0, opts = {}) { return compose(key, frame, opts).info; }
+  function crownGrid() { const g = grid(W, H), cx = Math.round(OX + RIG.headTopCx - (CROWN[0].length - 1) / 2); stamp(g, CROWN, cx, OY + 2 - CROWN.length); return g.a; }
+
+  function hexToRgba(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255]; }
+  function toRGBA(cells) {
+    const out = new Uint8Array(W * H * 4);
+    cells.forEach((c, i) => { if (c) out.set(hexToRgba(PALETTE[c]), i * 4); });
+    return out;
+  }
+
+  const instances = new Set();
+  let reduced = false;
+  let paused = false;
+  const media = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const isReduced = () => reduced || (media ? media.matches : false);
+  const isPaused = () => paused || !!(root.document && root.document.hidden);
+  function paint(canvas, cells) {
+    const ctx = canvas.getContext?.('2d');
+    if (!ctx) return;
+    const img = ctx.createImageData(W, H);
+    img.data.set(toRGBA(cells));
+    ctx.putImageData(img, 0, 0);
+  }
+  function mount(el, opts = {}) {
+    const doc = el.ownerDocument || root.document;
+    const canvas = doc.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    canvas.className = 'px-mascot';
+    el.appendChild(canvas);
+    const self = { el, canvas, state: null, crown: opts.crown !== false, frame: 0, timer: null };
+    self.draw = () => paint(canvas, render(self.state, self.frame, { crown: self.crown }));
+    self.tick = () => {
+      clearTimeout(self.timer);
+      self.timer = null;
+      const st = byKey[self.state] || byKey.idle;
+      if (isReduced() || st.frames < 2) { self.frame = 0; self.draw(); return; }
+      self.draw();
+      if (isPaused()) return;
+      self.timer = setTimeout(() => { self.frame = (self.frame + 1) % st.frames; self.tick(); }, st.speed);
+    };
+    self.set = (key, crown) => {
+      if (crown !== undefined) self.crown = crown;
+      const changed = key !== self.state, first = self.state === null;
+      self.state = byKey[key] ? key : 'idle';
+      el.dataset.state = self.state;
+      if (changed) {
+        self.frame = 0;
+        if (!first && !isReduced()) { el.classList?.remove('px-enter'); void el.offsetWidth; el.classList?.add('px-enter'); }
+      }
+      self.tick();
+      return self;
+    };
+    self.destroy = () => { clearTimeout(self.timer); self.timer = null; instances.delete(self); canvas.remove?.(); };
+    instances.add(self);
+    return self.set(opts.state || 'idle');
+  }
+  function setReducedMotion(on) {
+    reduced = !!on;
+    if (root.document?.documentElement?.dataset) root.document.documentElement.dataset.motion = isReduced() ? 'reduced' : 'full';
+    instances.forEach((i) => i.tick());
+  }
+  function setPaused(on) {
+    paused = !!on;
+    instances.forEach((i) => {
+      if (isPaused()) { clearTimeout(i.timer); i.timer = null; }
+      else i.tick();
+    });
+  }
+
+  const api = { W, H, PALETTE, SOURCE, STATES, byKey, render, renderInfo, crownGrid, toRGBA, mount, setReducedMotion, setPaused, isReduced, isPaused, instances };
+  root.CodexPulseMascot = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+/* __MASCOT_END__ */
+(() => {
 // Inlined into main.html: no remote assets or browser fetches are required.
-  const VERSION='0.4.3';
+  const VERSION='0.5.0';
   const $=id=>document.getElementById(id);
+  const M=globalThis.CodexPulseMascot||window.CodexPulseMascot;
   const decimal=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   const number=new Intl.NumberFormat('pt-BR');
   const clock=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
   const dateLabel=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
   const dateKey=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Sao_Paulo'});
+  const weekdayLabel=new Intl.DateTimeFormat('pt-BR',{weekday:'long',timeZone:'America/Sao_Paulo'});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const finite=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
-  const shortTokens=value=>!finite(value)?'—':value>=1000?decimal.format(value/1000)+'k':number.format(value);
-  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const tk=value=>!finite(value)?'—':value>=1000?decimal.format(value/1000)+'k':number.format(value);
+  const tkr=value=>!finite(value)?'—':value>=1000?Math.round(value/1000)+'k':number.format(value);
+  const pct=value=>!finite(value)?'—':Math.round(value)+'%';
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const percentOf=context=>finite(context?.usedTokens)&&finite(context?.limitTokens)&&context.limitTokens>0?Math.min(100,context.usedTokens/context.limitTokens*100):null;
   const noticeLevel=percent=>percent===null||percent<25?'none':percent>51?'constant':percent>=50?'suggest':'early';
-  const progressOf=agent=>agent.state==='done'?100:!Array.isArray(agent.tasks)||!agent.tasks.length?null:Math.min(99,Math.round(agent.tasks.reduce((sum,task)=>sum+((typeof task==='string'?task:task?.status)==='completed'?1:(typeof task==='string'?task:task?.status)==='in_progress'?.5:0),0)/agent.tasks.length*100));
-  const ended=agent=>['done','interrupted','error'].includes(agent.state);
+  const sev=value=>!finite(value)?'none':value>=90?'danger':value>=75?'warning':'normal';
+  const progressOf=agent=>{
+    if(agent?.state==='done')return 100;
+    if(!Array.isArray(agent?.tasks)||!agent.tasks.length)return null;
+    const score=agent.tasks.reduce((sum,task)=>{
+      const status=typeof task==='string'?task:task?.status;
+      return sum+(status==='completed'?1:status==='inProgress'||status==='in_progress'?0.5:0);
+    },0);
+    return Math.min(99,Math.round(score/agent.tasks.length*100));
+  };
+  const ended=agent=>['done','interrupted','error'].includes(agent?.state);
   const timestamp=value=>typeof value==='number'&&Number.isFinite(value)?value:typeof value==='string'&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
-  let data=null,failed=false,busy=false,disposed=false,crewFolded=false;
+  const projectOf=cwd=>{
+    if(typeof cwd!=='string')return null;
+    const parts=cwd.trim().replace(/[\\/]+$/,'').split(/[\\/]/).filter(Boolean);
+    return parts.length?parts[parts.length-1]:null;
+  };
+
+  const svg=(d,cls='ic')=>`<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON={
+    clock:svg('<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/>'),
+    layers:svg('<path d="m8 2.5 5.5 3L8 8.5l-5.5-3z"/><path d="m2.5 8.2 5.5 3 5.5-3M2.5 10.9l5.5 3 5.5-3"/>'),
+    users:svg('<circle cx="6" cy="5.5" r="2.3"/><path d="M2 13c.4-2.3 2-3.6 4-3.6s3.6 1.3 4 3.6"/><path d="M10.6 3.4a2.2 2.2 0 0 1 0 4.2M11.8 9.6c1.2.4 2 1.6 2.2 3.4"/>'),
+    alert:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.6M8 10.9v.3"/></svg>',
+    info:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v3.9M8 4.9v.3"/></svg>',
+    chev:'<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>',
+    chevBtn:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>',
+  };
+
+  const DETAIL_FALLBACK={
+    idle:'Nenhuma tarefa em andamento',
+    thinking:'Preparando a próxima etapa',
+    web:'Consultando referências na web',
+    browser:'Interagindo com o navegador',
+    page:'Consultando página',
+    file:'Consultando arquivos',
+    search:'Buscando no projeto',
+    editing:'Alterando arquivos',
+    terminal:'Executando um comando',
+    agents:'Acompanhando subagentes vinculados',
+    question:'Aguardando sua resposta',
+    image:'Gerando imagem',
+    tool:'Executando ferramenta',
+    timer:'Aguardando timer',
+    waiting:'Aguardando próxima ação',
+    turnEnded:'Turno encerrado',
+    done:'A etapa foi finalizada',
+    compacting:'Compactando contexto da conversa',
+    interrupted:'A execução foi interrompida',
+    error:'O host informou falha na atividade da conversa.',
+    unavailable:'O host não forneceu eventos desta conversa.',
+  };
+  const PROSE_STATES=new Set(['idle','thinking','question','waiting','turnEnded','done','interrupted','error','unavailable']);
+  const normalizeState=state=>{
+    if(state==='reading')return 'file';
+    return state&&M?.byKey?.[state]?state:'unavailable';
+  };
+
+  let data=null,failed=false,transportError=null,busy=false,disposed=false;
+  let crewOpen=true;
+  const compact={acc:false,ctx:false};
+  const agentOpen=new Set();
   let hostContext={},globalKeys=[],hostThreadId=null,bridge='pending',parentOrigin=null,initializePromise=null;
-  let pollTimer=null,clockTimer=null,animationTimer=null,watchdog=null,currentState='unavailable',sequence=0,frame=0;
-  const pending=new Map(),crewSeen=new Map(),outcomeTimes=new Map(),stopping=new Set(),stopErrors=new Map();
+  let pollTimer=null,clockTimer=null,watchdog=null,sequence=0;
+  let mainMascot=null;
+  const agentMascots=new Map();
+  const pending=new Map(),crewSeen=new Map(),outcomeTimes=new Map();
   const isHidden=()=>document.hidden;
-  states.unavailable={title:'Atividade indisponível',row:0,count:1,speed:1000};
-  states.error.detail='O host informou falha na atividade da conversa.';
-  states.editing.detail='Alterando arquivos';
-  states.reading.detail='Consultando arquivos';
-  states.terminal.detail='Executando um comando';
-  states.agents.detail='Acompanhando subagentes vinculados';
-  // A missing event is unknown. It never implies idle, waiting or a read error.
+
   const updateDiagnostics=()=>{
     document.documentElement.dataset.usagePanel=JSON.stringify({version:VERSION,serverVersion:data?.version??null,bridge,hostContextKeys:Object.keys(hostContext).slice(0,80),globalKeys});
   };
@@ -244,7 +977,13 @@
     const theme=hostContext.theme??window.openai?.theme;
     document.documentElement.dataset.theme=theme==='light'||theme==='dark'?theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
     const variables=hostContext.styles?.variables;
-    if(variables&&typeof variables==='object')for(const [key,value]of Object.entries(variables))if(/^--(?:color|font|border-radius)-[a-z0-9-]+$/i.test(key)&&typeof value==='string'&&value.length<200)document.documentElement.style.setProperty(key,value);
+    if(variables&&typeof variables==='object'){
+      for(const [key,value]of Object.entries(variables)){
+        if(/^--(?:color|font|border-radius|shadow)-[a-z0-9-]+$/i.test(key)&&typeof value==='string'&&value.length<200){
+          document.documentElement.style.setProperty(key,value);
+        }
+      }
+    }
   };
   const explicitId=value=>typeof value==='string'&&value.length<=200&&/^[a-zA-Z0-9_.:-]+$/.test(value)?value:null;
   const hostSignals=()=>{
@@ -258,7 +997,10 @@
     if(!next||typeof next!=='object')return;
     hostContext={...hostContext,...next};
     const thread=explicitId(hostContext.threadId)??explicitId(hostContext.conversationId);
-    if(thread!==hostThreadId){hostThreadId=thread;data=null;crewSeen.clear();outcomeTimes.clear();stopping.clear();stopErrors.clear();failed=false;render();}
+    if(thread!==hostThreadId){
+      hostThreadId=thread;data=null;crewSeen.clear();outcomeTimes.clear();agentOpen.clear();failed=false;transportError=null;
+      render();
+    }
     applyTheme();updateDiagnostics();
   };
   const notify=(method,params)=>{if(window.parent!==window)window.parent.postMessage({jsonrpc:'2.0',method,params},parentOrigin&&parentOrigin!=='null'?parentOrigin:'*');};
@@ -275,146 +1017,387 @@
     if(initializePromise)return initializePromise;
     initializePromise=(async()=>{
       globalKeys=Object.keys(window.openai??{}).slice(0,80).map(key=>key.slice(0,100));
-      if(window.parent===window)throw new Error('Abra a aba Uso restante pelo plugin no Codex.');
-      bridge=typeof window.openai?.callTool==='function'?'openai':'mcp-apps';updateDiagnostics();
+      if(window.parent===window)throw new Error('Abra o painel pela lateral do Codex.');
+      // The direct host bridge exposes callTool and does not answer MCP Apps
+      // ui/initialize requests. Requiring it there would block every read.
+      if(typeof window.openai?.callTool==='function'){
+        bridge='openai';updateDiagnostics();
+        if(window.openai.hostContext&&typeof window.openai.hostContext==='object')syncHostContext(window.openai.hostContext);
+        return;
+      }
+      bridge='mcp-apps';updateDiagnostics();
       const result=await rpc('ui/initialize',{appInfo:{name:'usage-panel',version:VERSION},appCapabilities:{},protocolVersion:'2026-01-26'});
       syncHostContext(result?.hostContext);notify('ui/notifications/initialized',{});
     })().catch(error=>{initializePromise=null;throw error;});
     return initializePromise;
   };
   const callTool=async(name,args)=>{await initialize();return bridge==='openai'?window.openai.callTool(name,args):rpc('tools/call',{name,arguments:args});};
-  const setTrack=(id,value,label)=>{
-    const track=$(id);if(value===null)track.removeAttribute('aria-valuenow');else track.setAttribute('aria-valuenow',String(value));
-    track.setAttribute('aria-valuetext',value===null?label+' indisponível':decimal.format(value)+'%');
-    track.dataset.unavailable=String(value===null);track.firstElementChild.style.transform='scaleX('+(value??0)/100+')';
+
+  const windowLabelFromMins=min=>{
+    if(min===300)return 'Janela de 5 horas';
+    if(min===10080)return 'Janela semanal';
+    if(min===43200)return 'Janela de 30 dias';
+    if(!finite(min)||min<=0)return 'Janela de uso';
+    return min%1440===0?`Janela de ${min/1440} dias`:`Janela de ${decimal.format(min/60)} h`;
   };
-  // Head anchors measured from the unchanged 192x208 sprite cells, at the
-  // principal's 72px render size. The crown shares the sprite frame clock.
-  const headAnchors={
-    0:[[36.75,12.38],[36.75,12.38],[36.94,12.38],[36.94,12.38],[36.75,12.38],[36.75,12.38]],
-    3:[[36.75,12.38],[37.88,12.38],[37.69,12.38],[36.56,12.38]],
-    4:[[36.75,12.38],[37.31,7.5],[37.69,4.12],[36.38,8.62],[36.38,12.38]],
-    5:[[36,12.38],[36.94,12],[36.56,12.38],[36.75,12],[36,12.38],[36.94,12],[36.56,12.38],[36.75,12]],
-    6:[[35.81,12.38],[35.81,12.38],[35.81,12.38],[35.81,12.38],[35.81,12.38],[35.81,12.38]],
-    7:[[31.88,12.38],[31.88,12.38],[32.06,12.38],[32.06,12],[31.88,12.38],[31.88,12.38]],
-    8:[[36.56,12.38],[36.19,9.38],[36.38,4.12],[36.56,7.88],[36.56,12.38],[36.19,9.38]],
+  const fullWindowLabel=w=>(typeof w?.label==='string'&&w.label.trim())?w.label.trim():windowLabelFromMins(w?.windowDurationMins);
+  const shortWindowLabel=w=>{
+    const min=w?.windowDurationMins;
+    if(min===300)return '5 h';
+    if(min===10080)return 'Semanal';
+    if(min===43200)return '30 dias';
+    const raw=(typeof w?.label==='string'&&w.label.trim())?w.label.trim():windowLabelFromMins(min);
+    const stripped=raw.replace(/^Janela(?:\s+de)?\s+/i,'').replace(/\s*horas?$/i,' h');
+    return stripped.charAt(0).toUpperCase()+stripped.slice(1);
   };
-  const pose=(element,key,offset=0)=>{
-    const state=states[key]??states.unavailable;
-    const selected=reduced.matches?0:offset%state.count;
-    const column=selected+(state.start||0);
-    element.style.backgroundPosition=(column/7*100)+'% '+state.row/10*100+'%';
-    if(element===$('mascot')){
-      const [x,y]=headAnchors[state.row]?.[column]??headAnchors[0][0];
-      $('principal-crown').style.transform='translate('+(x-11).toFixed(2)+'px,'+(y-12).toFixed(2)+'px)';
-    }
+  const resetText=t=>{
+    if(t===null)return 'Renovação não informada';
+    const target=new Date(t),now=new Date();
+    const dayDiff=Math.round((Date.parse(dateKey.format(target))-Date.parse(dateKey.format(now)))/864e5);
+    if(dayDiff===0)return 'Renova às '+clock.format(target);
+    if(dayDiff>0&&dayDiff<7)return 'Renova '+weekdayLabel.format(target).replace(/-feira$/i,'')+', '+clock.format(target);
+    return 'Renova '+dateLabel.format(target)+', '+clock.format(target);
   };
-  const animate=()=>{
-    clearTimeout(animationTimer);if(disposed||isHidden())return;
-    const state=states[currentState];pose($('mascot'),currentState,Math.floor(Date.now()/state.speed));
-    $('crew-list').querySelectorAll('.agent-mascot').forEach(element=>{const state=states[element.dataset.pose]??states.unavailable;pose(element,element.dataset.pose,Math.floor(Date.now()/state.speed));});
-    if(!reduced.matches&&(state.count>1||[...crewSeen.values()].some(agent=>(states[agent.state]?.count??1)>1)))animationTimer=setTimeout(animate,180);
+  const resetShort=t=>{
+    if(t===null)return '';
+    const target=new Date(t),now=new Date();
+    if(dateKey.format(target)===dateKey.format(now))return clock.format(target);
+    return clock.format(target)+' - '+dateLabel.format(target);
   };
-  const setActivity=(activity,reason)=>{
-    const key=states[activity?.state]?activity.state:'unavailable';
-    if(currentState!==key){currentState=key;frame=0;$('mascot-stage').dataset.state=key;$('activity-prop').innerHTML=props[key]??'';}
-    $('activity-title').textContent=states[key].title;
-    $('activity-detail').textContent=activity?.detail||(key==='unavailable'?reason||'O host não forneceu eventos desta conversa.':states[key].detail||'');
-    $('mascot').setAttribute('aria-label','Codex principal: '+states[key].title.toLowerCase());
-    animate();
-  };
-  const renderTimes=()=>{
-    const entry=data?.windows?.find(window=>window.id==='primary');
-    const reset=typeof entry?.resetsAt==='string'?timestamp(entry.resetsAt):null;
-    if(reset===null){$('reset-time').textContent='—';$('reset-countdown').textContent='Renovação não informada';return;}
-    const target=new Date(reset),now=new Date(),minutes=Math.ceil((reset-Date.now())/60000);
-    $('reset-time').textContent=(dateKey.format(target)===dateKey.format(now)?'':dateLabel.format(target)+' · ')+clock.format(target);
-    $('reset-countdown').textContent=minutes<=0?'Aguardando renovação':'em '+(minutes>=60?Math.floor(minutes/60)+' h ':'')+(minutes%60)+' min';
+  const countdown=t=>{
+    if(t===null)return '';
+    const min=Math.ceil((t-Date.now())/60000);
+    if(min<=0)return 'aguardando renovação';
+    const d=Math.floor(min/1440),h=Math.floor((min%1440)/60),m=min%60;
+    return 'em '+(d?`${d} d ${h} h`:h?`${h} h ${m} min`:`${m} min`);
   };
   const elapsed=agent=>{
     const start=timestamp(agent.startedAt),end=timestamp(agent.endedAt);
-    if(start===null)return '—';if(ended(agent)&&end===null)return '—';
+    if(start===null)return '—';
+    if(ended(agent)&&end===null)return '—';
     const seconds=Math.max(0,Math.floor(((end??Date.now())-start)/1000));
     return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   };
+  const trackHTML=(value,{label,sevKey,thin,isMini,ticks,id}={})=>{
+    const has=finite(value);
+    const clamped=has?Math.min(100,value):0;
+    const classes=['track',thin?'thin':'',isMini?'mini':''].filter(Boolean).join(' ');
+    const idAttr=id?` id="${id}"`:'';
+    const ariaVal=has?`aria-valuenow="${Math.round(clamped)}"`:'aria-valuetext="Não informado"';
+    const tickHtml=(ticks||[]).map(t=>`<span class="tick" style="left:${t}%"></span>`).join('');
+    return `<div${idAttr} class="${classes}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" ${ariaVal} data-sev="${sevKey||sev(value)}" data-empty="${!has}" style="--v:${clamped}">${has?'<i></i>':''}${tickHtml}</div>`;
+  };
+
+  const renderHeader=()=>{
+    const slot=$('conv-slot');if(!slot)return;
+    const conv=data?.conversation;
+    const actKey=normalizeState(conv?.activity?.state);
+    const st=M.byKey[actKey]||M.byKey.unavailable;
+    const title=typeof conv?.title==='string'&&conv.title.trim()?conv.title.trim():null;
+    const model=typeof conv?.model==='string'&&conv.model.trim()?conv.model.trim():null;
+    const effort=typeof conv?.effort==='string'&&conv.effort.trim()?conv.effort.trim():null;
+    const project=projectOf(conv?.cwd);
+    const meta=[model,effort,project].filter(Boolean).join(' · ');
+    if(!title&&!meta){slot.hidden=true;slot.innerHTML='';return;}
+    slot.hidden=false;
+    const dot=actKey==='error'?'bad':['done','turnEnded','idle','waiting','unavailable','interrupted'].includes(actKey)?'':'work';
+    const status=actKey==='unavailable'?'Sem telemetria':dot==='work'?'Em execução':st.label;
+    slot.innerHTML=`<header class="conv-h"><span class="dot ${dot}" role="img" aria-label="${esc(status)}" title="${esc(status)}"></span><div>${title?`<h2 id="conv-title" class="conv-title">${esc(title)}</h2>`:''}${meta?`<p id="conv-meta" class="conv-meta" title="${esc(meta)}">${esc(meta)}</p>`:''}</div></header>`;
+  };
+
+  const renderActivity=()=>{
+    const conv=data?.conversation;
+    const actKey=normalizeState(conv?.activity?.state);
+    const st=M.byKey[actKey]||M.byKey.unavailable;
+    const detail=conv?.activity?.detail||(actKey==='unavailable'?conv?.reason||DETAIL_FALLBACK.unavailable:DETAIL_FALLBACK[actKey]||'');
+    const prose=PROSE_STATES.has(actKey)||!conv?.activity?.detail;
+    const stage=$('mascot-stage');
+    if(stage){
+      stage.dataset.state=actKey;
+      stage.setAttribute('aria-label','Codex: '+st.label);
+      if(!mainMascot&&M?.mount)mainMascot=M.mount(stage,{state:actKey,crown:true});
+      else if(mainMascot)mainMascot.set(actKey,true);
+    }
+    if($('activity-title'))$('activity-title').textContent=st.label;
+    if($('activity-detail')){
+      $('activity-detail').textContent=detail;
+      $('activity-detail').className='act-detail'+(prose?' prose':'');
+      $('activity-detail').setAttribute('title',detail);
+    }
+    if($('activity-meta')){
+      const updated=timestamp(data?.updatedAt);
+      let metaText='Sem eventos recebidos';
+      if(conv?.available){
+        if(finite(conv.consumedTokens))metaText=`Consumo ${tk(conv.consumedTokens)} tokens`+(updated!==null?` · ${clock.format(new Date(updated))}`:'');
+        else if(updated!==null)metaText=`Atualizado às ${clock.format(new Date(updated))}`;
+        else metaText='Telemetria ativa';
+      }
+      $('activity-meta').textContent=metaText;
+    }
+  };
+
+  const renderAccount=()=>{
+    const card=$('acc-card');if(!card)return;
+    const isCompact=!!compact.acc;
+    card.dataset.compact=String(isCompact);
+    const action=isCompact?'Expandir':'Comprimir';
+    const accountError=typeof data?.accountError==='string'&&data.accountError.trim()?data.accountError.trim():null;
+    const windows=Array.isArray(data?.windows)?data.windows:[];
+    let body='';
+    if(accountError){
+      body=isCompact
+        ?`<div id="account-error" class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b></p></div>`
+        :`<div id="account-error" class="alert danger" role="status">${ICON.alert}<p><b>Conta indisponível</b>${esc(accountError)} Os demais blocos seguem válidos.</p></div>`;
+    }else if(!windows.length){
+      body=isCompact
+        ?`<div class="mini-grid"><div class="mini-row acc"><span class="lbl">Uso</span><span class="val">—</span>${trackHTML(null,{label:'Consumo da conta',thin:true,isMini:true})}<span class="vdiv" aria-hidden="true"></span><span class="none">Sem leitura</span></div></div>`
+        :`<div class="win"><div class="win-top"><span class="win-label">Janela de uso</span><span class="win-val"><b class="num">—</b> usado</span></div>${trackHTML(null,{label:'Consumo da conta'})}<div class="win-foot"><span>Sem leitura da conta</span><span class="cd num"></span></div></div>`;
+    }else if(isCompact){
+      body=`<div class="mini-grid">${windows.map(w=>{
+        const full=fullWindowLabel(w),short=shortWindowLabel(w);
+        const used=finite(w.usedPercent)?Math.min(100,w.usedPercent):null;
+        const reset=timestamp(w.resetsAt);
+        return `<div class="mini-row acc"><span class="lbl" title="${esc(full+' · '+resetText(reset))}">${esc(short)}</span><span class="val">${pct(used)}</span>${trackHTML(used,{label:'Consumo em '+full.toLowerCase(),thin:true,isMini:true})}<span class="vdiv" aria-hidden="true"></span>${reset!==null?`<span class="cd" data-cd="${reset}">${countdown(reset)}</span><span class="sep" aria-hidden="true">·</span><span class="at">${resetShort(reset)}</span>`:'<span class="none">Renovação não informada</span>'}</div>`;
+      }).join('')}</div>`;
+    }else{
+      body=windows.map(w=>{
+        const full=fullWindowLabel(w);
+        const used=finite(w.usedPercent)?Math.min(100,w.usedPercent):null;
+        const reset=timestamp(w.resetsAt);
+        return `<div class="win"><div class="win-top"><span class="win-label">${esc(full)}</span><span class="win-val"><b class="num">${pct(used)}</b> usado</span></div>${trackHTML(used,{label:'Consumo em '+full.toLowerCase()})}<div class="win-foot"><span>${resetText(reset)}</span><span class="cd num"${reset!==null?` data-cd="${reset}"`:''}>${countdown(reset)}</span></div></div>`;
+      }).join('<hr class="divider">');
+    }
+    const hadFocus=document.activeElement?.dataset?.compact==='acc';
+    card.innerHTML=`<div class="card-h">${ICON.clock}<h3 id="h-acc">Conta</h3><span class="meta">Limites de uso</span><button type="button" class="cbtn" data-compact="acc" aria-expanded="${!isCompact}" aria-controls="b-acc" title="${action} conta" aria-label="${action} conta">${ICON.chevBtn}</button></div><div class="card-b" id="b-acc">${body}</div>`;
+    if(hadFocus)card.querySelector('[data-compact="acc"]')?.focus({preventScroll:true});
+  };
+
+  const renderContext=()=>{
+    const card=$('ctx-card');if(!card)return;
+    const isCompact=!!compact.ctx;
+    card.dataset.compact=String(isCompact);
+    const action=isCompact?'Expandir':'Comprimir';
+    const context=data?.conversation?.context;
+    const used=finite(context?.usedTokens)?context.usedTokens:null;
+    const lim=finite(context?.limitTokens)&&context.limitTokens>0?context.limitTokens:null;
+    const occupied=percentOf(context);
+    const lvl=noticeLevel(occupied);
+    const msg={
+      constant:['warning','Contexto alto','Vale continuar em uma nova sessão para não perder detalhes.'],
+      suggest:['warning','Metade do contexto ocupada','Vale preparar uma nova sessão.'],
+      early:['note','','O contexto está crescendo.'],
+    }[lvl];
+    const warn=msg?(msg[0]==='note'?`<div id="context-warning" class="alert note" data-level="${lvl}">${ICON.info}<p>${msg[2]}</p></div>`:`<div id="context-warning" class="alert warning" role="note" data-level="${lvl}">${ICON.alert}<p><b>${msg[1]}</b>${msg[2]}</p></div>`):`<div id="context-warning" class="alert warning" role="note" data-level="none" hidden></div>`;
+    const missing=occupied===null?`<div class="alert note">${ICON.info}<p>O Codex não enviou telemetria desta conversa. A conta continua sendo lida.</p></div>`:'';
+    let body='';
+    if(isCompact){
+      const compactWarn=msg&&msg[0]==='warning'?`<div id="context-warning" class="alert warning" role="note" data-level="${lvl}">${ICON.alert}<p><b>${msg[1]}</b></p></div>`:`<div id="context-warning" class="alert warning" role="note" data-level="${lvl}" hidden></div>`;
+      body=`<div class="mini-grid"><div class="mini-row ctx"><span class="lbl">Ocupado</span><span id="context-value" class="val">${pct(occupied)}</span>${trackHTML(occupied,{label:'Ocupação do contexto',thin:true,isMini:true,id:'context-progress'})}<span id="tokens-summary" class="tok" title="${tk(used)} / ${tk(lim)} tokens">${tkr(used)} / ${tkr(lim)}</span></div></div>${compactWarn}`;
+    }else{
+      body=`<div class="ctx-top"><span id="context-value" class="big">${pct(occupied)}</span><span id="tokens-summary" class="ctx-tokens"><b id="tokens-used" class="num">${tk(used)}</b> / <span id="tokens-limit" class="num">${tk(lim)}</span> tokens</span></div>${trackHTML(occupied,{label:'Ocupação do contexto',ticks:[50,75],id:'context-progress'})}<div class="ctx-foot"><span>${used!==null&&lim!==null?tk(Math.max(0,lim-used))+' livres':'Livre: não informado'}</span><span class="num">${occupied===null?'—':Math.round(100-occupied)+'% livre'}</span></div>${warn}${missing}`;
+    }
+    const hadFocus=document.activeElement?.dataset?.compact==='ctx';
+    card.innerHTML=`<div class="card-h">${ICON.layers}<h3 id="h-ctx">Contexto</h3><span class="meta">Esta conversa</span><button type="button" class="cbtn" data-compact="ctx" aria-expanded="${!isCompact}" aria-controls="b-ctx" title="${action} contexto" aria-label="${action} contexto">${ICON.chevBtn}</button></div><div class="card-b" id="b-ctx">${body}</div>`;
+    if(hadFocus)card.querySelector('[data-compact="ctx"]')?.focus({preventScroll:true});
+  };
+
+  const agentHTML=agent=>{
+    const stateKey=normalizeState(agent.state);
+    const st=M.byKey[stateKey]||M.byKey.unavailable;
+    const isEnded=ended(agent);
+    const dot=stateKey==='interrupted'||stateKey==='error'?'bad':isEnded||stateKey==='unavailable'||stateKey==='idle'||stateKey==='waiting'||stateKey==='turnEnded'?'':'work';
+    const isOpen=agentOpen.has(agent.id);
+    const displayName=(typeof agent.nickname==='string'&&agent.nickname.trim())?agent.nickname.trim():(typeof agent.name==='string'&&agent.name.trim())?agent.name.trim():'Subagente';
+    const role=(typeof agent.role==='string'&&agent.role.trim())?agent.role.trim():null;
+    const fullTitle=role?`${displayName} · ${role}`:displayName;
+    const ctxPercent=percentOf(agent.context);
+    const ctxTxt=pct(ctxPercent);
+    const timeTxt=elapsed(agent);
+    const progress=progressOf(agent);
+    const safeId=esc(agent.id);
+    return `<article class="agent" data-agent="${safeId}" data-ended="${isEnded}">
+      <div class="agent-row">
+        <div class="agent-av m-stage" data-mount="${stateKey}" data-crown="false" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
+        <div class="agent-id"><p class="agent-name" title="${esc(fullTitle)}">${esc(displayName)}${role?` <span class="role">· ${esc(role)}</span>`:''}</p><p class="agent-meta"><span class="dot ${dot}"></span><span>${esc(st.label)}</span></p></div>
+        <span class="agent-ctx" title="Contexto do subagente" aria-label="Contexto do subagente: ${esc(ctxTxt)}">${ICON.layers}<span>${ctxTxt}</span></span>
+        <time class="agent-time" data-agent-time="${safeId}" title="Tempo desde o início" aria-label="Tempo desde o início: ${esc(timeTxt)}">${ICON.clock}<span>${timeTxt}</span></time>
+        <button type="button" class="agent-toggle" data-agent-toggle="${safeId}" aria-expanded="${isOpen}" aria-controls="ad-${safeId}" title="${isOpen?'Ocultar':'Mostrar'} detalhes de ${esc(displayName)}" aria-label="${isOpen?'Ocultar':'Mostrar'} detalhes de ${esc(displayName)}">${ICON.chevBtn}</button>
+      </div>
+      <div class="agent-detail" id="ad-${safeId}"${isOpen?'':' hidden'}>
+        <p class="agent-task">${esc(agent.target||'Tarefa não informada')}</p>
+        <p class="agent-nums">${tk(agent.consumedTokens)} tokens · contexto ${tk(agent.context?.usedTokens)} / ${tk(agent.context?.limitTokens)}</p>
+        <p class="agent-model">${esc(agent.model||'Modelo não informado')}</p>
+        <div class="agent-bar"><span class="agent-bar-lbl">Tarefa</span>${trackHTML(progress,{label:'Tarefa',thin:true})}</div>
+      </div>
+    </article>`;
+  };
+
   const renderCrew=()=>{
     const now=Date.now();
-    for(const [id,agent]of crewSeen)if(ended(agent)&&now-agent._finishedSeenAt>=6000)crewSeen.delete(id);
-    const crew=[...crewSeen.values()];$('crew').hidden=crew.length===0;
-    $('crew-count').textContent=String(crew.filter(agent=>!ended(agent)).length);
-    $('crew-count').setAttribute('aria-label',$('crew-count').textContent+' subagentes ativos');
+    for(const [id,agent]of crewSeen){
+      if(ended(agent)&&now-agent._finishedSeenAt>=6000){
+        crewSeen.delete(id);
+        agentOpen.delete(id);
+      }
+    }
+    const card=$('crew-card');if(!card)return;
+    const crew=[...crewSeen.values()];
+    for(const id of [...agentOpen])if(!crewSeen.has(id))agentOpen.delete(id);
+    for(const m of agentMascots.values())m.destroy();
+    agentMascots.clear();
+    if(!crew.length){
+      card.hidden=true;
+      card.innerHTML='';
+      return;
+    }
+    card.hidden=false;
+    card.dataset.open=String(crewOpen);
+    const active=crew.filter(agent=>!ended(agent)).length;
     const totalKnown=crew.every(agent=>finite(agent.consumedTokens));
-    $('crew-summary').textContent=totalKnown?shortTokens(crew.reduce((sum,agent)=>sum+agent.consumedTokens,0))+' tokens consumidos':'Consumo do grupo não informado';
-    $('crew-toggle').setAttribute('aria-expanded',String(!crewFolded));$('crew-toggle-label').textContent=crewFolded?'Mostrar':'Ocultar';$('crew-list').hidden=crewFolded;
-    const focusedId=document.activeElement?.dataset?.stopAgent;
-    $('crew-list').innerHTML=crew.map(agent=>{
-      const state=states[agent.state]?agent.state:'unavailable',progress=progressOf(agent),context=percentOf(agent.context);
-      const stateLabel=stopping.has(agent.id)?'Parando…':states[state].title;
-      const canStop=data?.capabilities?.stopAgent===true&&agent.canStop===true&&!ended(agent);
-      const control=canStop?'<button type="button" class="agent-stop" data-stop-agent="'+escapeHtml(agent.id)+'" aria-label="Parar '+escapeHtml(agent.name)+'" '+(stopping.has(agent.id)?'disabled':'')+'>'+(stopping.has(agent.id)?'Parando…':'Parar')+'</button>':'';
-      const track=(value,label,kind)=>'<div class="agent-track '+kind+'" role="progressbar" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" '+(value===null?'aria-valuetext="Não informado"':'aria-valuenow="'+value+'"')+'><div class="fill" style="transform:scaleX('+(value??0)/100+')"></div></div>';
-      return '<article class="agent" data-state="'+state+'"><div class="agent-heading"><div class="mascot agent-mascot" data-pose="'+state+'" role="img" aria-label="Codex: '+stateLabel+'"></div><div class="agent-name-block"><h4 class="agent-name" title="'+escapeHtml(agent.name)+'">'+escapeHtml(agent.name||'Subagente')+'</h4><p class="agent-model">'+escapeHtml(agent.model||'Modelo não informado')+'</p></div>'+control+'</div><p class="agent-activity">'+stateLabel+'</p><p class="agent-target" title="'+escapeHtml(agent.target)+'">'+escapeHtml(agent.target||'Alvo não informado')+'</p><div class="agent-metric"><span>Tarefa</span><span class="metric-value">'+(progress===null?'—':progress+'%')+'</span></div>'+track(progress,'Progresso da tarefa','task-track')+'<div class="agent-metric"><span>Contexto</span><span class="metric-value">'+shortTokens(agent.context?.usedTokens)+' / '+shortTokens(agent.context?.limitTokens)+(context===null?'':' · '+decimal.format(context)+'%')+'</span></div>'+track(context,'Ocupação do contexto do subagente','context-track')+'<footer class="agent-footer"><span>Consumo '+shortTokens(agent.consumedTokens)+' tokens</span><time data-agent-time="'+escapeHtml(agent.id)+'">'+elapsed(agent)+'</time></footer>'+((agent.stopError||stopErrors.has(agent.id))?'<p class="error" role="status">'+escapeHtml(agent.stopError||stopErrors.get(agent.id))+'</p>':'')+'</article>';
-    }).join('');
-    if(focusedId)[...$('crew-list').querySelectorAll('[data-stop-agent]')].find(element=>element.dataset.stopAgent===focusedId)?.focus({preventScroll:true});
+    const meta=totalKnown?tk(crew.reduce((sum,agent)=>sum+agent.consumedTokens,0))+' tokens':'Consumo não informado';
+    const pill=`<span class="pill" id="crew-count" title="Ativos / total" aria-label="${active} de ${crew.length} subagentes ativos">${active}/${crew.length}</span>`;
+    const focusedToggle=document.activeElement?.dataset?.agentToggle;
+    const focusedCrew=document.activeElement?.dataset?.toggle==='crew';
+    card.innerHTML=`<button type="button" class="card-h" data-toggle="crew" aria-expanded="${crewOpen}" aria-controls="b-crew">${ICON.users}<h3 id="h-crew">Subagentes</h3>${pill}<span class="meta">${meta}</span>${ICON.chev}</button><div class="card-b crew-b" id="b-crew"${crewOpen?'':' hidden'}>${crew.map(agentHTML).join('')}</div>`;
+    if(M?.mount){
+      card.querySelectorAll('[data-mount]').forEach(el=>{
+        const m=M.mount(el,{state:el.dataset.mount,crown:false});
+        agentMascots.set(el,m);
+      });
+    }
+    if(focusedCrew)card.querySelector('[data-toggle="crew"]')?.focus({preventScroll:true});
+    else if(focusedToggle)[...card.querySelectorAll('[data-agent-toggle]')].find(el=>el.dataset.agentToggle===focusedToggle)?.focus({preventScroll:true});
   };
+
+  const renderReadError=()=>{
+    const el=$('read-error');if(!el)return;
+    if(!transportError){el.hidden=true;el.innerHTML='';return;}
+    el.hidden=false;
+    el.innerHTML=`${ICON.alert}<p><b>Falha na leitura</b>${esc(transportError)}</p>`;
+  };
+
+  const renderFooter=()=>{
+    const el=$('panel-plan');if(!el)return;
+    el.textContent=data?.plan?`${data.plan} · v${VERSION}`:`v${VERSION}`;
+  };
+
   const render=()=>{
-    const windowData=data?.windows?.find(window=>window.id==='primary');
-    const usage=finite(windowData?.usedPercent)?Math.min(100,windowData.usedPercent):null;
-    $('five-value').textContent=usage===null?'—':decimal.format(usage)+'%';$('five-rest').textContent=usage===null?'Sem leitura':decimal.format(Math.max(0,100-usage))+'% disponível';
-    setTrack('five-progress',usage,'Consumo');$('five-fill').style.background=usage>=90?'#ee9393':usage>=75?'#dfb474':'#90b7f5';
-    const conversation=data?.conversation,context=conversation?.context,occupied=percentOf(context);
-    $('context-value').textContent=occupied===null?'—':decimal.format(occupied)+'%';$('context-rest-percent').textContent=occupied===null?'Não informado':decimal.format(100-occupied)+'% livre';
-    $('tokens-used').textContent=shortTokens(context?.usedTokens);$('tokens-limit').textContent=shortTokens(context?.limitTokens);
-    $('tokens-summary').setAttribute('aria-label',(finite(context?.usedTokens)?number.format(context.usedTokens):'Não informado')+' de '+(finite(context?.limitTokens)?number.format(context.limitTokens):'limite não informado')+' tokens em uso');
-    setTrack('context-progress',occupied,'Contexto');$('context').dataset.severity=occupied>=90?'danger':occupied>=75?'warning':'normal';
-    const level=noticeLevel(occupied);$('context-warning').hidden=level==='none';$('context-warning').dataset.level=level;
-    $('context-warning').textContent=level==='constant'?'Contexto alto. Recomendado continuar em uma nova sessão.':level==='suggest'?'Metade do contexto ocupada. Vale continuar em uma nova sessão.':level==='early'?'O contexto está crescendo. Considere preparar uma nova sessão.':'';
-    setActivity(conversation?.activity,conversation?.reason);renderTimes();renderCrew();updateDiagnostics();
+    renderHeader();
+    renderActivity();
+    renderAccount();
+    renderContext();
+    renderCrew();
+    renderReadError();
+    renderFooter();
+    updateDiagnostics();
   };
+
   const accept=next=>{
     if(!next||!Array.isArray(next.windows))return false;
     const nextThread=explicitId(next.conversation?.threadId);
     if(hostThreadId&&nextThread&&hostThreadId!==nextThread)return false;
-    if(data?.conversation?.threadId!==next.conversation?.threadId){crewSeen.clear();outcomeTimes.clear();}
+    if(data?.conversation?.threadId!==next.conversation?.threadId){
+      crewSeen.clear();outcomeTimes.clear();agentOpen.clear();
+    }
     const present=new Set();
     for(const agent of next.conversation?.agents??[]){
       if(typeof agent?.id!=='string'||!agent.id)continue;
-      present.add(agent.id);const end=timestamp(agent.endedAt);
+      present.add(agent.id);
+      const end=timestamp(agent.endedAt);
       if(!ended(agent))outcomeTimes.delete(agent.id);
       if(ended(agent)&&!outcomeTimes.has(agent.id))outcomeTimes.set(agent.id,end??Date.now());
       crewSeen.set(agent.id,{...agent,_finishedSeenAt:ended(agent)?outcomeTimes.get(agent.id):null});
-      if(ended(agent))stopping.delete(agent.id);
     }
     for(const [id,agent]of crewSeen)if(!present.has(id)&&!ended(agent))crewSeen.delete(id);
-    data=next;failed=false;
-    const accountError=typeof next.accountError==='string'&&next.accountError.trim()?next.accountError:null;
-    $('read-error').hidden=!accountError;
-    $('read-error').textContent=accountError?'Não foi possível consultar o uso da conta. '+accountError:'';
+    data=next;failed=false;transportError=null;
     render();tickClock();return true;
   };
-  const schedule=()=>{clearTimeout(pollTimer);if(!disposed&&!isHidden())pollTimer=setTimeout(update,15000);};
+
+  const schedule=()=>{clearTimeout(pollTimer);if(!disposed&&!isHidden())pollTimer=setTimeout(update,5000);};
   const showError=message=>{
-    failed=true;$('read-error').hidden=false;$('read-error').textContent=(data?'Não foi possível atualizar; os valores são da última leitura. ':'Não foi possível consultar o uso. ')+message;
-    // An account-read failure cannot be interpreted as an agent activity failure.
-    if(data?.conversation){data={...data,conversation:null};crewSeen.clear();}render();
+    failed=true;
+    transportError=(data?'Não foi possível atualizar; os valores são da última leitura. ':'Não foi possível consultar o uso. ')+message;
+    // An account/transport read failure cannot be interpreted as live conversation telemetry.
+    if(data?.conversation){data={...data,conversation:null};crewSeen.clear();agentOpen.clear();}
+    render();
   };
   const update=async()=>{
-    if(disposed||busy||isHidden())return;busy=true;$('panel').setAttribute('aria-busy','true');
+    if(disposed||busy||isHidden())return;
+    busy=true;$('panel')?.setAttribute('aria-busy','true');
     watchdog=setTimeout(()=>{if(!disposed)showError('A consulta ainda não respondeu. Aguardando para evitar consultas simultâneas.');},20000);
     try{
       const boundThread=hostThreadId,result=await callTool('get_usage',{hostSignals:hostSignals()});
-      if(disposed)return;if(boundThread!==hostThreadId)return;
+      if(disposed||boundThread!==hostThreadId)return;
       if(result?.isError)throw new Error(result.content?.find(item=>item.type==='text')?.text||'Falha de leitura.');
       if(!accept(result?.structuredContent))throw new Error('O plugin retornou dados incompatíveis com esta conversa.');
     }catch(error){if(!disposed)showError(error.message||'Falha de conexão.');}
-    finally{clearTimeout(watchdog);busy=false;if(!disposed){$('panel').setAttribute('aria-busy','false');schedule();}}
+    finally{clearTimeout(watchdog);busy=false;if(!disposed){$('panel')?.setAttribute('aria-busy','false');schedule();}}
   };
+
+  const renderTimes=()=>{
+    const acc=$('acc-card');
+    if(acc){
+      acc.querySelectorAll('[data-cd]').forEach(el=>{
+        const ts=Number(el.dataset.cd);
+        if(Number.isFinite(ts))el.textContent=countdown(ts);
+      });
+    }
+  };
+
   const tickClock=()=>{
-    clearTimeout(clockTimer);if(disposed||isHidden())return;renderTimes();
-    const finished=[...crewSeen.values()].some(ended);if(finished)renderCrew();
-    $('crew-list').querySelectorAll('[data-agent-time]').forEach(element=>{const agent=crewSeen.get(element.dataset.agentTime);if(agent)element.textContent=elapsed(agent);});
+    clearTimeout(clockTimer);if(disposed||isHidden())return;
+    renderTimes();
+    const finished=[...crewSeen.values()].some(ended);
+    if(finished)renderCrew();
+    const crewCard=$('crew-card');
+    if(crewCard){
+      crewCard.querySelectorAll('[data-agent-time]').forEach(el=>{
+        const agent=crewSeen.get(el.dataset.agentTime);
+        if(!agent)return;
+        const txt=elapsed(agent);
+        const span=el.querySelector('span')||el.lastElementChild;
+        if(span)span.textContent=txt;else el.textContent=txt;
+        el.setAttribute('aria-label','Tempo desde o início: '+txt);
+      });
+    }
     clockTimer=setTimeout(tickClock,crewSeen.size?1000:15000);
   };
+
+  const onPanelClick=event=>{
+    const compactBtn=event.target.closest?.('[data-compact]');
+    if(compactBtn){
+      const id=compactBtn.dataset.compact;
+      if(id==='acc'||id==='ctx'){
+        compact[id]=!compact[id];
+        if(id==='acc')renderAccount();else renderContext();
+      }
+      return;
+    }
+    const crewToggle=event.target.closest?.('[data-toggle="crew"]');
+    if(crewToggle){
+      crewOpen=!crewOpen;
+      crewToggle.setAttribute('aria-expanded',String(crewOpen));
+      const card=$('crew-card');if(card)card.dataset.open=String(crewOpen);
+      const body=$('b-crew');if(body)body.hidden=!crewOpen;
+      return;
+    }
+    const agentToggle=event.target.closest?.('[data-agent-toggle]');
+    if(agentToggle){
+      const id=agentToggle.dataset.agentToggle;
+      const open=!agentOpen.has(id);
+      if(open)agentOpen.add(id);else agentOpen.delete(id);
+      const agent=crewSeen.get(id);
+      const name=(typeof agent?.nickname==='string'&&agent.nickname.trim())?agent.nickname.trim():(typeof agent?.name==='string'&&agent.name.trim())?agent.name.trim():'Subagente';
+      const title=(open?'Ocultar':'Mostrar')+' detalhes de '+name;
+      agentToggle.setAttribute('aria-expanded',String(open));
+      agentToggle.title=title;
+      agentToggle.setAttribute('aria-label',title);
+      const detailId=agentToggle.getAttribute('aria-controls');
+      const detailEl=detailId?$(detailId):null;
+      if(detailEl)detailEl.hidden=!open;
+    }
+  };
+
   const onMessage=event=>{
     if(event.source!==window.parent||disposed)return;
     const message=event.data;if(!message||message.jsonrpc!=='2.0')return;
@@ -431,35 +1414,39 @@
   };
   const onGlobals=event=>{
     const globals=event.detail?.globals;if(!globals||typeof globals!=='object')return;
-    globalKeys=[...new Set([...globalKeys,...Object.keys(globals)])].slice(0,80);applyTheme();updateDiagnostics();
+    globalKeys=[...new Set([...globalKeys,...Object.keys(globals)])].slice(0,80);
+    if(globals.hostContext&&typeof globals.hostContext==='object')syncHostContext(globals.hostContext);
+    applyTheme();updateDiagnostics();
     if(globals.toolOutput)accept(globals.toolOutput);
   };
-  const onVisibility=()=>{clearTimeout(pollTimer);clearTimeout(animationTimer);clearTimeout(clockTimer);$('panel').dataset.paused=String(isHidden());if(!isHidden()&&!disposed){animate();tickClock();update();}};
-  const onReduced=()=>animate(),onScheme=()=>applyTheme();
+  const onVisibility=()=>{
+    clearTimeout(pollTimer);clearTimeout(clockTimer);
+    $('panel')?.setAttribute('data-paused',String(isHidden()));
+    if($('panel'))$('panel').dataset.paused=String(isHidden());
+    M?.setPaused?.(isHidden());
+    if(!isHidden()&&!disposed){tickClock();update();}
+  };
+  const onReduced=()=>{M?.setReducedMotion?.(reduced.matches);};
+  const onScheme=()=>applyTheme();
   const scheme=matchMedia('(prefers-color-scheme: light)');
   const dispose=()=>{
     if(disposed)return;disposed=true;
-    for(const timer of [pollTimer,clockTimer,animationTimer,watchdog])clearTimeout(timer);
+    for(const timer of [pollTimer,clockTimer,watchdog])clearTimeout(timer);
     for(const request of pending.values()){clearTimeout(request.timeout);request.reject(new Error('Painel encerrado.'));}pending.clear();
+    mainMascot?.destroy();mainMascot=null;
+    for(const m of agentMascots.values())m.destroy();agentMascots.clear();
+    $('panel')?.removeEventListener?.('click',onPanelClick);
     window.removeEventListener('message',onMessage);window.removeEventListener('openai:set_globals',onGlobals);window.removeEventListener('pagehide',dispose);
     document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',onReduced);scheme.removeEventListener('change',onScheme);
   };
-  $('crew-toggle').addEventListener('click',()=>{crewFolded=!crewFolded;renderCrew();});
-  $('crew-list').addEventListener('click',async event=>{
-    const button=event.target.closest('[data-stop-agent]');if(!button)return;const id=button.dataset.stopAgent,agent=crewSeen.get(id);
-    if(data?.capabilities?.stopAgent!==true||agent?.canStop!==true||stopping.has(id)||ended(agent))return;
-    stopping.add(id);stopErrors.delete(id);renderCrew();
-    try{
-      const result=await callTool('stop_agent',{agentId:id,threadId:data?.conversation?.threadId});
-      if(result?.isError)throw new Error(result.content?.find(item=>item.type==='text')?.text||'O host recusou a parada.');
-      if(result?.structuredContent?.conversation)accept(result.structuredContent);
-      else{stopErrors.set(id,'Parada solicitada; aguardando confirmação do host.');}
-    }catch(error){stopping.delete(id);stopErrors.set(id,error.message||'Não foi possível parar este agente.');}
-    if(!disposed)renderCrew();
-  });
+
+  $('panel')?.addEventListener('click',onPanelClick);
   window.addEventListener('message',onMessage);window.addEventListener('openai:set_globals',onGlobals);window.addEventListener('pagehide',dispose);
   document.addEventListener('visibilitychange',onVisibility);reduced.addEventListener('change',onReduced);scheme.addEventListener('change',onScheme);
-  applyTheme();render();accept(window.openai?.toolOutput);tickClock();update();
+  applyTheme();
+  M?.setReducedMotion?.(reduced.matches);
+  M?.setPaused?.(isHidden());
+  render();accept(window.openai?.toolOutput);tickClock();update();
 
 })();
 </script></body></html>
