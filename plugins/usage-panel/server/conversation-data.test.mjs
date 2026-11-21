@@ -211,3 +211,18 @@ test('subagent header exposes nickname, role and effort separately',async t=>{
   assert.equal(view.agents[0].target,'Rodar a suíte');
   assert.equal(view.agents[0].tasks[0].status,'in_progress');
 });
+
+test('web search stays on screen while the model reasons about results, like the chat',()=>{
+  const s=ready();
+  const call=(id,code)=>event('response_item',{type:'custom_tool_call',name:'exec',call_id:id,input:code,status:'completed'});
+  const out=id=>event('response_item',{type:'custom_tool_call_output',call_id:id,output:'ok'});
+  apply(s,event('response_item',{type:'reasoning'}));assert.equal(s.activity,'thinking');
+  apply(s,call('c1','const r = await tools.web__run({search_query:[{q:"vans"}]})'));assert.equal(s.activity,'web');
+  apply(s,event('event_msg',{type:'item_completed',turn_id:'t1',item:{type:'Extension',kind:'web.search'}}));assert.equal(s.activity,'web');
+  apply(s,out('c1'));assert.equal(s.activity,'web');
+  apply(s,event('response_item',{type:'reasoning'}));assert.equal(s.activity,'web');
+  apply(s,call('c2','await tools.exec_command({cmd:"npm test"})'));assert.equal(s.activity,'terminal');
+  apply(s,out('c2'));assert.equal(s.activity,'terminal');
+  apply(s,started('t2',1000),context('t2'),record(ROOT,'t2',200,700),count(200,1000),event('response_item',{type:'reasoning'}));
+  assert.equal(s.activity,'thinking');
+});

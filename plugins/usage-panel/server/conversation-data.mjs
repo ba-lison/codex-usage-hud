@@ -111,6 +111,7 @@ export function activityFor(item) {
   }
   if (name === 'filechange' || name === 'file_change') return 'editing';
   if (name === 'subagentactivity' || name === 'sub_agent_activity' || name === 'collabagenttoolcall') return 'agents';
+  if (name === 'extension' && /web/.test(String(item.kind || ''))) return 'web';
   if (name === 'extension' || name === 'mcptoolcall' || name === 'mcp_tool_call') return 'tool';
   if (name === 'websearch' || name === 'web_search' || item.namespace === 'web') return 'web';
   if (name in TOOL_STATES) return TOOL_STATES[name];
@@ -200,7 +201,7 @@ export function applyRolloutEvent(state, entry) {
     turn.limit = finite(p.model_context_window);
     turn.startedAt=at;
     state.turns.set(p.turn_id, turn);
-    state.calls.clear();
+    state.calls.clear(); state.lastTool=null;
     return;
   }
   // Events with an explicit thread field can be assigned without reading message content.
@@ -215,7 +216,7 @@ export function applyRolloutEvent(state, entry) {
     }
     // A recoverable error may be followed by a retry; only a terminal event freezes time.
     if (p.type === 'error') { state.activity='error'; state.activityAt=at; }
-    if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.activityAt=at; }
+    if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.lastTool=null; state.activityAt=at; }
     if (p.type === 'item_completed' && p.item && ITEM_ACTIVITY.has(String(p.item.type||'').toLowerCase())) {
       state.activity = activityFor(p.item);
       state.activityAt = at;
@@ -225,11 +226,12 @@ export function applyRolloutEvent(state, entry) {
   if (entry.type !== 'response_item' || state.currentTurn === null) return;
   if (['function_call','custom_tool_call'].includes(p.type)) {
     const activity = activityFor(p);
-    state.calls.set(p.call_id, activity); state.activity=activity; state.activityAt=at; state.endedAt=null;
+    state.calls.set(p.call_id, activity); state.lastTool=activity; state.activity=activity; state.activityAt=at; state.endedAt=null;
   } else if (['function_call_output','custom_tool_call_output'].includes(p.type)) {
     state.calls.delete(p.call_id);
-    state.activity=[...state.calls.values()].at(-1)||'thinking'; state.activityAt=at;
-  } else if (p.type === 'reasoning') { state.activity='thinking'; state.activityAt=at; }
+    // Like the chat, the last action stays on screen while the model reasons about its result.
+    state.activity=[...state.calls.values()].at(-1)||state.lastTool||'thinking'; state.activityAt=at;
+  } else if (p.type === 'reasoning') { state.activity=[...state.calls.values()].at(-1)||state.lastTool||'thinking'; state.activityAt=at; }
 }
 
 export function rolloutView(state, now = Date.now()) {

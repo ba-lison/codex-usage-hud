@@ -7,8 +7,9 @@ import { hostThreadId } from './conversation-data.mjs';
 import { RolloutReader } from './rollout-reader.mjs';
 import { createUsageService } from './usage-service.mjs';
 
-const version='0.5.2', resourceUri='ui://usage-panel/main.html';
+const version='0.5.3', resourceUri='ui://usage-panel/main.html';
 const usage=createUsageService(), rollouts=new RolloutReader();
+let lastAccount=null, lastReadLog=null;
 const diagnosticsDir=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'usage-panel');
 function diagnostic(value){try{mkdirSync(diagnosticsDir,{recursive:true});appendFileSync(join(diagnosticsDir,'diagnostics.jsonl'),JSON.stringify({at:new Date().toISOString(),version,pid:process.pid,...value})+'\n');}catch{}}
 diagnostic({event:'start'});
@@ -23,14 +24,20 @@ async function getUsage(params){
   // Host metadata only. Tool arguments and the process environment never select a thread.
   const threadId=hostThreadId(params._meta);
   const signals=params.arguments?.hostSignals;
-  const [accountResult,conversationResult]=await Promise.allSettled([usage.read().then(toPanelData),rollouts.conversation(threadId)]);
+  // The panel polls twice a second: a slow account refresh must not hold back the live activity.
+  const accountRead=usage.read().then(toPanelData).then(value=>(lastAccount=value));
+  const accountSoon=lastAccount?Promise.race([accountRead,new Promise(resolve=>setTimeout(()=>resolve(lastAccount),200))]):accountRead;
+  accountRead.catch(()=>{});
+  const [accountResult,conversationResult]=await Promise.allSettled([accountSoon,rollouts.conversation(threadId)]);
   const account=accountResult.status==='fulfilled'?accountResult.value:null;
   const conversation=conversationResult.status==='fulfilled'?conversationResult.value:null;
+  const readKey=JSON.stringify([threadId,conversation?.available??false,account!==null]);
+  if(readKey!==lastReadLog?.key||Date.now()-lastReadLog.at>60000){lastReadLog={key:readKey,at:Date.now()};
   diagnostic({event:'read',metaKeys:Object.keys(params._meta||{}),threadId,conversationAvailable:conversation?.available??false,
     hostSignals:signals?{bridge:typeof signals.bridge==='string'?signals.bridge.slice(0,30):null,
       hostContextKeys:Array.isArray(signals.hostContextKeys)?signals.hostContextKeys.filter(x=>typeof x==='string').slice(0,50):[],
       globalKeys:Array.isArray(signals.globalKeys)?signals.globalKeys.filter(x=>typeof x==='string').slice(0,50):[],
-      hasThreadId:typeof signals.threadId==='string'}:null,accountAvailable:account!==null});
+      hasThreadId:typeof signals.threadId==='string'}:null,accountAvailable:account!==null});}
   const data={...(account??{source:'codex-app-server',plan:null,windows:[],updatedAt:null}),version,conversation,
     capabilities:{stopAgent:false},accountError:account?null:'Não foi possível atualizar o uso da conta. Os valores foram ocultados.'};
   return {content:[{type:'text',text:account?(account.windows[0]?.label??'Conta')+': '+(account.windows[0]?.remainingPercent??'—')+'% disponível.':'Uso da conta indisponível.'}],structuredContent:data};

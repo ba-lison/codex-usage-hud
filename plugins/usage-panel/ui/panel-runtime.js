@@ -1,5 +1,5 @@
 // Inlined into main.html: no remote assets or browser fetches are required.
-  const VERSION='0.5.2';
+  const VERSION='0.5.3';
   const $=id=>document.getElementById(id);
   const M=globalThis.CodexPulseMascot||window.CodexPulseMascot;
   const decimal=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
@@ -432,7 +432,7 @@
     render();tickClock();return true;
   };
 
-  const schedule=()=>{clearTimeout(pollTimer);if(!disposed&&!isHidden())pollTimer=setTimeout(update,5000);};
+  const schedule=()=>{clearTimeout(pollTimer);if(!disposed&&!isHidden())pollTimer=setTimeout(update,500);};
   const showError=message=>{
     failed=true;
     transportError=(data?'Não foi possível atualizar; os valores são da última leitura. ':'Não foi possível consultar o uso. ')+message;
