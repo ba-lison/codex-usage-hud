@@ -1,6 +1,6 @@
 {
-  "name":"codex-pulse",
-  "interface":{"displayName":"Codex Pulse"},
+  "name":"codex-usage-hud",
+  "interface":{"displayName":"Codex Usage HUD"},
   "plugins":[{
     "name":"usage-panel",
     "source":{"source":"local","path":"./plugins/usage-panel"},

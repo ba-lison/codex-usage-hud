@@ -31,7 +31,7 @@ Não é uma declaração de compatibilidade com todas as versões futuras do hos
 | Ocultar / Mostrar | DOM | Cliques reais; resumo mantido e execução continuou |
 | Conclusão e remoção do grupo | Parser / retenção | Grupo deixou de aparecer após término |
 | Interrupção de um filho | Parser | Feita pelo coordenador, e filho saiu da lista |
-| Botão de parada do Pulse | Ausente por contrato | Não existe controle ativo nesta versão |
+| Botão de parada do painel | Ausente por contrato | Não existe controle ativo nesta versão |
 | Pose final e seis segundos exatos | Parser / DOM | Não capturados ao vivo; polling pode perder o intervalo |
 | Layout a 319 px | — | Sem overflow horizontal na leitura observada |
 | Outras larguras e contraste em todos os temas | Cobertura de estilos | Sem validação visual completa |
@@ -87,12 +87,8 @@ Depois da publicação, o mesmo teste também foi executado com a origem GitHub:
 node docs/tools/validate-package.mjs --github
 ```
 
-**Ambos passaram em 18/10/2026:** marketplace `codex-pulse`, plugin 0.4.1 habilitado, entrypoint somente `thread` e recurso MCP com sprite incorporado. A configuração temporária foi removida; a instalação pessoal ativa não foi substituída.
+**Ambos passaram em 18/10/2026:** marketplace e plugin habilitados, entrypoint somente `thread` e recurso MCP com sprite incorporado. A configuração temporária foi removida; a instalação pessoal ativa não foi substituída.
 
 ## Imagens do README
 
-As imagens e o GIF são gerados por `docs/tools/render-assets.mjs` a partir do sprite original, das formas SVG e dos estados do código. As métricas são fixtures documentais. Os layouts são reproduções explicativas do componente, não capturas de execução.
-
-O gerador é independente do servidor MCP e não faz consultas de conta ou leitura das sessões do usuário.
-
-O README publicado foi inspecionado no navegador: as seis imagens, o GIF e os badges carregaram. As seções foram encontradas no DOM renderizado e não houve overflow horizontal na página estreita observada. Os arquivos locais também foram verificados quanto à existência dos destinos relativos do README.
+As capturas do painel em `assets/` são o painel real renderizado no Chrome com dados de exemplo, fora do Codex. A grade de estados e o GIF da cena de interrupção saem do próprio `mascot.js`.

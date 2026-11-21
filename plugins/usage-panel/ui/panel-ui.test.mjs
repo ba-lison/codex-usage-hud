@@ -320,7 +320,7 @@ function harness({ direct = true, result, unresolved = false, reducedMotion = fa
   }
   return {
     api: context.api,
-    mascot: context.CodexPulseMascot,
+    mascot: context.CodexUsageHudMascot,
     document: doc,
     window,
     listeners,
@@ -345,7 +345,7 @@ function fixture(context = {}, agents = [], windows = [{ id: 'primary', label: '
         title: 'Ajuste do painel',
         model: 'gpt-5.4',
         effort: 'Alto',
-        cwd: 'C:\\projetos\\codex-pulse',
+        cwd: 'C:\\projetos\\exemplo',
         context,
         activity: { state: 'unavailable' },
         agents,
@@ -382,7 +382,7 @@ test('cabeçalho exibe título quando houver, modelo · effort · projeto e omit
   const h = harness();
   await flush();
   assert.equal(h.document.getElementById('conv-title').textContent, 'Ajuste do painel');
-  assert.equal(h.document.getElementById('conv-meta').textContent, 'gpt-5.4 · Alto · codex-pulse');
+  assert.equal(h.document.getElementById('conv-meta').textContent, 'gpt-5.4 · Alto · exemplo');
 
   const p = payload();
   p.conversation.title = null;

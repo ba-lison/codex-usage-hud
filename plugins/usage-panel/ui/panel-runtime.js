@@ -1,7 +1,7 @@
 // Inlined into main.html: no remote assets or browser fetches are required.
   const VERSION='0.5.5';
   const $=id=>document.getElementById(id);
-  const M=globalThis.CodexPulseMascot||window.CodexPulseMascot;
+  const M=globalThis.CodexUsageHudMascot||window.CodexUsageHudMascot;
   const decimal=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   const number=new Intl.NumberFormat('pt-BR');
   const clock=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});

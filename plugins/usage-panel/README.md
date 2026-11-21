@@ -1,7 +1,5 @@
-# Pacote do Codex Pulse
+# Pacote do Codex Usage HUD
 
-Plugin técnico `usage-panel`, versão 0.4.1, distribuído pelo marketplace `codex-pulse`.
+Plugin técnico `usage-panel`, distribuído pelo marketplace `codex-usage-hud`. A aba se chama **Codex Usage HUD**.
 
-O título da aba é **Codex Pulse**. A documentação de uso, instalação, imagens e limitações está no [README principal](../../README.md). Detalhes de coleta estão na [arquitetura](../../docs/architecture.md), e os testes registrados estão na [matriz de validação](../../docs/validation.md).
-
-O host inicia o servidor por `mcp.json`. Nenhuma dependência npm da documentação é necessária para executar este pacote.
+Uso, instalação e limites estão no [README principal](../../README.md). A coleta dos dados está descrita em [docs/architecture.md](../../docs/architecture.md).

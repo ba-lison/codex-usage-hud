@@ -1,6 +1,6 @@
 # Arquitetura e origem dos dados
 
-O Codex Pulse 0.4.1 é um plugin MCP local com uma interface embutida na conversa. O pacote de execução fica em `plugins/usage-panel/`. O código de documentação e seus exemplos ficam fora dessa pasta.
+O Codex Usage HUD é um plugin MCP local com uma interface embutida na conversa. O pacote de execução fica em `plugins/usage-panel/`. O código de documentação e seus exemplos ficam fora dessa pasta.
 
 ## Componentes
 
@@ -61,7 +61,7 @@ O coletor exige um `token_usage_record` com `thread_id` explícito e corresponde
 | Consumo acumulado próprio | `token_usage_record.thread_token_usage.total_tokens` |
 | Modelo informado | `turn_context.model`, com invalidação quando há troca ou roteamento registrado |
 
-Nas amostras reais verificadas, `usage.total_tokens` coincidiu com `last_token_usage.total_tokens`. O último é a base usada pela TUI oficial para contexto; o Pulse usa a divisão direta pela janela, sem copiar um baseline interno daquela UI.
+Nas amostras reais verificadas, `usage.total_tokens` coincidiu com `last_token_usage.total_tokens`. O último é a base usada pela TUI oficial para contexto; o painel usa a divisão direta pela janela, sem copiar um baseline interno daquela UI.
 
 Não usa `total_token_usage` histórico como contexto ocupado. Uma troca de modelo pode apagar a amostra até chegar uma nova resposta correlacionada. A troca de modelo dentro do mesmo turno também limpa o limite anterior. Eventos de compactação invalidam a ocupação antiga.
 
@@ -89,6 +89,6 @@ As animações são locais. `prefers-reduced-motion` mantém um quadro estático
 
 ## Distribuição e documentação
 
-O marketplace está em `.agents/plugins/marketplace.json` e aponta para `./plugins/usage-panel`, relativo à raiz do repositório. O nome público do projeto é Codex Pulse; o plugin preserva o nome técnico `usage-panel` e o título de aba `Uso restante`.
+O marketplace está em `.agents/plugins/marketplace.json` e aponta para `./plugins/usage-panel`, relativo à raiz do repositório. O nome público do projeto é Codex Usage HUD; o plugin usa o nome técnico `usage-panel`, e a aba se chama `Codex Usage HUD`.
 
 As dependências npm são exclusivas do gerador de documentação. Os arquivos da interface instalável não importam fixtures ou imagens de demonstração da pasta `docs/`.

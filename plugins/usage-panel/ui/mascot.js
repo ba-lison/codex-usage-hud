@@ -367,6 +367,6 @@
   }
 
   const api = { W, H, PALETTE, SOURCE, STATES, byKey, render, toRGBA, mount, setReducedMotion, setPaused, isReduced, isPaused, instances };
-  root.CodexPulseMascot = api;
+  root.CodexUsageHudMascot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

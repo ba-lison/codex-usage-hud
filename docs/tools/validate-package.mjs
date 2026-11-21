@@ -6,17 +6,17 @@ import {spawn,spawnSync} from 'node:child_process';
 import readline from 'node:readline';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const source=process.argv.includes('--github')?'ba-lison/codex-pulse':root;
+const source=process.argv.includes('--github')?'ba-lison/codex-usage-hud':root;
 const manifest=JSON.parse(await fs.readFile(path.join(root,'plugins/usage-panel/plugin.json'),'utf8'));
-const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'codex-pulse-smoke-'));
+const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'codex-usage-hud-smoke-'));
 const environment={...process.env,CODEX_HOME:temporary};
 let child;
 function cli(args){const result=spawnSync('codex',args,{cwd:root,env:environment,encoding:'utf8',windowsHide:true,timeout:30000});if(result.status!==0)throw new Error(result.stderr||result.error?.message||'CLI failed');return JSON.parse(result.stdout);}
 try {
   const marketplace=cli(['plugin','marketplace','add',source,'--json']);
-  const installed=cli(['plugin','add','usage-panel@codex-pulse','--json']);
-  const listed=cli(['plugin','list','--json']).installed.find(plugin=>plugin.pluginId==='usage-panel@codex-pulse');
-  assert.equal(marketplace.marketplaceName,'codex-pulse');if(!process.argv.includes('--github'))assert.equal(installed.version,manifest.version);assert.equal(listed.enabled,true);
+  const installed=cli(['plugin','add','usage-panel@codex-usage-hud','--json']);
+  const listed=cli(['plugin','list','--json']).installed.find(plugin=>plugin.pluginId==='usage-panel@codex-usage-hud');
+  assert.equal(marketplace.marketplaceName,'codex-usage-hud');if(!process.argv.includes('--github'))assert.equal(installed.version,manifest.version);assert.equal(listed.enabled,true);
   child=spawn(process.execPath,[path.join(installed.installedPath,'server/index.mjs')],{env:environment,stdio:['pipe','pipe','pipe'],windowsHide:true});
   const pending=new Map();let sequence=0;
   const lines=readline.createInterface({input:child.stdout});
@@ -34,7 +34,7 @@ try {
   child.stdin.end();lines.close();
 } finally {
   child?.kill();
-  const resolved=path.resolve(temporary),expected=path.resolve(os.tmpdir())+path.sep+'codex-pulse-smoke-';
+  const resolved=path.resolve(temporary),expected=path.resolve(os.tmpdir())+path.sep+'codex-usage-hud-smoke-';
   if(!resolved.startsWith(expected))throw new Error('Refusing cleanup outside the test directory.');
   // Windows may briefly keep handles open after the process exits.
   await fs.rm(resolved,{recursive:true,force:true,maxRetries:5,retryDelay:100});

@@ -1,6 +1,6 @@
 # Design system do Codex para o Codex Usage HUD
 
-**Fonte:** CSS do renderer do Codex Desktop **26.1111.2228.0** (Windows, `app.asar`), extraído em **2026-11-16** com `preview/tools/extract-codex-css.mjs`. O CSS bruto fica em `preview/.codex-css/` (ignorado pelo Git) e não é redistribuído. Só os valores estão em `preview/tokens.css`.
+**Fonte:** CSS do renderer do Codex Desktop **26.1111.2228.0** (Windows, `app.asar`), extraído em **2026-11-16**. O CSS bruto não é redistribuído; só os valores usados pelo painel estão em `plugins/usage-panel/ui/main.html`.
 
 **Status:** prévia. Nada daqui está no plugin instalado.
 
@@ -109,30 +109,13 @@ Casca do app, para referência (não usada como fallback):
 
 ## Mascote
 
-É o personagem do Codex, de frente e simétrico: cabeça de nuvem azul, tela grande com `>_`, braços e pernas pequenos, `>-` no peito. A silhueta vem da célula (0,0) do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208), reduzida 4× por média de área e quantizada por `preview/tools/derive-from-original.mjs`. Em `preview/mascot.js` a metade direita é espelhada, para tirar a leve rotação da célula. O tronco, os braços e as pernas vêm dessa base.
+O Codey é o personagem do Codex, desenhado em pixel art de 128 px. Os quadros vêm das animações do sprite original `plugins/usage-panel/ui/codex.webp` (8 × 11 células de 192 × 208), reduzidos com uma paleta curta compartilhada e contorno de 1 px por `sprites/build-codey.mjs`, que grava os dados em `plugins/usage-panel/ui/mascot.js`.
 
-**Cabeça de nuvem:** a redução 4× apagava os lóbulos do original e deixava a cabeça com cara de retângulo arredondado. Por isso a cabeça é desenhada por círculos: lóbulos distribuídos sobre uma elipse (topo, dois de cada lado e base mais achatada), com entalhes de cerca de 2 px, simétrica e mais larga que alta (40×31, contra 36 px de corpo). O miolo é liso (claro em cima, médio embaixo) e só a borda de baixo de cada lóbulo escurece. A tela é grande e arredondada (22×14, cantos de raio 3). A âncora da coroa é recalculada a partir do topo da nova cabeça; a grade continua 64×56.
-
-**Rig em camadas** (substitui a pose estática com acessório flutuando):
-
-| Camada | Comportamento |
-|---|---|
-| Pernas | fixas no chão; esticam quando o corpo sobe |
-| Tronco | sobe e desce 0–3 px (bob) |
-| Cabeça | acompanha o tronco e inclina ±1–2 px |
-| Braços | poses `down`, `hold` (segurando à frente), `out` (abertos), `head` (mãos na cabeça), `chin` (mão no queixo), com deslocamento por quadro |
-| Acessório | preso na mão direita (canto inferior esquerdo na mão, mão desenhada por cima); balões presos à cabeça; a folha do "Editando" fica à frente do corpo e o lápis está na mão |
-| Coroa | base ancorada no centro medido do topo da cabeça em cada quadro (Δ = 0 em todos os quadros, conferido); o topo balança ±1 px |
-
-Cada estado tem 3–6 quadros com o corpo visivelmente diferente (conferido pelo verify). Troca de estado: 160 ms, `steps(4)`, achatamento vertical para 0,88 e deslize de 3 px. Movimento reduzido mostra só o quadro 0 e desliga a transição. Não há flutuação por CSS: o bob está nos quadros.
-
-20 estados: os 19 anteriores e `compacting` (Compactando contexto), necessário para o evento `context_compacted`. Hooks: `docs/hooks.md`.
-
-Paleta fixa de 8 cores, independente do tema: `#101c3a` contorno, `#203060` tela, `#3e5ece` sombra, `#527cf0` azul médio, `#72a0ff` nuvem, `#6ee6f5` ciano do rosto, `#ffffff` brilho, `#f0be4a` coroa. Grade lógica 64×56, ampliação inteira com `image-rendering: pixelated` (1× nos subagentes, 2× na atividade, 1×/2×/3× na galeria). PNGs em `sprites/` (gerados por `node sprites/build-sprites.mjs`).
-
-Não usamos gerador de sprites 3D (tipo SpriteCast): ele produz ciclos de jogo (andar, parado), depende de serviços externos e de uma pipeline Python/Playwright. A consistência entre quadros vem do rig: uma única base e camadas posicionadas por quadro.
-
-**Limite conhecido:** no tema escuro, o contorno `#101c3a` some contra o fundo `#212121`. A galeria tem o controle **Contorno no escuro: Original / Claro** e um comparativo sobre `#212121`. "Claro" acrescenta um halo de 1 pixel lógico em `#9a9a9a` via `drop-shadow`. O padrão continua o original; a decisão fica com o Bali.
+- Cada estado usa uma das animações originais: repouso, pensando, notebook, aceno, salto, reação e celebração.
+- Os estados com atividade mostram um balão em pixel art preso à cabeça, com um ícone animado da ação (globo, lupa, lápis, terminal etc.). O balão acompanha a cabeça em cada quadro.
+- O estado Interrompido roda uma cena: susto, olhos em X, símbolo de raiva, o notebook erguido até a altura dos olhos e jogado no chão. Depois, a cena repete só o trecho em que ele xinga no visor.
+- No painel principal o Codey aparece em 128 × 128 px, pixel por pixel. Na lista de subagentes, reduzido, sem balão de destaque extra.
+- Com movimento reduzido, cada estado mostra um quadro fixo.
 
 ## O que foi extraído e o que foi inferido
 

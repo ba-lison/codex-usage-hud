@@ -1,6 +1,6 @@
 # Hooks reais do Codex → estados do mascote
 
-**Status:** referência para a implementação. O plugin ainda não usa este mapa. A versão executável está em `preview/hooks.js` e é testada por `preview/tools/verify-preview.mjs`.
+**Status:** referência dos eventos do Codex. O plugin lê esses eventos nos registros locais da conversa; a classificação está em `plugins/usage-panel/server/conversation-data.mjs` e é coberta por `conversation-data.test.mjs`.
 
 ## Fonte
 
