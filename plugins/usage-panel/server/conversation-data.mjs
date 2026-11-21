@@ -167,8 +167,11 @@ export function applyRolloutEvent(state, entry) {
     state.currentTurn = p.turn_id;
     if(state.sample?.turnId!==p.turn_id)state.tasks=null;
     state.startedAt ??= turn.startedAt??at;
-    state.endedAt=null; state.resultReturned=false;
-    if (state.activity === 'unavailable' || state.activity === 'compacting') { state.activity='thinking'; state.activityAt=at; }
+    // A turn already closed (completed or interrupted) keeps its result; late usage records do not reopen it.
+    if (state.closedTurn !== p.turn_id) {
+      state.endedAt=null; state.resultReturned=false;
+      if (state.activity === 'unavailable' || state.activity === 'compacting') { state.activity='thinking'; state.activityAt=at; }
+    }
     state.sample = { used:finite(p.usage?.total_tokens), limit:turn.limit, model:turn.model, turnId:p.turn_id, at };
     state.consumedTokens = finite(p.thread_token_usage?.total_tokens);
     return;
@@ -201,13 +204,15 @@ export function applyRolloutEvent(state, entry) {
     turn.limit = finite(p.model_context_window);
     turn.startedAt=at;
     state.turns.set(p.turn_id, turn);
-    state.calls.clear(); state.lastTool=null;
+    state.calls.clear(); state.lastTool=null; state.closedTurn=null;
     return;
   }
   // Events with an explicit thread field can be assigned without reading message content.
   if (p.thread_id && p.thread_id !== state.id) return;
   const ownTurn = p.turn_id === state.currentTurn;
-  if (entry.type === 'event_msg' && ownTurn) {
+  // After an interruption Codex still writes the end of the cancelled command; it is not new activity.
+  const closed = state.closedTurn != null && state.closedTurn === state.currentTurn;
+  if (entry.type === 'event_msg' && ownTurn && !(closed && !TERMINAL_EVENTS.has(p.type))) {
     if (p.type === 'task_complete') { state.activity='done'; state.endedAt=at; state.resultReturned=true; }
     if (p.type === 'turn_aborted') { state.activity='interrupted'; state.endedAt=at; }
     if (p.type === 'turn_plan' && Array.isArray(p.plan)) {
@@ -216,14 +221,14 @@ export function applyRolloutEvent(state, entry) {
     }
     // A recoverable error may be followed by a retry; only a terminal event freezes time.
     if (p.type === 'error') { state.activity='error'; state.activityAt=at; }
-    if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.lastTool=null; state.activityAt=at; }
+    if (TERMINAL_EVENTS.has(p.type)) { state.calls.clear(); state.lastTool=null; state.activityAt=at; state.closedTurn=p.turn_id; }
     if (p.type === 'item_completed' && p.item && ITEM_ACTIVITY.has(String(p.item.type||'').toLowerCase())) {
       state.activity = activityFor(p.item);
       state.activityAt = at;
       state.endedAt = null;
     }
   }
-  if (entry.type !== 'response_item' || state.currentTurn === null) return;
+  if (entry.type !== 'response_item' || state.currentTurn === null || closed) return;
   if (['function_call','custom_tool_call'].includes(p.type)) {
     const activity = activityFor(p);
     state.calls.set(p.call_id, activity); state.lastTool=activity; state.activity=activity; state.activityAt=at; state.endedAt=null;

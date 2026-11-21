@@ -226,3 +226,17 @@ test('web search stays on screen while the model reasons about results, like the
   apply(s,started('t2',1000),context('t2'),record(ROOT,'t2',200,700),count(200,1000),event('response_item',{type:'reasoning'}));
   assert.equal(s.activity,'thinking');
 });
+
+test('an interrupted turn stays interrupted when Codex writes the cancelled command afterwards',()=>{
+  const s=ready();
+  apply(s,event('response_item',{type:'custom_tool_call',name:'exec',call_id:'c1',input:'await tools.exec_command({cmd:"npm test"})'}));
+  assert.equal(s.activity,'terminal');
+  apply(s,event('event_msg',{type:'turn_aborted',turn_id:'t1',reason:'interrupted'},NOW+1));
+  apply(s,event('event_msg',{type:'item_completed',turn_id:'t1',item:{type:'CommandExecution',command:'npm test'}},NOW+2));
+  apply(s,event('response_item',{type:'custom_tool_call_output',call_id:'c1',output:'aborted'},NOW+3));
+  apply(s,record(ROOT,'t1',350,550));
+  assert.equal(s.activity,'interrupted');assert.equal(s.endedAt,NOW+1);
+  const v=rolloutView(s,NOW+120000);assert.equal(v.activity.state,'interrupted');
+  apply(s,started('t2',1000),context('t2'),record(ROOT,'t2',200,700),event('response_item',{type:'reasoning'}));
+  assert.equal(s.activity,'thinking');assert.equal(s.endedAt,null);
+});
