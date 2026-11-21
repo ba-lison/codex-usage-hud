@@ -7,7 +7,7 @@ import { hostThreadId } from './conversation-data.mjs';
 import { RolloutReader } from './rollout-reader.mjs';
 import { createUsageService } from './usage-service.mjs';
 
-const version='0.5.0', resourceUri='ui://usage-panel/main.html';
+const version='0.5.1', resourceUri='ui://usage-panel/main.html';
 const usage=createUsageService(), rollouts=new RolloutReader();
 const diagnosticsDir=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'usage-panel');
 function diagnostic(value){try{mkdirSync(diagnosticsDir,{recursive:true});appendFileSync(join(diagnosticsDir,'diagnostics.jsonl'),JSON.stringify({at:new Date().toISOString(),version,pid:process.pid,...value})+'\n');}catch{}}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "usage-panel",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Painel para acompanhar o uso da conta, o contexto da conversa e os subagentes do Codex.",
   "extensions": {
     "com.openai": {

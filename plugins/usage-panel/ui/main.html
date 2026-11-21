@@ -884,7 +884,7 @@ button.card-h:hover{background:var(--cp-hover)}
 /* __MASCOT_END__ */
 (() => {
 // Inlined into main.html: no remote assets or browser fetches are required.
-  const VERSION='0.5.0';
+  const VERSION='0.5.1';
   const $=id=>document.getElementById(id);
   const M=globalThis.CodexPulseMascot||window.CodexPulseMascot;
   const decimal=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
@@ -1013,7 +1013,7 @@ button.card-h:hover{background:var(--cp-hover)}
     const id='usage-panel-'+VERSION+'-'+(++sequence)+'-'+Math.random().toString(36).slice(2);
     // Do not expire tool requests: allowing another request while one is unresolved
     // would create overlapping work. Teardown rejects all pending promises.
-    const timeout=method==='ui/initialize'?setTimeout(()=>{pending.delete(id);reject(new Error('O host não respondeu à inicialização do painel.'));},12000):null;
+    const timeout=method==='ui/initialize'?setTimeout(()=>{pending.delete(id);reject(new Error('O host não respondeu à inicialização do painel.'));},bridge==='openai'?2000:4000):null;
     pending.set(id,{resolve,reject,timeout,method});
     window.parent.postMessage({jsonrpc:'2.0',id,method,params},parentOrigin&&parentOrigin!=='null'?parentOrigin:'*');
   });
@@ -1022,20 +1022,20 @@ button.card-h:hover{background:var(--cp-hover)}
     initializePromise=(async()=>{
       globalKeys=Object.keys(window.openai??{}).slice(0,80).map(key=>key.slice(0,100));
       if(window.parent===window)throw new Error('Abra o painel pela lateral do Codex.');
-      // The direct host bridge exposes callTool and does not answer MCP Apps
-      // ui/initialize requests. Requiring it there would block every read.
-      if(typeof window.openai?.callTool==='function'){
-        bridge='openai';updateDiagnostics();
-        if(window.openai.hostContext&&typeof window.openai.hostContext==='object')syncHostContext(window.openai.hostContext);
-        return;
+      bridge=typeof window.openai?.callTool==='function'?'openai':'mcp-apps';
+      updateDiagnostics();
+      if(bridge==='openai')syncHostContext(window.openai.hostContext);
+      try{
+        const result=await rpc('ui/initialize',{appInfo:{name:'usage-panel',version:VERSION},appCapabilities:{},protocolVersion:'2026-01-26'});
+        notify('ui/notifications/initialized',{});
+        syncHostContext(result?.hostContext);
+      }catch(error){
+        // Older hosts may expose callTool without implementing MCP Apps initialization.
+        if(disposed||bridge!=='openai')throw error;
       }
-      bridge='mcp-apps';updateDiagnostics();
-      const result=await rpc('ui/initialize',{appInfo:{name:'usage-panel',version:VERSION},appCapabilities:{},protocolVersion:'2026-01-26'});
-      syncHostContext(result?.hostContext);notify('ui/notifications/initialized',{});
     })().catch(error=>{initializePromise=null;throw error;});
     return initializePromise;
   };
-  const callTool=async(name,args)=>{await initialize();return bridge==='openai'?window.openai.callTool(name,args):rpc('tools/call',{name,arguments:args});};
 
   const windowLabelFromMins=min=>{
     if(min===300)return 'Janela de 5 horas';
@@ -1330,7 +1330,12 @@ button.card-h:hover{background:var(--cp-hover)}
     busy=true;$('panel')?.setAttribute('aria-busy','true');
     watchdog=setTimeout(()=>{if(!disposed)showError('A consulta ainda não respondeu. Aguardando para evitar consultas simultâneas.');},20000);
     try{
-      const boundThread=hostThreadId,result=await callTool('get_usage',{hostSignals:hostSignals()});
+      await initialize();
+      if(disposed||isHidden())return;
+      const boundThread=hostThreadId, args={hostSignals:hostSignals()};
+      const result=await (bridge==='openai'
+        ?window.openai.callTool('get_usage',args)
+        :rpc('tools/call',{name:'get_usage',arguments:args}));
       if(disposed||boundThread!==hostThreadId)return;
       if(result?.isError)throw new Error(result.content?.find(item=>item.type==='text')?.text||'Falha de leitura.');
       if(!accept(result?.structuredContent))throw new Error('O plugin retornou dados incompatíveis com esta conversa.');
@@ -1450,7 +1455,10 @@ button.card-h:hover{background:var(--cp-hover)}
   applyTheme();
   M?.setReducedMotion?.(reduced.matches);
   M?.setPaused?.(isHidden());
-  render();accept(window.openai?.toolOutput);tickClock();update();
+  render();accept(window.openai?.toolOutput);tickClock();
+  // The host waits for readiness even while the sidebar is hidden.
+  if(isHidden())initialize().catch(error=>{if(!disposed)showError(error.message);});
+  else update();
 
 })();
 </script></body></html>

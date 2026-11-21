@@ -265,10 +265,11 @@ function createMiniDom(rawHtml) {
   return { doc, byId };
 }
 
-function harness({ direct = true, result, unresolved = false, reducedMotion = false, prefersLight = false } = {}) {
+function harness({ direct = true, result, unresolved = false, reducedMotion = false, prefersLight = false, hidden = false, autoInitialize = direct } = {}) {
   let now = Date.parse('2026-11-18T14:55:00Z'), calls = 0, nextTimer = 0;
   const timers = new Map(), listeners = new Map(), messages = [];
   const { doc } = createMiniDom(html);
+  doc.hidden = hidden;
   const parent = { postMessage: (message, origin) => messages.push({ message, origin }) };
   const window = {
     parent,
@@ -313,6 +314,10 @@ function harness({ direct = true, result, unresolved = false, reducedMotion = fa
     script.replace(/\}\)\(\);\s*$/, 'globalThis.api={accept,render,renderCrew,renderAccount,renderContext,progressOf,noticeLevel,percentOf,syncHostContext,update,showError,dispose,hostSignals,compact,agentOpen};})();'),
     context
   );
+  if (autoInitialize) {
+    const init = messages.find((item) => item.message.method === 'ui/initialize')?.message;
+    if (init) listeners.get('message')({ source: parent, origin: 'https://host.test', data: { jsonrpc: '2.0', id: init.id, result: {} } });
+  }
   return {
     api: context.api,
     mascot: context.CodexPulseMascot,
@@ -333,7 +338,7 @@ function fixture(context = {}, agents = [], windows = [{ id: 'primary', label: '
       source: 'codex-app-server',
       plan: 'Plus',
       updatedAt: '2026-11-18T14:55:00Z',
-      version: '0.5.0',
+      version: '0.5.1',
       windows,
       conversation: {
         threadId: 'thread-a',
@@ -364,7 +369,7 @@ test('produto contém só o painel aprovado, sem casca da prévia nem sprite ant
   assert.equal(h.document.getElementById('context-warning').hidden, true);
   assert.equal(h.document.getElementById('context-progress').attributes['aria-valuenow'], undefined);
   assert.equal(h.calls, 1);
-  assert.equal(JSON.parse(h.document.documentElement.dataset.usagePanel).version, '0.5.0');
+  assert.equal(JSON.parse(h.document.documentElement.dataset.usagePanel).version, '0.5.1');
   for (const unwanted of ['activity-select', 'crew-scenario', 'usage-range', 'DADOS FICTÍCIOS', 'Último turno', 'Ferramentas MCP', 'Outras sessões', '__CODEX_SPRITE__', 'codex.webp']) {
     assert.ok(!html.includes(unwanted), 'Não deve incluir: ' + unwanted);
   }
@@ -642,12 +647,35 @@ test('aba oculta pausa timers inclusive do mascote; falha conserva conta antiga 
   h.api.dispose();
 });
 
-test('ponte direta usa callTool sem exigir ui/initialize', async () => {
-  const h = harness();
+test('painel oculto confirma inicialização MCP mesmo com ponte direta', async () => {
+  const h = harness({ hidden: true, autoInitialize: false });
+  const init = h.messages[0].message;
+  assert.equal(init.method, 'ui/initialize');
+  assert.equal(h.calls, 0);
+  h.listeners.get('message')({
+    source: h.parent, origin: 'https://host.test',
+    data: { jsonrpc: '2.0', id: init.id, result: { hostContext: { threadId: 'thread-a' } } },
+  });
   await flush();
-  assert.ok(!h.messages.some((item) => item.message.method === 'ui/initialize'));
+  assert.equal(h.messages[1].message.method, 'ui/notifications/initialized');
+  assert.equal(h.calls, 0);
+
+  h.document.hidden = false;
+  h.listeners.get('document:visibilitychange')();
+  await flush();
   assert.equal(h.calls, 1);
   assert.equal(h.document.getElementById('acc-card').querySelector('.win-val b').textContent, '14%');
+  h.api.dispose();
+});
+
+test('ponte direta funciona em host antigo sem resposta de inicialização', async () => {
+  const h = harness({ autoInitialize: false });
+  assert.equal(h.calls, 0);
+  const timeout = [...h.timers.values()].find(({ ms }) => ms === 2000);
+  assert.ok(timeout);
+  timeout.fn();
+  await flush();
+  assert.equal(h.calls, 1);
   h.api.dispose();
 });
 
