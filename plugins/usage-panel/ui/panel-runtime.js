@@ -1,5 +1,5 @@
 // Inlined into main.html: no remote assets or browser fetches are required.
-  const VERSION='0.5.1';
+  const VERSION='0.5.2';
   const $=id=>document.getElementById(id);
   const M=globalThis.CodexPulseMascot||window.CodexPulseMascot;
   const decimal=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
