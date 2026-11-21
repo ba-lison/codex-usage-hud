@@ -13,7 +13,9 @@
   /* __CODEY_FRAMES_END__ */
   // Cores do balão (maiúsculas; as minúsculas são do Codey).
   const BUBBLE_COLORS = { K: '#121a54', W: '#f4f6fb', G: '#9aa3b5', B: '#4f7cf0', C: '#bfe9f7', Y: '#f0be4a', R: '#e98aa0', N: '#1b2350', E: '#e5484d', L: '#4cc265' };
-  const PALETTE = Object.assign({}, COLORS, BUBBLE_COLORS);
+  // Cores da cena de raiva (Interrompido).
+  const SCENE_COLORS = { O: '#0b0b10', X: '#d8262f', S: '#c9ced8', V: '#182053', D: '#2d4193', H: '#5078ba', Q: '#a8f3fd' };
+  const PALETTE = Object.assign({}, COLORS, BUBBLE_COLORS, SCENE_COLORS);
 
   // Balão no canto da cabeça com um ícone animado do que ele está fazendo no computador.
   const BW = 31, BH = 23;
@@ -128,7 +130,6 @@
       paste(g, 4, 0, ['LLLLL', '.LLL.', '..L..']);
       return text(g);
     },
-    interrupted: () => ['EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE', 'EEE..EEE'],
     error: (f) => {
       const g = blank(15, 13);
       for (let y = 0; y < 13; y++) { const hw = Math.round(y * 7 / 12); for (let x = 7 - hw; x <= 7 + hw; x++) g[y][x] = (x === 7 - hw || x === 7 + hw || y === 12) ? 'K' : 'Y'; }
@@ -177,7 +178,7 @@
     { key: 'turnEnded', label: 'Turno encerrado', anim: 'idle', speed: 800 },
     { key: 'done', label: 'Concluído', anim: 'jump', speed: 160 },
     { key: 'compacting', label: 'Compactando contexto', anim: 'party', speed: 200 },
-    { key: 'interrupted', label: 'Interrompido', anim: 'react', start: 2, frames: 1, speed: 1000 },
+    { key: 'interrupted', label: 'Interrompido', anim: 'react', scene: true, speed: 110 },
     { key: 'error', label: 'Erro', anim: 'react', speed: 200 },
   ];
   STATES.forEach((s) => { s.start = s.start || 0; s.frames = s.frames || FRAMES[s.anim].length; s.float = false; });
@@ -200,7 +201,101 @@
     const i = ((frame % st.frames) + st.frames) % st.frames;
     return decode(st.anim, st.start + i);
   }
+
+  /* Interrompido: ele estava trabalhando, leva um susto, os olhos viram X, aparece o símbolo de raiva,
+     ele levanta com o notebook até a altura dos olhos e joga no chão. A cena roda uma vez e depois
+     repete só a parte em que ele xinga no visor. */
+  const sb = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+  const srect = (g, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (g[y + j] && x + i >= 0 && x + i < g[0].length) g[y + j][x + i] = c; };
+  const srot = (g) => { const h = g.length, w = g[0].length, r = sb(h, w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) r[x][h - 1 - y] = g[y][x]; return r; };
+  const soutline = (g, c) => { const h = g.length, w = g[0].length, o = sb(w + 2, h + 2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[y + 1][x + 1] = g[y][x];
+    for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) if (o[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => (g[y - 1 + b]?.[x - 1 + a] ?? '.') !== '.')) o[y][x] = c;
+    return o; };
+  const rowsOf = (list) => list.map((r) => [...r]);
+  function laptop(w) {
+    const sh = Math.round(w * 0.55), g = sb(w + 4, sh + 6);
+    srect(g, 2, 0, w, sh, 'K'); srect(g, 3, 1, w - 2, sh - 2, 'D'); srect(g, 5, 3, w - 6, sh - 6, 'V');
+    const cy = Math.floor(sh / 2) - 2; [[0, 0], [1, 1], [2, 2], [1, 3], [0, 4]].forEach(([x, y]) => { g[cy + y][8 + x] = 'Q'; g[cy + y][9 + x] = 'Q'; });
+    srect(g, 0, sh, w + 4, 6, 'K'); srect(g, 1, sh + 1, w + 2, 1, 'H'); srect(g, 1, sh + 2, w + 2, 3, 'D'); for (let x = 3; x < w; x += 3) g[sh + 3][x] = 'K';
+    return g;
+  }
+  function brokenLaptop() {
+    const g = sb(50, 22);
+    for (let i = 0; i < 20; i++) { srect(g, i, 15 + Math.floor(i / 7), 1, 6, 'K'); srect(g, i, 16 + Math.floor(i / 7), 1, 1, 'H'); srect(g, i, 17 + Math.floor(i / 7), 1, 3, 'D'); }
+    for (let i = 0; i < 14; i++) { srect(g, 22 + i, 18 - Math.floor(i / 5), 1, 6, 'K'); srect(g, 22 + i, 19 - Math.floor(i / 5), 1, 1, 'H'); srect(g, 22 + i, 20 - Math.floor(i / 5), 1, 2, 'D'); }
+    srect(g, 28, 0, 22, 16, 'K'); srect(g, 29, 1, 20, 14, 'V');
+    [[31, 1], [32, 2], [33, 3], [34, 4], [35, 5], [36, 6], [37, 5], [38, 6], [39, 7], [40, 8], [41, 9], [42, 10], [43, 11], [44, 12], [45, 13], [38, 4], [39, 3], [40, 2]].forEach(([x, y]) => { g[y][x] = 'W'; });
+    [[46, 5], [47, 6], [46, 7]].forEach(([x, y]) => { g[y][x] = 'Q'; });
+    return g;
+  }
+  // Símbolo de raiva: quatro curvas vermelhas em cata-vento, com contorno escuro.
+  function angerMark(tl) {
+    const n = tl.length, S = 2 * n + 3, g = sb(S, S); let pts = [];
+    tl.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'X') pts.push([x, y]); }));
+    for (let k = 0; k < 4; k++) { for (const [x, y] of pts) g[y][x] = 'X'; pts = pts.map(([x, y]) => [S - 1 - y, x]); }
+    return soutline(g, 'O');
+  }
+  const LAP = laptop(34), LAP_MID = laptop(40), BROKEN = brokenLaptop();
+  const ANGER_BIG = angerMark(['..XXX......', '..XXXX.....', '...XXXX....', '....XXX....', '....XXXX...', '.....XXX...', '....XXXX...', '...XXXX....', 'XXXXXX.....', 'XXXXX......', 'XXX........']);
+  const ANGER_SMALL = angerMark(['.XXX.....', '..XXX....', '...XXX...', '...XXX...', '..XXXX...', 'XXXXX....', 'XXXX.....', 'XX.......', '.........']);
+  const BANG = soutline(rowsOf(['XXX', 'XXX', 'XXX', 'XXX', 'XXX', 'XXX', 'XXX', '...', 'XXX', 'XXX']), 'O');
+  const STAR = rowsOf(['......Y......', '..Y...Y...Y..', '...Y..Y..Y...', '....YYWYY....', '.....WWW.....', 'YYYYWWWWWYYYY', '.....WWW.....', '....YYWYY....', '...Y..Y..Y...', '..Y...Y...Y..', '......Y......']);
+  const PUFF = rowsOf(['..SSS..', '.SWWWS.', 'SWWWWWS', 'SWWWWWS', '.SWWWS.', '..SSS..']);
+  const SMOKE = rowsOf(['.SSS.', 'SWWWS', 'SWWWS', '.SSS.']);
+  const GLYPHS = { X: ['1...1', '1...1', '.1.1.', '..1..', '.1.1.', '1...1', '1...1'], '#': ['.1.1.', '.1.1.', '11111', '.1.1.', '11111', '.1.1.', '.1.1.'],
+    '@': ['.111.', '1...1', '1.111', '1.1.1', '1.111', '1....', '.111.'], $: ['..1..', '.1111', '1.1..', '.111.', '..1.1', '1111.', '..1..'],
+    '%': ['11...', '11..1', '...1.', '..1..', '.1...', '1..11', '...11'], '&': ['.11..', '1..1.', '.11..', '.11.1', '1..1.', '1..1.', '.11.1'],
+    '!': ['..1..', '..1..', '..1..', '..1..', '..1..', '.....', '..1..'], '*': ['.....', '1.1.1', '.111.', '11111', '.111.', '1.1.1', '.....'], '?': ['.111.', '1...1', '....1', '..11.', '..1..', '.....', '..1..'] };
+  // Interior do visor em cada pose original, medido nos quadros de 128 px.
+  const VISOR = { notebook: [43, 54, 81, 77], idle: [48, 54, 82, 78], react: [48, 55, 86, 78] };
+
+  const SCENE = [];
+  const add = (n, fn) => { for (let i = 0; i < n; i++) SCENE.push(fn(i)); };
+  add(6, (i) => ({ anim: 'notebook', i }));
+  add(4, (i) => ({ anim: 'notebook', i: 0, dx: [2, -2, 1, 0][i], bang: true }));
+  add(3, (i) => ({ anim: 'notebook', i: 0, visor: 'XX', anger: i === 0 ? 'small' : 'big' }));
+  add(3, (i) => ({ anim: 'idle', i: 0, dy: [5, 3, 1][i], visor: 'XX', anger: 'big', lap: [47, 82 + [5, 3, 1][i]] }));
+  add(2, (i) => ({ anim: 'idle', i: 0, visor: 'XX', anger: 'big', lap: [47, [78, 74][i]] }));
+  add(4, (i) => ({ anim: 'react', i: 1, dy: i % 2 ? -1 : 0, visor: 'XX', anger: i % 2 ? 'small' : 'big', lapMid: [45, 70 + (i % 2 ? -1 : 0)], puffs: i }));
+  SCENE.push({ anim: 'react', i: 1, dy: -2, visor: 'XX', anger: 'big', lapMid: [45, 66] });
+  [[srot(LAP), 76, 66, [[66, 56], [64, 50]]], [srot(srot(LAP)), 80, 84, [[72, 72], [70, 66]]], [srot(srot(srot(LAP))), 92, 96, [[84, 86], [82, 80]]]]
+    .forEach(([g, x, y, trail], i) => SCENE.push({ anim: 'idle', i: 0, dy: [1, 2, 2][i], visor: 'XX', anger: 'big', fly: [g, x, y], trail }));
+  add(4, (i) => ({ anim: 'react', i: 3, dx: [3, -3, 2, -1][i], visor: 'XX', anger: 'big', broken: true, star: [92, 98 - i * 2], debris: i + 1 }));
+  const SCENE_LOOP = SCENE.length, CURSES = ['#@!', '$%&', '*?!', '@#$', '%!*', '&?#'];
+  add(12, (i) => ({ anim: 'react', i: i % 2 ? 3 : 1, dy: i % 2 ? -3 : 0, visor: CURSES[Math.floor(i / 2) % 6], red: i % 2, anger: i % 2 ? 'small' : 'big', broken: true, debris: 5, smoke: i, puffs: i }));
+
+  function sceneCells(frame) {
+    const s = SCENE[((frame % SCENE.length) + SCENE.length) % SCENE.length], f = decode(s.anim, s.i), a = new Array(W * H).fill(null);
+    const dx = s.dx || 0, dy = s.dy || 0;
+    const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) a[y * W + x] = c; };
+    const grid = (g, x0, y0) => g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') put(x0 + x, y0 + y, c); }));
+    for (let y = 0; y < FRAME_H; y++) for (let x = 0; x < FRAME_W; x++) { const c = f.cells[y * FRAME_W + x]; if (c) put(OX + x + dx, OY + y + dy, c); }
+    if (s.visor) {
+      const [x0, y0, x1, y1] = VISOR[s.anim];
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x + dx, y + dy, 'V');
+      const text = s.visor === 'XX' ? 'X X' : s.visor, gap = text.length === 3 ? 3 : 6, tw = text.length * 10 + (text.length - 1) * gap;
+      const sx = Math.round((x0 + x1) / 2 - tw / 2) + dx, sy = Math.round((y0 + y1) / 2 - 7) + dy, ink = s.red ? 'X' : 'Q';
+      [...text].forEach((ch, k) => (GLYPHS[ch] || []).forEach((r, y) => [...r].forEach((b, x) => { if (b === '1') for (let p = 0; p < 4; p++) put(sx + k * (10 + gap) + x * 2 + (p & 1), sy + y * 2 + (p >> 1), ink); })));
+    }
+    if (s.lapMid) grid(LAP_MID, s.lapMid[0], s.lapMid[1]);
+    if (s.lap) grid(LAP, s.lap[0], s.lap[1]);
+    if (s.trail) s.trail.forEach(([x, y]) => { for (let k = 0; k < 8; k++) put(x + k, y + k, 'W'); });
+    if (s.fly) grid(s.fly[0], s.fly[1], s.fly[2]);
+    if (s.broken) grid(BROKEN, 78, 104);
+    if (s.star) grid(STAR, s.star[0], s.star[1]);
+    if (s.debris) [[96, 112, -4, -5, 'H'], [112, 110, 3, -6, 'Q'], [102, 108, -1, -7, 'W'], [118, 114, 2, -3, 'D'], [90, 116, -5, -2, 'G'], [106, 112, 1, -8, 'H']]
+      .forEach(([x, y, vx, vy, c]) => { const t = Math.min(s.debris, 5), yy = Math.min(124, y + vy * t + t * t); for (let p = 0; p < 9; p++) put(x + vx * t + (p % 3), yy + Math.floor(p / 3), c); });
+    if (s.smoke !== undefined) { const k = s.smoke % 6; [[104, 100], [112, 96]].forEach(([x, y], j) => grid(SMOKE, x + ((k + j) % 3) - 1, y - k * 3 - j * 4)); }
+    if (s.puffs !== undefined) { const k = s.puffs % 4; grid(PUFF, 12, 40 - k * 4); grid(PUFF, 108, 42 - k * 4); }
+    if (s.bang) grid(BANG, 100, 10);
+    if (s.anger) grid(s.anger === 'big' ? ANGER_BIG : ANGER_SMALL, s.anger === 'big' ? 99 : 103, s.anger === 'big' ? 0 : 4);
+    return a;
+  }
+  Object.assign(byKey.interrupted, { frames: SCENE.length, loopFrom: SCENE_LOOP, still: SCENE_LOOP });
+
   function render(key, frame = 0) {
+    if (byKey[key] && byKey[key].scene) return sceneCells(frame);
     const f = frameOf(key, frame), a = new Array(W * H).fill(null);
     for (let y = 0; y < FRAME_H; y++) for (let x = 0; x < FRAME_W; x++) { const c = f.cells[y * FRAME_W + x]; if (c) a[(OY + y) * W + OX + x] = c; }
     if (ICONS[key]) bubble(a, key, frame, f);
@@ -238,10 +333,10 @@
       clearTimeout(self.timer);
       self.timer = null;
       const st = byKey[self.state] || byKey.idle;
-      if (isReduced() || st.frames < 2) { self.frame = 0; self.draw(); return; }
+      if (isReduced() || st.frames < 2) { self.frame = st.still || 0; self.draw(); return; }
       self.draw();
       if (isPaused()) return;
-      self.timer = setTimeout(() => { self.frame = (self.frame + 1) % st.frames; self.tick(); }, st.speed);
+      self.timer = setTimeout(() => { self.frame = self.frame + 1 < st.frames ? self.frame + 1 : (st.loopFrom || 0); self.tick(); }, st.speed);
     };
     self.set = (key) => {
       const changed = key !== self.state, first = self.state === null;

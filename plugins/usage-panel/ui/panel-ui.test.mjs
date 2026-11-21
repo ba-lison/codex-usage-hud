@@ -338,7 +338,7 @@ function fixture(context = {}, agents = [], windows = [{ id: 'primary', label: '
       source: 'codex-app-server',
       plan: 'Plus',
       updatedAt: '2026-11-18T14:55:00Z',
-      version: '0.5.3',
+      version: '0.5.4',
       windows,
       conversation: {
         threadId: 'thread-a',
@@ -369,7 +369,7 @@ test('produto contém só o painel aprovado, sem casca da prévia nem sprite ant
   assert.equal(h.document.getElementById('context-warning').hidden, true);
   assert.equal(h.document.getElementById('context-progress').attributes['aria-valuenow'], undefined);
   assert.equal(h.calls, 1);
-  assert.equal(JSON.parse(h.document.documentElement.dataset.usagePanel).version, '0.5.3');
+  assert.equal(JSON.parse(h.document.documentElement.dataset.usagePanel).version, '0.5.4');
   for (const unwanted of ['activity-select', 'crew-scenario', 'usage-range', 'DADOS FICTÍCIOS', 'Último turno', 'Ferramentas MCP', 'Outras sessões', '__CODEX_SPRITE__', 'codex.webp']) {
     assert.ok(!html.includes(unwanted), 'Não deve incluir: ' + unwanted);
   }

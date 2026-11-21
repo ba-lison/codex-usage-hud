@@ -7,7 +7,7 @@ import { hostThreadId } from './conversation-data.mjs';
 import { RolloutReader } from './rollout-reader.mjs';
 import { createUsageService } from './usage-service.mjs';
 
-const version='0.5.3', resourceUri='ui://usage-panel/main.html';
+const version='0.5.4', resourceUri='ui://usage-panel/main.html';
 const usage=createUsageService(), rollouts=new RolloutReader();
 let lastAccount=null, lastReadLog=null;
 const diagnosticsDir=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'usage-panel');
