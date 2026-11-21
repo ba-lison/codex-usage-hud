@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gera os PNGs do mascote a partir de preview/mascot.js (fonte única).
+// Gera os PNGs do mascote a partir de plugins/usage-panel/ui/mascot.js (fonte única, quadros de sprites/build-codey.mjs).
 // Sem dependências: PNG RGBA escrito com node:zlib. Ampliações por vizinho mais próximo.
 // Uso: node sprites/build-sprites.mjs
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ctx = { module: { exports: {} } };
 ctx.globalThis = ctx;
-vm.runInNewContext(fs.readFileSync(path.join(here, '..', 'preview', 'mascot.js'), 'utf8'), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(here, '..', 'plugins', 'usage-panel', 'ui', 'mascot.js'), 'utf8'), ctx);
 const M = ctx.module.exports;
 const SW = M.W, SH = M.H;
 
@@ -48,25 +48,20 @@ function sheet(cells, cols, scale = 1) {
 const write = (rel, buf) => { const p = path.join(here, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, buf); };
 const one = (grid, scale = 1) => sheet([M.toRGBA(grid)], 1, scale);
 
-write('base.png', one(M.render('idle', 0, { crown: false, base: true })));
-write('base-coordenador.png', one(M.render('idle', 0, { crown: true, base: true })));
-write('coroa.png', one(M.crownGrid()));
-write('base@4x.png', one(M.render('idle', 0, { crown: false }), 4));
+write('base.png', one(M.render('idle', 0)));
+write('base@4x.png', one(M.render('idle', 0), 4));
 
 const maxFrames = Math.max(...M.STATES.map((s) => s.frames));
 const manifest = { width: SW, height: SH, source: 'plugins/usage-panel/ui/codex.webp', sourceCells: M.SOURCE, palette: M.PALETTE, sheetColumns: maxFrames, states: [] };
-for (const crown of [true, false]) {
-  const dir = crown ? 'coordenador' : 'subagente';
-  const cells = [];
-  M.STATES.forEach((st, row) => {
-    const num = String(row + 1).padStart(2, '0');
-    write(`${dir}/${num}-${st.key}.png`, one(M.render(st.key, 0, { crown })));
-    write(`${dir}/${num}-${st.key}@3x.png`, one(M.render(st.key, 0, { crown }), 3));
-    for (let f = 0; f < maxFrames; f++) cells.push(f < st.frames ? M.toRGBA(M.render(st.key, f, { crown })) : null);
-    if (crown) manifest.states.push({ row, key: st.key, label: st.label, body: st.body, frames: st.frames, frameMs: st.speed, float: st.float });
-  });
-  write(`folha-${dir}.png`, sheet(cells, maxFrames));
-  write(`folha-${dir}@4x.png`, sheet(cells, maxFrames, 4));
-}
+const cells = [];
+M.STATES.forEach((st, row) => {
+  const num = String(row + 1).padStart(2, '0');
+  write(`estados/${num}-${st.key}.png`, one(M.render(st.key, 0)));
+  write(`estados/${num}-${st.key}@3x.png`, one(M.render(st.key, 0), 3));
+  for (let f = 0; f < maxFrames; f++) cells.push(f < st.frames ? M.toRGBA(M.render(st.key, f)) : null);
+  manifest.states.push({ row, key: st.key, label: st.label, anim: st.anim, frames: st.frames, frameMs: st.speed });
+});
+write('folha.png', sheet(cells, maxFrames));
+write('folha@4x.png', sheet(cells, maxFrames, 4));
 write('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
-console.log(`ok: ${M.STATES.length} estados × 2 variantes, folha ${maxFrames} colunas`);
+console.log(`ok: ${M.STATES.length} estados, folha ${maxFrames} colunas`);

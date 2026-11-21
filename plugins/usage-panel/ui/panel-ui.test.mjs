@@ -497,18 +497,17 @@ test('subagentes compactos por padrão, avatar inteiro sem coroa, detalhes com T
   const toggle = crewCard.querySelector('[data-agent-toggle="agent-a"]');
   assert.equal(toggle.attributes['aria-expanded'], 'false');
 
-  // Avatar de corpo inteiro 64x56 sem coroa (ao contrário do coordenador, que tem coroa dourada)
+  // Avatar de corpo inteiro 128x128; nenhum mascote usa coroa
   const mainCanvas = h.document.getElementById('mascot-stage').querySelector('canvas');
   const subCanvas = crewCard.querySelector('.agent-av canvas');
-  assert.equal(subCanvas.attributes.width || 64, 64);
-  assert.equal(crewCard.querySelector('.agent-av').dataset.crown, 'false');
+  assert.equal(subCanvas.width, 128);
   const hasGoldPixel = (img) => {
     for (let i = 0; i < img.data.length; i += 4) {
       if (img.data[i] === 0xf0 && img.data[i + 1] === 0xbe && img.data[i + 2] === 0x4a && img.data[i + 3] === 255) return true;
     }
     return false;
   };
-  assert.equal(hasGoldPixel(mainCanvas.lastImage), true, 'Coordenador deve desenhar coroa dourada');
+  assert.equal(hasGoldPixel(mainCanvas.lastImage), false, 'Coordenador não deve desenhar coroa');
   assert.equal(hasGoldPixel(subCanvas.lastImage), false, 'Subagente não deve desenhar coroa');
 
   // Ícones e títulos de contexto e tempo

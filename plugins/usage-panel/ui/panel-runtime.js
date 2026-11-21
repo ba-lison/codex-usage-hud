@@ -234,8 +234,8 @@
     if(stage){
       stage.dataset.state=actKey;
       stage.setAttribute('aria-label','Codex: '+st.label);
-      if(!mainMascot&&M?.mount)mainMascot=M.mount(stage,{state:actKey,crown:true});
-      else if(mainMascot)mainMascot.set(actKey,true);
+      if(!mainMascot&&M?.mount)mainMascot=M.mount(stage,{state:actKey});
+      else if(mainMascot)mainMascot.set(actKey);
     }
     if($('activity-title'))$('activity-title').textContent=st.label;
     if($('activity-detail')){
@@ -336,7 +336,7 @@
     const safeId=esc(agent.id);
     return `<article class="agent" data-agent="${safeId}" data-ended="${isEnded}">
       <div class="agent-row">
-        <div class="agent-av m-stage" data-mount="${stateKey}" data-crown="false" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
+        <div class="agent-av m-stage" data-mount="${stateKey}" role="img" aria-label="Subagente: ${esc(st.label)}"></div>
         <div class="agent-id"><p class="agent-name" title="${esc(fullTitle)}">${esc(displayName)}${role?` <span class="role">· ${esc(role)}</span>`:''}</p><p class="agent-meta"><span class="dot ${dot}"></span><span>${esc(st.label)}</span></p></div>
         <span class="agent-ctx" title="Contexto do subagente" aria-label="Contexto do subagente: ${esc(ctxTxt)}">${ICON.layers}<span>${ctxTxt}</span></span>
         <time class="agent-time" data-agent-time="${safeId}" title="Tempo desde o início" aria-label="Tempo desde o início: ${esc(timeTxt)}">${ICON.clock}<span>${timeTxt}</span></time>
@@ -380,7 +380,7 @@
     card.innerHTML=`<button type="button" class="card-h" data-toggle="crew" aria-expanded="${crewOpen}" aria-controls="b-crew">${ICON.users}<h3 id="h-crew">Subagentes</h3>${pill}<span class="meta">${meta}</span>${ICON.chev}</button><div class="card-b crew-b" id="b-crew"${crewOpen?'':' hidden'}>${crew.map(agentHTML).join('')}</div>`;
     if(M?.mount){
       card.querySelectorAll('[data-mount]').forEach(el=>{
-        const m=M.mount(el,{state:el.dataset.mount,crown:false});
+        const m=M.mount(el,{state:el.dataset.mount});
         agentMascots.set(el,m);
       });
     }
