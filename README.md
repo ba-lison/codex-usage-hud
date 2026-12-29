@@ -1,11 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/capa-escuro.png">
-  <img src="assets/capa-claro.png" alt="Codex Usage HUD · O que o Codex está fazendo, quanto resta e quem trabalha por ele" width="1280">
+  <source media="(max-width: 599px) and (prefers-color-scheme: dark)" srcset="assets/readme/capa-celular-escuro.png">
+  <source media="(max-width: 599px)" srcset="assets/readme/capa-celular-claro.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/capa-escuro.png">
+  <img src="assets/readme/capa-claro.png" alt="Codex Usage HUD · Veja o que cada agente está fazendo. Uma pessoa acompanha as atividades dos agentes em cartões separados." width="1280">
 </picture>
 
 <h1 align="center">Codex Usage HUD</h1>
 
-<p align="center">No Codex, o limite da conta e o contexto da conversa ficam escondidos até atrapalhar. Este plugin abre um painel na lateral da conversa com o uso da conta, o contexto e os subagentes, e com o Codey mostrando, a cada meio segundo, o que o Codex está fazendo. Você instala com dois comandos.</p>
+<p align="center">Acompanhe o uso da conta, o contexto da conversa e a atividade dos subagentes no painel lateral do Codex Desktop.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Vers%C3%A3o-0.5.5-2347B0?style=flat-square" alt="Versão 0.5.5">
@@ -23,16 +25,7 @@
 
 ## Sobre o projeto
 
-Quem passa o dia no Codex conhece estas situações:
-
-- A janela de 5 horas acaba no meio de uma tarefa, sem nenhum aviso antes.
-- O contexto da conversa enche e você só percebe quando as respostas começam a perder o fio.
-- Você abre subagentes e não sabe qual ainda está trabalhando, qual travou e quanto cada um já gastou.
-- O Codex fica alguns minutos em silêncio e você não sabe se ele está pesquisando, rodando um comando ou parado.
-
-O Codex Usage HUD reúne essas respostas num painel ao lado da conversa, no Codex Desktop. Ele só lê: não manda mensagens, não controla agentes e não inicia turnos do modelo.
-
-O que muda:
+Abra o painel ao lado da conversa no Codex Desktop. Ele lê os dados da conta pelo Codex e a atividade pelos registros locais. O plugin não envia mensagens nem inicia turnos do modelo.
 
 - **Você vê o limite antes de bater nele.** Cada janela da conta mostra quanto já foi usado, a que horas renova e quanto falta para isso.
 - **Você sabe quanto cabe na conversa.** O contexto aparece em porcentagem e em tokens, com aviso quando começa a crescer.
@@ -85,7 +78,7 @@ Requisitos:
 | Node.js 22 ou mais novo | É o runtime do servidor local do plugin. |
 | Login feito no Codex | A conta é a fonte dos limites. Não precisa de chave de API. |
 
-O ambiente testado é o Windows. macOS, Linux e WSL ainda não foram conferidos.
+Use o Windows. A compatibilidade com macOS, Linux e WSL não está confirmada.
 
 1. Instale o plugin pelo terminal:
 
@@ -133,17 +126,9 @@ Para rodar os testes: `npm test`.
 | O que foi testado e como | [docs/validation.md](docs/validation.md) |
 | Problemas e sugestões | [Issues](https://github.com/ba-lison/codex-usage-hud/issues) |
 
-### Dúvidas
+Se o painel não aparecer ou mostrar uma versão anterior, feche o Codex Desktop por completo e abra de novo. O contexto aparece como “—” até a primeira resposta. A atividade pode levar de meio segundo a um segundo para aparecer.
 
-**O painel gasta a minha cota?** Não. Ele não conversa com o modelo. A conta é lida pelo próprio Codex, e a conversa, pelos registros que já ficam na sua máquina.
-
-**Os meus dados saem do computador?** Não. Tudo é lido localmente. O plugin grava um diagnóstico em `<CODEX_HOME>/usage-panel/diagnostics.jsonl` com a versão e o ID da conversa; confira o arquivo antes de compartilhar trechos dele.
-
-**A aba não aparece ou mostra a versão antiga. E agora?** Feche o Codex Desktop por completo e abra de novo. Fechar só a aba pode manter o servidor antigo na memória.
-
-**O contexto aparece como "—".** O painel espera a primeira resposta do modelo naquela conversa para ter um número confiável. Ele não preenche com estimativa.
-
-**Quanto o painel atrasa?** Entre meio segundo e um segundo. O Codex grava cada ação quando ela começa, e o painel consulta duas vezes por segundo.
+O diagnóstico local em `<CODEX_HOME>/usage-panel/diagnostics.jsonl` inclui a versão e o ID da conversa. Revise esses dados antes de compartilhar o arquivo.
 
 ### Limites conhecidos
 
@@ -164,10 +149,12 @@ Distribuído sob a [licença MIT](LICENSE).
 ---
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/assinatura-escuro.svg">
-    <img src="assets/assinatura-claro.svg" alt="Alison · BALISON" width="280">
-  </picture>
+  <a href="https://github.com/ba-lison">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/assinatura-escuro.svg">
+      <img src="assets/readme/assinatura-claro.svg" alt="Alison · BALISON" width="110">
+    </picture>
+  </a>
   <br>
   <sub>Tecnologia com traço humano.</sub>
 </p>
