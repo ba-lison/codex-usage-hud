@@ -2,7 +2,7 @@
   <source media="(max-width: 599px) and (prefers-color-scheme: dark)" srcset="assets/readme/capa-celular-escuro.png">
   <source media="(max-width: 599px)" srcset="assets/readme/capa-celular-claro.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/capa-escuro.png">
-  <img src="assets/readme/capa-claro.png" alt="Codex Usage HUD · Veja o que cada agente está fazendo. Uma pessoa acompanha as atividades dos agentes em cartões separados." width="1280">
+  <img src="assets/readme/capa-claro.png" alt="Codex Usage HUD · Veja o que cada agente está fazendo. Codey usa o notebook para acompanhar três agentes no painel." width="1280">
 </picture>
 
 <h1 align="center">Codex Usage HUD</h1>
